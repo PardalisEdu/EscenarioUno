@@ -1,8 +1,8 @@
 # Lo que se le pidió al motor (y cómo se usa aquí)
 
-Al construir este escenario salieron diez cosas que el motor no hacía. Cada una fue un issue en el repositorio del
-motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue)) y
-**las diez ya están resueltas**. Esta tabla dice dónde aprovecha el escenario cada una, por si sirve de ejemplo.
+Al construir este escenario salieron once cosas que el motor no hacía. Cada una fue un issue o un pull request en el
+repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue))
+y **las once ya están resueltas**. Esta tabla dice dónde aprovecha el escenario cada una, por si sirve de ejemplo.
 
 | Issue | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-parda
 | [#8](https://github.com/tuysh/engine-game-pardalis/issues/8) | Caras que duran una línea (`con`, `reacciona`), globo de pensamiento (`piensa`) y `secuencia` de cuadros. | Las cuatro dudas de Pardi en la casa; las caras de los diálogos del mercado; el parpadeo en `niveles/comun/assets.config.json`. |
 | [#9](https://github.com/tuysh/engine-game-pardalis/issues/9) | El jugador y los pasos `camina` rodean el decorado. | Todo el mercado: ya no hace falta cuidar que entre dos puntos no haya un puesto. |
 | [#10](https://github.com/tuysh/engine-game-pardalis/issues/10) | En un minijuego, `audio.decir` avisa cuándo termina; hay `azar` y `tocarTono`. | `marco.decirEnDosIdiomas` (`minijuegos/comun/marco.ts`) y el sorteo de la rascadita. |
+| [#11](https://github.com/tuysh/engine-game-pardalis/pull/11) | El acompañante cede el paso: si se le toca y detrás hay un personaje u objeto, el toque es para ese; y solo cuenta como «a la mano» si no hay nada más cerca. | Todo el mercado: Bobby ya no le gana el toque a los vendedores cuando queda delante de ellos. |
 
 ## Lo que todavía queda por aprovechar
 
