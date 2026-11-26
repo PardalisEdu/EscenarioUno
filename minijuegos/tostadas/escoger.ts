@@ -12,7 +12,7 @@ import { brinquito } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
 import { crearBotonConDibujo, esperar } from '../comun/piezas.ts';
-import { ALTO_DEL_CUERPO, ANCHO_DE_LA_BOLSA, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
+import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
 import { ENCUADRE_DEL_PUESTO } from './puesto.ts';
 import type { BolsaEnElPuesto, Puesto } from './puesto.ts';
 
@@ -24,6 +24,8 @@ const DURACION_DEL_ACERCAMIENTO_EN_MILISEGUNDOS = 550;
 const PAUSA_DE_CERCA_EN_MILISEGUNDOS = 350;
 /** De cerca se ve la bolsa con un poco de espacio alrededor: tantas veces su alto. */
 const ESPACIO_ALREDEDOR_DE_CERCA = 1.35;
+/** Qué tan lejos de la bolsa (arriba o abajo) va la palomita, en unidades del mundo. */
+const ESPACIO_PARA_LA_PALOMITA = 0.42;
 
 export interface Eleccion {
   readonly elegida: BolsaEnElPuesto;
@@ -144,12 +146,18 @@ function numeroDeTostadas(numero: number): string {
   return numeroEnEspanol(numero);
 }
 
-/** Pone la palomita a la derecha de la bolsa revisada, a media altura. */
+/**
+ * Pone la palomita donde no tape ninguna otra bolsa (si tapara una, al querer revisarla se escogería la anterior):
+ * debajo de una bolsa colgada, donde hay aire, y arriba de una del huacal, donde ya no hay nada.
+ */
 function colocarPalomita(puesto: Puesto, palomita: HTMLElement, revisada: BolsaEnElPuesto | undefined): void {
   if (revisada === undefined) return;
   const lugar = revisada.aro.clone();
-  lugar.x += ANCHO_DE_LA_BOLSA * 0.95;
-  lugar.y -= CENTRO_DEL_CUERPO * 0.7;
+  if (revisada.lugar === 'colgada') {
+    lugar.y -= ALTO_DE_LA_BOLSA + ESPACIO_PARA_LA_PALOMITA;
+  } else {
+    lugar.y += ESPACIO_PARA_LA_PALOMITA;
+  }
   const enElLienzo = puesto.escena3d.puntoEnElLienzo(lugar);
   palomita.style.left = `${enElLienzo.x}px`;
   palomita.style.top = `${enElLienzo.y}px`;
