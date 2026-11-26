@@ -9,7 +9,8 @@ import { animar, crear, crearImagen, esperar } from './piezas.ts';
 
 /** Las monedas que se ofrecen para pagar. Alcanzan para cualquier precio de hasta 30 pesos. */
 const MONEDAS_DEL_MONEDERO = [10, 10, 5, 5, 2, 2, 1];
-const PAUSA_AL_PAGAR_EN_MILISEGUNDOS = 1400;
+/** Un respiro después de las voces, para ver la charola pagada antes de seguir. */
+const PAUSA_AL_PAGAR_EN_MILISEGUNDOS = 600;
 
 export interface PorCobrar {
   /** Cuántos pesos hay que juntar. */
@@ -87,9 +88,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       pantalla.classList.add('mj-cobro-pagado');
       marco.sonar('sfx_bien');
       // El primo repite el total en inglés: así se oye el número en los dos idiomas.
-      marco.decir(`${numeroEnEspanol(total)} pesos. ¡Justo!`);
-      await esperar(PAUSA_AL_PAGAR_EN_MILISEGUNDOS, marco.senal);
-      marco.decir(`${numeroEnIngles(total)}!`, 'en');
+      await marco.decirEnDosIdiomas(`${numeroEnEspanol(total)} pesos. ¡Justo!`, `${numeroEnIngles(total)}!`);
       await esperar(PAUSA_AL_PAGAR_EN_MILISEGUNDOS, marco.senal);
       terminar(!marco.senal.aborted);
     }

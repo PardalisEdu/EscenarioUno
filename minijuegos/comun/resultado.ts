@@ -1,7 +1,7 @@
 // La tarjeta del final de cada minijuego: enseña «cuánto sacamos» con estrellas y con los dibujos
 // de lo que nos llevamos. Siempre es una felicitación: una estrella también se celebra.
 
-import type { ValorDeEstado } from '../../motor.ts';
+import type { CambiosDeEstado, ValorDeEstado } from '../../motor.ts';
 import type { Marco } from './marco.ts';
 import { crear, crearImagen, esperar } from './piezas.ts';
 
@@ -58,23 +58,18 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
 
 /**
  * Lo que un minijuego le concede al estado del nivel al terminar bien: lo propio (por ejemplo `tostadas: true`),
- * el dinero que queda después de pagar y las estrellas que se suman a las que ya se tenían.
+ * el dinero que se paga y las estrellas que se suman. Las cuentas las hace el motor con el valor que cada
+ * variable tenga en ese momento.
  */
 export function armarPremio(
-  marco: Marco,
   premio: { loPropio: Readonly<Record<string, ValorDeEstado>>; precio: number; estrellas: number },
-): Record<string, ValorDeEstado> {
-  const otorgar: Record<string, ValorDeEstado> = { ...premio.loPropio };
-  otorgar.estrellas = leerNumeroDelEstado(marco, 'estrellas') + premio.estrellas;
+): CambiosDeEstado {
+  const otorgar: Record<string, ValorDeEstado | { suma: number } | { resta: number }> = { ...premio.loPropio };
+  if (premio.estrellas > 0) {
+    otorgar.estrellas = { suma: premio.estrellas };
+  }
   if (premio.precio > 0) {
-    otorgar.dinero = Math.max(0, leerNumeroDelEstado(marco, 'dinero') - premio.precio);
+    otorgar.dinero = { resta: premio.precio };
   }
   return otorgar;
-}
-
-/** El valor de una variable numérica del nivel, o 0 si todavía no tiene. */
-export function leerNumeroDelEstado(marco: Marco, nombre: string): number {
-  const valor = marco.contexto.estado.obtener(nombre);
-  if (typeof valor !== 'number') return 0;
-  return valor;
 }

@@ -379,11 +379,12 @@
     "tipo": "animacion",
     "cuadros": [
       "img/personajes/spr_bobby_1.svg",
-      "img/personajes/spr_bobby_2.svg",
-      "img/personajes/spr_bobby_3.svg",
-      "img/personajes/spr_bobby_4.svg",
-      "img/personajes/spr_bobby_5.svg",
-      "img/personajes/spr_bobby_6.svg"
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_2.svg"
     ],
     "fps": 3,
     "ancho": 174,
@@ -399,11 +400,11 @@
     "tipo": "animacion",
     "cuadros": [
       "img/personajes/spr_pardi_1.svg",
-      "img/personajes/spr_pardi_2.svg",
-      "img/personajes/spr_pardi_3.svg",
-      "img/personajes/spr_pardi_4.svg",
-      "img/personajes/spr_pardi_5.svg",
-      "img/personajes/spr_pardi_6.svg"
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_2.svg"
     ],
     "fps": 3,
     "ancho": 150,

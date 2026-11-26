@@ -42,7 +42,7 @@ export const Tostadas: Minijuego = (contexto) => {
 
     const estrellas = contarEstrellas(toquesEquivocados + tostadasTronadas);
     await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase: '¡Tres tostadas enteritas!' });
-    marco.terminar({ exito: true, otorgar: armarPremio(marco, { loPropio: { tostadas: true }, precio, estrellas }) });
+    marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { tostadas: true }, precio, estrellas }) });
   }
 };
 

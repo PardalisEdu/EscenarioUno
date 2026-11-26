@@ -7,11 +7,9 @@
 //   /?minijuego=Balero         abre un minijuego solo (ver interfaz/probar-minijuego.ts)
 //   /?nueva                    olvida la partida guardada y empieza de cero
 
-import { conAvisos } from './interfaz/avisar-de-minijuegos.ts';
 import { crearPantallaDeCarga } from './interfaz/pantalla-de-carga.ts';
 import { borrarPartida, guardarPartida, leerPartidaGuardada } from './interfaz/partida-guardada.ts';
 import { crearInterfaz } from './interfaz/interfaz.ts';
-import type { Interfaz } from './interfaz/interfaz.ts';
 import { probarMinijuego } from './interfaz/probar-minijuego.ts';
 import { MINIJUEGOS } from './minijuegos/todos.ts';
 import { crearEscenario } from './motor.ts';
@@ -54,35 +52,30 @@ async function empezarElJuego(lugarDelJuego: HTMLElement, lugarDeLaInterfaz: HTM
   }
   const nivelPedido = leerNivelDeLaDireccion();
 
-  // La interfaz se crea después que el juego, pero los minijuegos necesitan avisarle desde antes.
-  let interfaz: Interfaz | undefined;
-  const minijuegos = conAvisos(MINIJUEGOS, (hayMinijuego) => interfaz?.esconderPorMinijuego(hayMinijuego));
-
   try {
     const juego = await crearEscenario(lugarDelJuego, {
       niveles: NIVELES,
       nivel: nivelPedido ?? NIVEL_INICIAL,
-      minijuegos,
+      minijuegos: MINIJUEGOS,
       // Si la dirección pide un nivel, se entra a ese sin la partida guardada (que podría nombrar otro).
       partida: nivelPedido === undefined ? leerPartidaGuardada() : null,
       depurar: direccion.has('depurar'),
       alCargar: (progreso) => pantallaDeCarga.avanzar(progreso),
     });
     pantallaDeCarga.quitar();
-    interfaz = crearInterfaz(lugarDeLaInterfaz, juego);
-    const interfazCreada = interfaz;
+    const interfaz = crearInterfaz(lugarDeLaInterfaz, juego);
 
     juego.on('guardar', (partida) => guardarPartida(partida));
     juego.on('salida', (destino) => {
       if (destino === DESTINO_DEL_FINAL) {
         // La aventura terminó: la próxima vez se empieza de nuevo.
         borrarPartida();
-        interfazCreada.mostrarElFinal();
+        interfaz.mostrarElFinal();
       }
     });
     juego.on('error', (error) => console.error('[escenario-uno] el juego avisó de un error:', error.problemas));
     addEventListener('pagehide', () => {
-      interfazCreada.destruir();
+      interfaz.destruir();
       juego.destruir();
     });
   } catch (error) {

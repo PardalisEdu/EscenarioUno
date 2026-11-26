@@ -2,7 +2,7 @@
 // y los minijuegos que piden deben ser justo los que el sitio registra.
 
 import { expect, test } from 'bun:test';
-import { validarNivel } from './node_modules/@pardalis/escenario-engine/src/validar.ts';
+import { validarNivel } from '@pardalis/escenario-engine/validar';
 import { NIVELES, NOMBRES_DE_MINIJUEGOS } from './herramientas/niveles.ts';
 import { MINIJUEGOS } from './minijuegos/todos.ts';
 

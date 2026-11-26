@@ -38,7 +38,7 @@ Todos son animales, la mayoría de México, dibujados con el estilo del logo de 
 
 ## 2. El mercado (`niveles/mercado`) — se juega
 
-Una calle larga con puestos al fondo. La lista del mandado y el monedero (100 pesos) se ven en pantalla.
+Una calle larga con puestos al fondo. Bobby acompaña a Pardi todo el tiempo y a veces comenta en inglés lo que ve. La lista del mandado y el monedero (100 pesos) se ven en pantalla.
 Para volver a casa hay que conseguir los cuatro objetivos; la salida está a la izquierda, junto al letrero de la casa.
 
 | Puesto | ¿Es del mandado? | Qué pasa | Objetivo o variable |
@@ -50,7 +50,7 @@ Para volver a casa hay que conseguir los cuatro objetivos; la salida está a la 
 | Aguas frescas (Axo) | Opcional | Elegir agua, helado o fruta y pagar ($10, minijuego `Cobro`). | `botana` |
 | Rascaditas (Don Tlacua) | Opcional | Minijuego `Rascadita` ($5): globo desinflado, dulce, canica, trompo o el premio mayor, el mini pizarrón. | `premio` |
 | Vidente (Madame Lula) | Opcional | Minijuego `Cartas` ($5): siempre dice algo bueno. | `fortuna` |
-| Flores (Coli) | Opcional | Regala una flor para mamá. | `flor` |
+| Flores (Coli) | Opcional | Regala una flor para mamá, que la recibe en el comedor. | `flor` (compartida) |
 | Músico (Don Xolo) | Opcional | Toca una canción (cambia la música). | `cancion` |
 | Piñatas | Opcional | Se tocan: confeti y la palabra *star*. | — |
 
@@ -60,8 +60,8 @@ la cámara enseña la salida.
 ## 3. El comedor (`niveles/comedor`) — cinemática final
 
 Horas después (ya es de noche en la ventana y el reloj avanzó), la familia grande está a la mesa: la abuela, papá,
-la hermanita y los tíos de USA. Mamá llega con la olla, Pardi y Bobby presumen que ellos trajeron todo, y la
-familia entera dice «¡Provecho!». Termina con la pantalla del final: las estrellas ganadas y las palabras aprendidas.
+la hermanita y los tíos de USA. Mamá llega con la olla, Pardi y Bobby presumen que ellos trajeron todo (y, si Coli les regaló la flor, se la dan
+a mamá), y la familia entera dice «¡Provecho!». Termina con la pantalla del final: las estrellas ganadas y las palabras aprendidas.
 
 ## El inglés
 

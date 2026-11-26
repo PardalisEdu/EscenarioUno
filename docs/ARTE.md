@@ -29,7 +29,7 @@ Para que un dibujo nuevo no se vea «de prueba» junto a los demás, sigue estas
 | Rojo | `#e2452f` | Playera de Pardi, gorra de Bobby |
 | Azul | `#2f6fd0` | Sudadera de Bobby, talavera |
 | Madera | `#d99a5b`, `#b9783f`, `#8a5428` | Puestos, cajas, muebles |
-| Cielo | `#bfe6f5` | El fondo de los telones: **es el color de fondo del motor**; si se cambia, se nota la costura |
+| Cielo | `#bfe6f5` | El fondo de los telones del mercado: es el color de fondo por defecto del motor. Si se cambia el cielo, hay que cambiar también `mundo.fondo` del nivel |
 
 ## Medidas (100 píxeles = 1 metro)
 
@@ -50,7 +50,8 @@ Para que un dibujo nuevo no se vea «de prueba» junto a los demás, sigue estas
   `moneda_5.svg` y `moneda_10.svg` se agruparían como la animación `moneda`. Por eso las monedas se llaman
   `item_moneda5`, `item_moneda10`.
 - Una animación son archivos numerados del mismo tamaño: `tele_1.svg`, `tele_2.svg`. Su velocidad va en
-  `assets.config.json`. El parpadeo de Pardi y de Bobby son seis cuadros: cinco iguales y uno con los ojos cerrados.
+  `assets.config.json`. El parpadeo de Pardi y de Bobby son dos dibujos (`_1` ojos abiertos, `_2` cerrados) y una
+  `secuencia` en ese mismo archivo que deja los ojos abiertos varios cuadros y los cierra uno.
 - Después de agregar, quitar o renombrar un dibujo: `bun run assets`.
 
 ## Cómo se arma un puesto en el mapa

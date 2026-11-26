@@ -1,1 +1,4 @@
-{ "fps": { "spr_pardi": 3, "spr_bobby": 3, "bobby_saluda": 5 } }
+{
+  "fps": { "spr_pardi": 3, "spr_bobby": 3, "bobby_saluda": 5 },
+  "secuencia": { "spr_pardi": [1, 1, 1, 1, 1, 2], "spr_bobby": [1, 1, 1, 1, 1, 1, 2] }
+}

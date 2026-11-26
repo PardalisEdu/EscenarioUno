@@ -18,7 +18,6 @@ const TOSTADAS_SIN_PEDAZO = 3;
 const GIRO_MAXIMO_EN_GRADOS = 40;
 /** El primo dice «crunchy!» en el primer toque a una rota y luego cada tantos, para no cansar. */
 const TOQUES_ENTRE_CADA_CRUNCHY = 3;
-const PAUSA_ANTES_DEL_INGLES_EN_MILISEGUNDOS = 1500;
 const PAUSA_AL_TERMINAR_EN_MILISEGUNDOS = 1300;
 
 const FRASES_AL_ELEGIR = ['¡Una!', '¡Dos!', '¡Tres!'];
@@ -113,15 +112,15 @@ async function avisarQueEstaRota(busqueda: Busqueda, tostada: HTMLButtonElement)
   busqueda.toquesEquivocados += 1;
   marco.sonar('sfx_crujido');
   animar(tostada, 'mj-temblor');
-  marco.decir('Esa está rota. Busca una enterita.');
+  const vozDeDonArmando = marco.decir('Esa está rota. Busca una enterita.');
 
   const tocaDecirCrunchy = busqueda.toquesEquivocados % TOQUES_ENTRE_CADA_CRUNCHY === 1;
   if (!tocaDecirCrunchy) return;
   const toquesAlEmpezar = busqueda.toquesEquivocados;
   const encontradasAlEmpezar = busqueda.encontradas;
-  await esperar(PAUSA_ANTES_DEL_INGLES_EN_MILISEGUNDOS, marco.senal);
+  await vozDeDonArmando;
   // Si mientras tanto se tocó otra tostada, ya hay otra voz hablando: el primo mejor se calla.
   const nadaCambio = busqueda.toquesEquivocados === toquesAlEmpezar && busqueda.encontradas === encontradasAlEmpezar;
   if (marco.senal.aborted || !nadaCambio) return;
-  marco.decir('crunchy!', 'en');
+  void marco.decir('crunchy!', 'en');
 }

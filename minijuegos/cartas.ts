@@ -16,13 +16,11 @@ import type { Fortuna } from './cartas/fortunas.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
 import type { Marco } from './comun/marco.ts';
-import { animar, crear, crearBotonConDibujo, crearImagen, esperar, leerNumero, revolver } from './comun/piezas.ts';
+import { animar, crear, crearBotonConDibujo, crearImagen, leerNumero, revolver } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
 const PRECIO_POR_DEFECTO = 5;
 const CARTAS_EN_LA_MESA = 3;
-/** Lo que tarda Madame Lula en decir una fortuna; después habla Bobby. */
-const PAUSA_PARA_LA_FORTUNA_EN_MILISEGUNDOS = 3000;
 const DIBUJO_DEL_REVERSO = 'carta_reverso';
 
 /** Lo que comparten las cartas de la mesa mientras se juega. */
@@ -51,7 +49,7 @@ export const Cartas: Minijuego = (contexto) => {
     if (simbolosVistos === null) return;
 
     await mostrarResultado(marco, { estrellas: 3, cosas: simbolosVistos, frase: '¡Qué futuro tan bonito te espera!' });
-    marco.terminar({ exito: true, otorgar: armarPremio(marco, { loPropio: { fortuna: true }, precio, estrellas: 0 }) });
+    marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { fortuna: true }, precio, estrellas: 0 }) });
   }
 };
 
@@ -119,11 +117,10 @@ async function decirLaFortuna(mesa: Mesa, fortuna: Fortuna): Promise<void> {
 
   lula.src = marco.contexto.assets.url('lula_ve');
   animar(lula, 'cartas-lula-adivina');
-  marco.decir(fortuna.frase);
-  await esperar(PAUSA_PARA_LA_FORTUNA_EN_MILISEGUNDOS, marco.senal);
+  await marco.decir(fortuna.frase);
 
   // Si mientras tanto se volteó otra carta, Madame Lula ya está con esa: aquí no se interrumpe nada.
   if (mesa.fortunasDichas !== estaFortuna || marco.senal.aborted) return;
   lula.src = marco.contexto.assets.url('spr_lula');
-  marco.decir(fortuna.enIngles, 'en');
+  void marco.decir(fortuna.enIngles, 'en');
 }

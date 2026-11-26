@@ -46,7 +46,7 @@ export const Chiles: Minijuego = (contexto) => {
       cosas: ['item_chile_guajillo', 'item_chile_ancho'],
       frase: '¡Ya tenemos los chiles para el pozole!',
     });
-    marco.terminar({ exito: true, otorgar: armarPremio(marco, { loPropio: { chiles: true }, precio, estrellas }) });
+    marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { chiles: true }, precio, estrellas }) });
   }
 };
 

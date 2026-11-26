@@ -29,7 +29,6 @@ const TECLAS_QUE_SUBEN = ['ArrowUp', ' '];
 
 const PAUSA_AL_TRONAR_EN_MILISEGUNDOS = 1100;
 const PAUSA_AL_SACAR_EN_MILISEGUNDOS = 700;
-const PAUSA_ANTES_DEL_INGLES_EN_MILISEGUNDOS = 1500;
 const PAUSA_AL_TERMINAR_EN_MILISEGUNDOS = 1200;
 
 const FRASES_AL_SACAR = ['¡Una!', '¡Dos!', '¡Tres!'];
@@ -202,16 +201,16 @@ async function tronarTostada(canasta: Canasta): Promise<void> {
   marco.sonar('sfx_crujido');
   canasta.dibujoDeLaPieza.src = marco.contexto.assets.url('item_tostada_rota2');
   animar(canasta.pieza, 'tostadas-pieza-truena');
-  marco.decir('¡Despacito! Toma otra.');
+  const vozDeDonArmando = marco.decir('¡Despacito! Toma otra.');
   await esperar(PAUSA_AL_TRONAR_EN_MILISEGUNDOS, marco.senal);
   if (marco.senal.aborted) return;
   ponerOtraTostada(canasta);
 
   // La primera vez, el primo repite la palabra clave en inglés.
   if (canasta.tronadas !== 1) return;
-  await esperar(PAUSA_ANTES_DEL_INGLES_EN_MILISEGUNDOS, marco.senal);
+  await vozDeDonArmando;
   if (marco.senal.aborted || canasta.estaOcupada) return;
-  marco.decir('slowly!', 'en');
+  void marco.decir('slowly!', 'en');
 }
 
 /** Mete una tostada entera nueva hasta el fondo de la canasta. */

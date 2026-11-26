@@ -99,7 +99,7 @@ export const Balero: Minijuego = (contexto) => {
     const estrellas = contarEstrellas(fallos);
     await mostrarResultado(marco, { estrellas, cosas: ['item_maiz'], frase: '¡Me ganaste! El maíz es tuyo.' });
     // El maíz es regalo: por eso el precio es cero y no se descuenta dinero.
-    marco.terminar({ exito: true, otorgar: armarPremio(marco, { loPropio: { maiz: true }, precio: 0, estrellas }) });
+    marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { maiz: true }, precio: 0, estrellas }) });
   }
 };
 

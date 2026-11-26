@@ -16,7 +16,8 @@
       "plano_entrada": { "mira": "mama_llega", "distancia": 7.5, "altura": 2.8, "giro": 12 },
       "plano_primos": { "mira": "frente_mesa", "distancia": 6.5, "altura": 2.5, "giro": -8 },
       "plano_final": { "mira": "centro_comedor", "distancia": 13, "altura": 3.7, "giro": 0 }
-    }
+    },
+    "fondo": "#3a2410"
   },
   "cinematicas": {
     "final": {
@@ -27,10 +28,7 @@
         { "fundido": "abrir", "duracion": 1.6 },
         { "espera": 1.5 },
         {
-          "juntos": [
-            { "aparece": "mama", "en": "entra" },
-            { "camara": "plano_entrada", "duracion": 1.4 }
-          ]
+          "juntos": [{"aparece": "mama", "en": "entra"}, {"camara": "plano_entrada", "duracion": 1.4}]
         },
         { "camina": "mama_llega", "quien": "mama" },
         { "dice": "mama", "texto": "¡Ya está el pozole! ¡Vengan todos a la mesa!", "audio": "vo_mama_pozole" },
@@ -42,10 +40,7 @@
           ]
         },
         {
-          "juntos": [
-            { "camina": "pardi_llega", "quien": "pardi" },
-            { "camina": "bobby_llega", "quien": "bobby" }
-          ]
+          "juntos": [{"camina": "pardi_llega", "quien": "pardi"}, {"camina": "bobby_llega", "quien": "bobby"}]
         },
         { "mira": "pardi", "hacia": "bobby" },
         { "mira": "bobby", "hacia": "pardi" },
@@ -60,6 +55,16 @@
         },
         { "anima": "pardi", "con": "pardi_feliz", "repite": true },
         { "dice": "pardi", "texto": "¡Y lo trajimos nosotros dos, del mercado!", "audio": "vo_pardi_nosotros" },
+        {
+          "cuando": "tengo flor",
+          "dice": [
+            { "mira": "pardi", "hacia": "mama" },
+            { "dice": "pardi", "texto": "Mamá, te trajimos esta flor del mercado.", "audio": "vo_pardi_flor" },
+            { "efecto": "magia" },
+            { "dice": "mama", "texto": "¡Qué flor tan bonita! Gracias, mis niños.", "audio": "vo_mama_flor" },
+            { "mira": "pardi", "hacia": "bobby" }
+          ]
+        },
         { "anima": "bobby", "con": "spr_bobby", "repite": true },
         {
           "dice": "bobby",
@@ -91,5 +96,6 @@
         { "sale": "Fin" }
       ]
     }
-  }
+  },
+  "estado": { "compartidas": ["flor", "estrellas"] }
 }

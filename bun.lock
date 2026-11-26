@@ -5,7 +5,7 @@
     "": {
       "name": "@pardalis/escenario-uno",
       "dependencies": {
-        "@pardalis/escenario-engine": "github:tuysh/engine-game-pardalis#58fe181",
+        "@pardalis/escenario-engine": "github:tuysh/engine-game-pardalis#cbe9a55",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",
@@ -14,10 +14,13 @@
       },
     },
   },
+  "trustedDependencies": [
+    "@pardalis/escenario-engine",
+  ],
   "packages": {
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
 
-    "@pardalis/escenario-engine": ["@pardalis/escenario-engine@github:tuysh/engine-game-pardalis#58fe181", { "dependencies": { "three": "^0.187.0", "zod": "^4.6.7" }, "bin": { "escenario-engine": "./dist/cli.js" } }, "tuysh-engine-game-pardalis-58fe181", "sha512-+rizAxJRo6bUsjQrgMDoY+X4tehxZZXWki9VUJ3fb+PgWCMn3y4JKnAvmKK546spTArC1fofgLIFOrC1kNUE6Q=="],
+    "@pardalis/escenario-engine": ["@pardalis/escenario-engine@github:tuysh/engine-game-pardalis#cbe9a55", { "dependencies": { "three": "^0.187.0", "zod": "^4.6.7" }, "hasInstallScript": true, "bin": { "escenario-engine": "./dist/cli.js" } }, "tuysh-engine-game-pardalis-cbe9a55", "sha512-JNEiLxDEQ/w8JlOOBrk7A0C/JipstkDvKrz6pr9X838JIES3CnLmdlZvYw2GF55oRKIbDTZ6seBsAWUZSxrDuQ=="],
 
     "@tweenjs/tween.js": ["@tweenjs/tween.js@23.1.3", "", {}, "sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA=="],
 

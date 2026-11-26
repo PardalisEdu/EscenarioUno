@@ -39,9 +39,12 @@ const PREMIOS: readonly Premio[] = [
 ];
 const PREMIO_MAYOR = 'pizarron';
 
-/** Elige el premio del boleto al azar, respetando qué tan seguido sale cada uno. */
-export function sortearPremio(): Premio {
-  let boleto = Math.random() * 100;
+/**
+ * Elige el premio del boleto al azar, respetando qué tan seguido sale cada uno.
+ * `azar` es el del motor (entrega un número de 0 a 1): con la opción `semilla`, el sorteo es repetible.
+ */
+export function sortearPremio(azar: () => number): Premio {
+  let boleto = azar() * 100;
   for (const premio of PREMIOS) {
     boleto -= premio.boletosDeCien;
     if (boleto < 0) return premio;

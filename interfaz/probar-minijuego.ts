@@ -3,7 +3,8 @@
 //   http://localhost:3000/?minijuego=Cobro&config={"precio":15,"compra":"item_tostadas"}
 //
 // Le arma al minijuego lo mismo que le daría el motor (imágenes, voz, sonidos y estado), pero de mentiras:
-// el estado empieza con 100 pesos y, al terminar, el resultado se muestra en la pantalla.
+// el estado empieza con 100 pesos y, al terminar, el resultado se muestra en la pantalla
+// (las sumas y restas de `otorgar` se ven tal cual: aquí no hay motor que haga la cuenta).
 
 import type { ContextoDeMinijuego, Minijuego, ValorDeEstado } from '../motor.ts';
 
@@ -41,15 +42,16 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
         }
         void new Audio(direccion).play().catch(() => {});
       },
+      tocarTono(frecuenciaEnHertz, duracionEnSegundos) {
+        console.log(`[prueba] tono de ${frecuenciaEnHertz} Hz por ${duracionEnSegundos} s`);
+      },
       decir(texto, idioma) {
         console.log(`[prueba] voz (${idioma}): ${texto}`);
-        if (!('speechSynthesis' in window)) return;
-        const frase = new SpeechSynthesisUtterance(texto);
-        frase.lang = idioma === 'en' ? 'en-US' : 'es-MX';
-        speechSynthesis.cancel();
-        speechSynthesis.speak(frase);
+        return decirConLaVozDelNavegador(texto, idioma);
       },
     },
+    // Aquí el azar no se fija: cada prueba sale distinta, como en el juego sin la opción `semilla`.
+    azar: () => Math.random(),
     assets: {
       url(clave) {
         const direccion = direcciones.get(clave);
@@ -77,6 +79,27 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
   informe.style.cssText = 'margin:0; padding:24px; color:#fff6e0; font:18px/1.5 ui-monospace, monospace; white-space:pre-wrap;';
   informe.textContent = `El minijuego terminó con:\n${JSON.stringify(resultado, null, 2)}\n\nRecarga la página para jugarlo otra vez.`;
   elemento.append(informe);
+}
+
+/** Lo más que se espera a que una voz termine, por si el navegador nunca avisa del final. */
+const ESPERA_MAXIMA_DE_UNA_VOZ_EN_MILISEGUNDOS = 6000;
+
+/** Dice una frase y termina cuando acaba de hablar. Como en el motor, una frase nueva corta a la anterior. */
+function decirConLaVozDelNavegador(texto: string, idioma: 'es' | 'en'): Promise<void> {
+  if (!('speechSynthesis' in window)) return Promise.resolve();
+  return new Promise((terminar) => {
+    const frase = new SpeechSynthesisUtterance(texto);
+    frase.lang = idioma === 'en' ? 'en-US' : 'es-MX';
+    const limite = setTimeout(terminar, ESPERA_MAXIMA_DE_UNA_VOZ_EN_MILISEGUNDOS);
+    const alAcabar = (): void => {
+      clearTimeout(limite);
+      terminar();
+    };
+    frase.onend = alAcabar;
+    frase.onerror = alAcabar;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(frase);
+  });
 }
 
 /** Lee los manifiestos `assets.json` y arma un diccionario de clave → dirección del archivo. */

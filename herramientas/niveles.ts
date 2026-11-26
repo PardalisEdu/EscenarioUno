@@ -9,5 +9,5 @@ export const CARPETAS_DE_ASSETS = ['comun', 'casa', 'mercado', 'comedor'];
 /** Los minijuegos que registra el sitio (minijuegos/todos.ts). El validador revisa que los niveles solo pidan estos. */
 export const NOMBRES_DE_MINIJUEGOS = ['Balero', 'Cartas', 'Chiles', 'Cobro', 'Rascadita', 'Tostadas', 'Verduleria'];
 
-/** La línea de comandos del motor. Se usa su código fuente porque el paquete todavía no se publica construido. */
-export const COMANDO_DEL_MOTOR = 'node_modules/@pardalis/escenario-engine/src/cli.ts';
+/** La línea de comandos del motor, tal como la instala `bun install` en `node_modules/.bin`. */
+export const COMANDO_DEL_MOTOR = 'node_modules/.bin/escenario-engine';

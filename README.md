@@ -100,12 +100,13 @@ terminar. Quien no gasta en antojos regresa con 30 pesos.
 
 ## El motor
 
-El motor es [`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis), fijado a un commit en
-`package.json`. Todavía no se publica ya construido, así que [`motor.ts`](motor.ts) importa su código fuente desde
-`node_modules`. Cuando el paquete se publique, ese archivo queda en una línea y lo demás no cambia.
+El motor es [`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis), instalado desde GitHub y
+fijado a un commit en `package.json`. Se construye solo al hacer `bun install` (por eso está en
+`trustedDependencies`). Todo el escenario lo importa desde [`motor.ts`](motor.ts), así que cambiar de versión es
+tocar `package.json` y, si acaso, ese archivo.
 
-Lo que el motor todavía no hace y aquí se resolvió por otro camino (cada punto tiene su issue en el repositorio
-del motor) está listado en [`docs/PENDIENTES-DEL-MOTOR.md`](docs/PENDIENTES-DEL-MOTOR.md).
+Las diez cosas que este escenario le pidió al motor, y dónde se usa cada una, están en
+[`docs/PENDIENTES-DEL-MOTOR.md`](docs/PENDIENTES-DEL-MOTOR.md).
 
 ## Licencia
 

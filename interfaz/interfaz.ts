@@ -5,20 +5,12 @@
 
 import { borrarPalabrasGuardadas, crearCuadernoDePalabras } from './cuaderno-de-palabras.ts';
 import { crear, crearDibujoDeCosa } from './elementos.ts';
-import { leerEstadoDelMercado, NIVEL_DEL_MERCADO } from './estado-del-mercado.ts';
+import { leerEstadoDelMercado, leerEstrellas, NIVEL_DEL_MERCADO } from './estado-del-mercado.ts';
 import { crearListaDelMandado } from './lista-del-mandado.ts';
 import { mostrarPantallaDelFinal } from './pantalla-del-final.ts';
 import type { Juego } from '../motor.ts';
 
-/**
- * Cada cuánto se vuelve a leer la partida. El motor avisa cuando se cumple un objetivo, pero no cuando
- * cambia el dinero o las estrellas; por eso se revisa seguido.
- */
-const PAUSA_ENTRE_LECTURAS_EN_MILISEGUNDOS = 500;
-
 export interface Interfaz {
-  /** Esconde o muestra el tablero. Lo usan los minijuegos, que ocupan toda la pantalla. */
-  esconderPorMinijuego(escondido: boolean): void;
   mostrarElFinal(): void;
   destruir(): void;
 }
@@ -64,22 +56,24 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego): Interfaz {
       hayCinematica = cinematica.fase === 'inicio';
       actualizar();
     }),
+    // Un minijuego ocupa toda la pantalla, pero se dibuja debajo de esta interfaz: mientras dura, se esconde.
+    juego.on('minijuego', (minijuego) => {
+      hayMinijuego = minijuego.fase === 'inicio';
+      actualizar();
+    }),
+    // El motor avisa de cada cambio (el dinero al pagar, un objetivo, las estrellas), pero no al empezar
+    // un nivel: por eso también se pinta al cambiar de nivel y una vez al crear la interfaz.
+    juego.on('estado', actualizar),
     juego.on('nivel', actualizar),
-    juego.on('objetivo', actualizar),
     juego.on('palabra', (palabra) => cuaderno.agregar(palabra)),
   ];
-  const reloj = setInterval(actualizar, PAUSA_ENTRE_LECTURAS_EN_MILISEGUNDOS);
   actualizar();
 
   return {
-    esconderPorMinijuego(escondido) {
-      hayMinijuego = escondido;
-      actualizar();
-    },
     mostrarElFinal() {
       tablero.classList.add('hud-escondido');
       mostrarPantallaDelFinal(elemento, {
-        estrellas: leerEstadoDelMercado(juego).estrellas,
+        estrellas: leerEstrellas(juego),
         palabras: cuaderno.palabras,
         alJugarOtraVez: () => {
           borrarPalabrasGuardadas();
@@ -89,7 +83,6 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego): Interfaz {
       });
     },
     destruir() {
-      clearInterval(reloj);
       for (const dejar of dejarDeEscuchar) {
         dejar();
       }

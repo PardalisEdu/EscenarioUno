@@ -46,7 +46,7 @@ export const Verduleria: Minijuego = (contexto) => {
     const toquesEquivocados = toquesEquivocadosEnLaLista + toquesEquivocadosEnLaLechuga;
     const estrellas = contarEstrellas(toquesEquivocados, notoQueFaltabaCambio);
     await mostrarResultado(marco, { estrellas, cosas: CLAVES_DE_LA_LISTA, frase: '¡Ya tenemos las verduras para el pozole!' });
-    const otorgar = armarPremio(marco, { loPropio: { verduras: true }, precio: cuenta.precio, estrellas });
+    const otorgar = armarPremio({ loPropio: { verduras: true }, precio: cuenta.precio, estrellas });
     marco.terminar({ exito: true, otorgar });
   }
 };

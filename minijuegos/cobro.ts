@@ -25,7 +25,7 @@ export const Cobro: Minijuego = (contexto) => {
     const pago = await cobrar(marco, { precio, compra });
     if (!pago) return;
     await mostrarResultado(marco, { estrellas: 3, cosas: [compra], frase: '¡Pagaste justo! ¡Qué bien cuentas!' });
-    marco.terminar({ exito: true, otorgar: armarPremio(marco, { loPropio: leerLoQueOtorga(contexto.config), precio, estrellas: 0 }) });
+    marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: leerLoQueOtorga(contexto.config), precio, estrellas: 0 }) });
   }
 };
 

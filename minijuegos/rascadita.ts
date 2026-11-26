@@ -22,7 +22,6 @@ import type { Premio } from './rascadita/premios.ts';
 import { lanzarConfeti } from './rascadita/confeti.ts';
 
 const PRECIO_POR_DEFECTO = 5;
-const PAUSA_ENTRE_VOCES_EN_MILISEGUNDOS = 2600;
 const PAUSA_PARA_VER_EL_PREMIO_EN_MILISEGUNDOS = 1800;
 /** Cuántas estrellitas adornan la orilla de arriba del boleto. */
 const ESTRELLAS_DE_ADORNO = 3;
@@ -47,7 +46,7 @@ export const Rascadita: Minijuego = (contexto) => {
     const pago = await cobrar(marco, { precio, compra: 'item_boleto' });
     if (!pago) return;
 
-    const premio = sortearPremio();
+    const premio = sortearPremio(contexto.azar);
     const pantalla = armarLaPantalla(marco, premio);
     marco.indicar('¡Rasca tu boleto con el dedo!', ['item_boleto']);
     const destapado = await rascarLaPlata(marco, pantalla.plata);
@@ -55,7 +54,7 @@ export const Rascadita: Minijuego = (contexto) => {
 
     await revelarElPremio(marco, pantalla, premio);
     await mostrarResultado(marco, { estrellas: 3, cosas: [premio.dibujo], frase: '¡Felicidades! ¡Es todo tuyo!' });
-    const otorgar = armarPremio(marco, { loPropio: { premio: premio.nombre }, precio, estrellas: 0 });
+    const otorgar = armarPremio({ loPropio: { premio: premio.nombre }, precio, estrellas: 0 });
     marco.terminar({ exito: true, otorgar });
   }
 };
@@ -88,8 +87,6 @@ async function revelarElPremio(marco: Marco, pantalla: PantallaDelBoleto, premio
   animar(pantalla.tlacua, 'rascadita-tlacua-festeja');
   lanzarConfeti(pantalla.escena);
   marco.sonar('sfx_bien');
-  marco.decir(premio.anuncio);
-  await esperar(PAUSA_ENTRE_VOCES_EN_MILISEGUNDOS, marco.senal);
-  marco.decir(premio.enIngles, 'en');
+  await marco.decirEnDosIdiomas(premio.anuncio, premio.enIngles);
   await esperar(PAUSA_PARA_VER_EL_PREMIO_EN_MILISEGUNDOS, marco.senal);
 }
