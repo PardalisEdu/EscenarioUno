@@ -64,6 +64,12 @@ export interface Escena3D {
    * en el «plano de enfrente»: la pared imaginaria, parada de frente a quien juega, que pasa por donde mira la cámara.
    */
   puntoDelMundoEn(fraccionX: number, fraccionY: number): Vector3;
+  /**
+   * Mueve la cámara a otro encuadre, de golpe (para un movimiento suave, se llama en cada cuadro con un encuadre
+   * un poco más cerca del final). La apertura se queda la del principio. Lo de HTML que se haya puesto encima de
+   * las figuras no se mueve con la cámara: conviene esconderlo mientras la cámara no esté en el encuadre de siempre.
+   */
+  encuadrar(nuevoEncuadre: Encuadre): void;
 }
 
 /** Más píxeles que estos por punto de pantalla ya no se notan y sí cansan a una tablet sencilla. */
@@ -84,14 +90,15 @@ const MILISEGUNDOS_POR_SEGUNDO = 1000;
  * Crea la escena dentro de `padre` (el lienzo lo llena por completo) y empieza a dibujarla.
  * Cuando `senal` se dispara, deja de dibujar y suelta la memoria de la tarjeta de video.
  */
-export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: AbortSignal): Escena3D {
+export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, senal: AbortSignal): Escena3D {
+  let encuadre = encuadreInicial;
   const lienzo = crear('canvas', 'mj-lienzo-3d', padre);
   // `alpha` deja el lienzo transparente donde no hay figuras: se ve el fondo del minijuego.
   const dibujante = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true });
   dibujante.setPixelRatio(Math.min(devicePixelRatio, DENSIDAD_MAXIMA_DE_PIXELES));
 
   const mundo = new Scene();
-  const apertura = encuadre.aperturaEnGrados ?? APERTURA_NORMAL_EN_GRADOS;
+  const apertura = encuadreInicial.aperturaEnGrados ?? APERTURA_NORMAL_EN_GRADOS;
   const tangenteDeMediaApertura = Math.tan(apertura / 2 / GRADOS_POR_RADIAN);
   const camara = new PerspectiveCamera(apertura);
   ajustarContornoALaCamara(apertura);
@@ -185,6 +192,10 @@ export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: Abo
       const direccion = puntoDeLaLinea.sub(camara.position);
       const pasosHastaElPlano = (encuadre.mira.z - camara.position.z) / direccion.z;
       return camara.position.clone().addScaledVector(direccion, pasosHastaElPlano);
+    },
+    encuadrar(nuevoEncuadre) {
+      encuadre = nuevoEncuadre;
+      colocarCamara(camara, encuadre, tangenteDeMediaApertura);
     },
   };
 }

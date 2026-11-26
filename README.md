@@ -80,7 +80,7 @@ Cómo se escribe un nivel (capas del mapa, pasos de los diálogos, cinemáticas)
 | Nombre | Puesto | Qué se hace | Qué se practica |
 | --- | --- | --- | --- |
 | `Verduleria` | Doña Tepo | Señalar lo de la lista, escoger una buena lechuga, pagar y **revisar el cambio**. | Vocabulario de verduras, contar dinero. |
-| `Tostadas` | Don Armando | Buscar las tostadas enteras y sacarlas despacito sin romperlas. | Observar, control fino. |
+| `Tostadas` | Don Armando | Revisar las bolsas, escoger la que trae menos tostadas rotas y sacarla sin romperla: con el gancho si está colgada, o jalándola despacito si está en el huacal. | Contar y comparar, control fino. |
 | `Balero` | Don Guajo | Lanzar el barrilito y atraparlo con el palito cinco veces: si lo logras, el maíz es regalo. | Contar en inglés del uno al cinco. |
 | `Chiles` | Doña Igu | Todo iba tranquilo… hasta el estornudo: atrapar los chiles que vuelan. | Distinguir chile guajillo y chile ancho. |
 | `Rascadita` | Don Tlacua | (Opcional) Rascar el boleto: siempre sale un premio de la tabla. | — |
@@ -91,7 +91,7 @@ Cada minijuego termina con una tarjeta de «cuánto sacamos» (de una a tres est
 principios de Pardalis: **nunca castigar** (no se puede perder; salir con la ✕ solo lleva a un diálogo amable)
 y **nada requiere leer** (todo se dice con voz y se muestra con dibujos).
 
-El balero, las verduras y los chiles son **figuras con volumen** (tres dimensiones), hechas con Three.js, la misma
+El balero, las verduras, los chiles y las bolsas de tostadas son **figuras con volumen** (tres dimensiones), hechas con Three.js, la misma
 librería con la que el motor dibuja el mercado. Se arman con código, sin archivos de modelos: una zanahoria es un
 cono de torno con hojas (ver [`minijuegos/comun/modelos/`](minijuegos/comun/modelos/)). Lo que es de papel (cartas,
 boleto, billetes, la lista) sigue siendo un dibujo plano, pero colocado con perspectiva. Cómo deben verse está en
