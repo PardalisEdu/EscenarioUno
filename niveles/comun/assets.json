@@ -1,13 +1,31 @@
 {
   "bobby_duda": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/bobby_duda.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/bobby_duda_1.svg",
+      "img/personajes/bobby_duda_2.svg"
+    ],
+    "fps": 2,
     "ancho": 174,
     "alto": 208
   },
   "bobby_feliz": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/bobby_feliz.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/bobby_feliz_1.svg",
+      "img/personajes/bobby_feliz_2.svg"
+    ],
+    "fps": 4,
+    "ancho": 174,
+    "alto": 208
+  },
+  "bobby_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/bobby_habla_1.svg",
+      "img/personajes/bobby_habla_2.svg"
+    ],
+    "fps": 5,
     "ancho": 174,
     "alto": 208
   },
@@ -261,15 +279,33 @@
     "ancho": 100,
     "alto": 100
   },
+  "mama_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_habla_1.svg",
+      "img/personajes/mama_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 170,
+    "alto": 250
+  },
   "mama_lista": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/mama_lista.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_lista_1.svg",
+      "img/personajes/mama_lista_2.svg"
+    ],
+    "fps": 2,
     "ancho": 182,
     "alto": 250
   },
   "mama_olla": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/mama_olla.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_olla_1.svg",
+      "img/personajes/mama_olla_2.svg"
+    ],
+    "fps": 3,
     "ancho": 170,
     "alto": 250
   },
@@ -278,26 +314,74 @@
     "archivo": "sonido/mus_fiesta.wav"
   },
   "pardi_bolsa": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/pardi_bolsa.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_2.svg",
+      "img/personajes/pardi_bolsa_3.svg",
+      "img/personajes/pardi_bolsa_3.svg",
+      "img/personajes/pardi_bolsa_2.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_4.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_2.svg",
+      "img/personajes/pardi_bolsa_3.svg",
+      "img/personajes/pardi_bolsa_3.svg",
+      "img/personajes/pardi_bolsa_2.svg",
+      "img/personajes/pardi_bolsa_1.svg",
+      "img/personajes/pardi_bolsa_1.svg"
+    ],
+    "fps": 5,
     "ancho": 164,
     "alto": 196
   },
   "pardi_duda": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/pardi_duda.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_duda_1.svg",
+      "img/personajes/pardi_duda_2.svg"
+    ],
+    "fps": 2,
     "ancho": 150,
     "alto": 196
   },
   "pardi_feliz": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/pardi_feliz.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_feliz_1.svg",
+      "img/personajes/pardi_feliz_2.svg"
+    ],
+    "fps": 4,
+    "ancho": 150,
+    "alto": 196
+  },
+  "pardi_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_habla_1.svg",
+      "img/personajes/pardi_habla_2.svg"
+    ],
+    "fps": 5,
     "ancho": 150,
     "alto": 196
   },
   "pardi_sorpresa": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/pardi_sorpresa.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_sorpresa_1.svg",
+      "img/personajes/pardi_sorpresa_2.svg"
+    ],
+    "fps": 3,
     "ancho": 150,
     "alto": 196
   },
@@ -380,19 +464,52 @@
     "cuadros": [
       "img/personajes/spr_bobby_1.svg",
       "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_2.svg",
+      "img/personajes/spr_bobby_3.svg",
+      "img/personajes/spr_bobby_2.svg",
       "img/personajes/spr_bobby_1.svg",
       "img/personajes/spr_bobby_1.svg",
       "img/personajes/spr_bobby_1.svg",
       "img/personajes/spr_bobby_1.svg",
-      "img/personajes/spr_bobby_2.svg"
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_4.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_2.svg",
+      "img/personajes/spr_bobby_3.svg",
+      "img/personajes/spr_bobby_3.svg",
+      "img/personajes/spr_bobby_2.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg",
+      "img/personajes/spr_bobby_1.svg"
     ],
-    "fps": 3,
+    "fps": 5,
     "ancho": 174,
     "alto": 208
   },
   "spr_mama": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_mama.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_2.svg",
+      "img/personajes/spr_mama_2.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_3.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_1.svg",
+      "img/personajes/spr_mama_2.svg",
+      "img/personajes/spr_mama_2.svg",
+      "img/personajes/spr_mama_1.svg"
+    ],
+    "fps": 4,
     "ancho": 170,
     "alto": 250
   },
@@ -403,10 +520,28 @@
       "img/personajes/spr_pardi_1.svg",
       "img/personajes/spr_pardi_1.svg",
       "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_2.svg",
+      "img/personajes/spr_pardi_3.svg",
+      "img/personajes/spr_pardi_3.svg",
+      "img/personajes/spr_pardi_2.svg",
       "img/personajes/spr_pardi_1.svg",
-      "img/personajes/spr_pardi_2.svg"
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_4.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_2.svg",
+      "img/personajes/spr_pardi_3.svg",
+      "img/personajes/spr_pardi_3.svg",
+      "img/personajes/spr_pardi_2.svg",
+      "img/personajes/spr_pardi_1.svg",
+      "img/personajes/spr_pardi_1.svg"
     ],
-    "fps": 3,
+    "fps": 5,
     "ancho": 150,
     "alto": 196
   },

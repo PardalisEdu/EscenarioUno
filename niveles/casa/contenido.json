@@ -34,7 +34,7 @@
         },
         { "camina": "mama_sala", "quien": "mama" },
         { "mira": "mama", "hacia": "pardi" },
-        { "dice": "mama", "texto": "¡Pardi! Mira quién llegó.", "audio": "vo_mama_mira" },
+        { "dice": "mama", "texto": "¡Pardi! Mira quién llegó.", "audio": "vo_mama_mira", "con": "mama_habla" },
         {
           "juntos": [{"aparece": "bobby", "en": "puerta"}, {"camara": "plano_puerta", "duracion": 1.2}]
         },
@@ -43,7 +43,8 @@
         {
           "dice": "mama",
           "texto": "Es tu primo Bobby. Viene de Estados Unidos a conocer México.",
-          "audio": "vo_mama_primo"
+          "audio": "vo_mama_primo",
+          "con": "mama_habla"
         },
         { "anima": "bobby", "con": "bobby_saluda" },
         {
@@ -52,7 +53,8 @@
           "trad": "¡Hola! Soy Bobby.",
           "en": "hello",
           "es": "hola",
-          "audio": "vo_bobby_hello"
+          "audio": "vo_bobby_hello",
+          "con": "bobby_habla"
         },
         { "camara": "plano_pardi", "duracion": 0.8 },
         { "mira": "pardi", "hacia": "mama" },
@@ -95,7 +97,7 @@
         },
         { "mira": "pardi", "hacia": "bobby" },
         { "mira": "bobby", "hacia": "pardi" },
-        { "dice": "pardi", "texto": "Eh... ¡hola, Bobby!", "audio": "vo_pardi_hola" },
+        { "dice": "pardi", "texto": "Eh... ¡hola, Bobby!", "audio": "vo_pardi_hola", "con": "pardi_habla" },
         { "camara": "plano_mama", "duracion": 0.8 },
         { "anima": "mama", "con": "mama_lista", "repite": true },
         {

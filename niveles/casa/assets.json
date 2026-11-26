@@ -15,9 +15,17 @@
     "tipo": "animacion",
     "cuadros": [
       "img/pardi_tele_1.svg",
-      "img/pardi_tele_2.svg"
+      "img/pardi_tele_1.svg",
+      "img/pardi_tele_1.svg",
+      "img/pardi_tele_1.svg",
+      "img/pardi_tele_2.svg",
+      "img/pardi_tele_3.svg",
+      "img/pardi_tele_2.svg",
+      "img/pardi_tele_3.svg",
+      "img/pardi_tele_2.svg",
+      "img/pardi_tele_1.svg"
     ],
-    "fps": 2,
+    "fps": 4,
     "ancho": 180,
     "alto": 180
   },

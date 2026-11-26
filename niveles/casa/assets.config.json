@@ -1,1 +1,1 @@
-{ "fps": { "tele": 2, "pardi_tele": 2 } }
+{ "fps": { "tele": 2, "pardi_tele": 4 }, "secuencia": { "pardi_tele": [1, 1, 1, 1, 2, 3, 2, 3, 2, 1] } }

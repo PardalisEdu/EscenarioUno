@@ -72,7 +72,8 @@
           "trad": "¡Quiero mucho a mi familia!",
           "en": "family",
           "es": "familia",
-          "audio": "vo_bobby_family"
+          "audio": "vo_bobby_family",
+          "con": "bobby_habla"
         },
         { "anima": "pardi", "con": "spr_pardi", "repite": true },
         {

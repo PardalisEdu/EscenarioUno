@@ -1,1 +1,32 @@
-{ "fps": { "spr_coli": 10 } }
+{
+  "fps": {
+    "spr_tepo": 4,
+    "spr_axo": 4,
+    "spr_armando": 4,
+    "spr_tlacua": 4,
+    "spr_igu": 4,
+    "spr_lula": 4,
+    "spr_guajo": 4,
+    "spr_xolo": 4,
+    "spr_coli": 12,
+    "tepo_habla": 5,
+    "axo_habla": 5,
+    "armando_habla": 5,
+    "tlacua_habla": 5,
+    "igu_habla": 5,
+    "lula_habla": 5,
+    "guajo_habla": 5,
+    "xolo_habla": 5,
+    "lula_ve": 3
+  },
+  "secuencia": {
+    "spr_tepo": [1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1],
+    "spr_axo": [1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 3, 1],
+    "spr_armando": [1, 1, 1, 2, 2, 1, 1, 1, 1, 3, 1, 1, 2, 2],
+    "spr_tlacua": [1, 1, 2, 1, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1],
+    "spr_igu": [1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 1, 1],
+    "spr_lula": [1, 1, 1, 1, 3, 1, 1, 2, 2, 2, 1, 1, 1, 3, 1, 1],
+    "spr_guajo": [1, 1, 1, 2, 2, 1, 1, 3, 1, 1, 1, 2, 1, 2],
+    "spr_coli": [1, 2, 3, 2]
+  }
+}

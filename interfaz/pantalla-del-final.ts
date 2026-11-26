@@ -17,9 +17,9 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   const tarjeta = crear('div', 'final-tarjeta', pantalla);
 
   const primos = crear('div', 'final-primos', tarjeta);
-  crearDibujoDePersonaje('pardi_feliz', 'final-personaje', primos);
+  crearDibujoDePersonaje('pardi_feliz_1', 'final-personaje', primos);
   crearDibujoDeCosa('item_pozole', 'final-pozole', primos);
-  crearDibujoDePersonaje('bobby_feliz', 'final-personaje final-personaje-volteado', primos);
+  crearDibujoDePersonaje('bobby_feliz_1', 'final-personaje final-personaje-volteado', primos);
 
   const estrellas = crear('div', 'final-estrellas', tarjeta);
   crearDibujoDeCosa('item_estrella', 'final-estrella', estrellas);
