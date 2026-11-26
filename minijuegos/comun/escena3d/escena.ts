@@ -58,6 +58,12 @@ export interface Escena3D {
   puntoEnElLienzo(posicionEnElMundo: Vector3): PuntoDelLienzo;
   /** Cuántos píxeles mide en el lienzo algo de ese tamaño que esté en ese punto del mundo. */
   tamanoEnElLienzo(posicionEnElMundo: Vector3, tamanoEnElMundo: number): number;
+  /**
+   * El camino contrario: qué punto del mundo se ve en un lugar del lienzo. El lugar se da en fracciones
+   * (0 es la orilla izquierda o la de arriba; 1, la derecha o la de abajo) y el punto que se entrega está
+   * en el «plano de enfrente»: la pared imaginaria, parada de frente a quien juega, que pasa por donde mira la cámara.
+   */
+  puntoDelMundoEn(fraccionX: number, fraccionY: number): Vector3;
 }
 
 /** Más píxeles que estos por punto de pantalla ya no se notan y sí cansan a una tablet sencilla. */
@@ -171,6 +177,14 @@ export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: Abo
       const distancia = camara.position.distanceTo(posicionEnElMundo);
       const altoVisibleAEsaDistancia = 2 * distancia * tangenteDeMediaApertura;
       return (tamanoEnElMundo / altoVisibleAEsaDistancia) * padre.clientHeight;
+    },
+    puntoDelMundoEn(fraccionX, fraccionY) {
+      // `unproject` es lo contrario de `project`: de un lugar de la pantalla saca un punto del mundo que se ve ahí.
+      // Con ese punto y la cámara se traza una línea recta, y se sigue hasta que toca el plano de enfrente.
+      const puntoDeLaLinea = new Vector3(fraccionX * 2 - 1, 1 - fraccionY * 2, 0).unproject(camara);
+      const direccion = puntoDeLaLinea.sub(camara.position);
+      const pasosHastaElPlano = (encuadre.mira.z - camara.position.z) / direccion.z;
+      return camara.position.clone().addScaledVector(direccion, pasosHastaElPlano);
     },
   };
 }

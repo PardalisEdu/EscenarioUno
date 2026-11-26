@@ -4,8 +4,8 @@
 // Las medidas están en «unidades del mundo». No son centímetros ni píxeles: lo que importa es la proporción
 // entre las cosas; qué tan grande se ve en pantalla lo decide el encuadre de la escena.
 
-import { CatmullRomCurve3, CircleGeometry, LatheGeometry, Mesh, SphereGeometry, SplineCurve, TubeGeometry, Vector2, Vector3 } from 'three';
-import type { BufferGeometry, Material } from 'three';
+import { Box3, CatmullRomCurve3, CircleGeometry, Group, LatheGeometry, Mesh, SphereGeometry, SplineCurve, TubeGeometry, Vector2, Vector3 } from 'three';
+import type { BufferGeometry, Material, Object3D } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { COLORES, colorPlano, colorSinLuz, contornoDeTinta } from './materiales.ts';
 
@@ -92,4 +92,16 @@ export function sombraDePiso(radio: number): Mesh {
   const sombra = new Mesh(new CircleGeometry(radio, LADOS_DE_LO_REDONDO), colorSinLuz(COLORES.tinta, OPACIDAD_DE_LA_SOMBRA));
   sombra.rotation.x = -CUARTO_DE_VUELTA;
   return sombra;
+}
+
+/**
+ * Mete una figura en un grupo, recorrida para que su centro quede en el origen del grupo.
+ * Sirve para lo que da vueltas en el aire: así gira sobre sí mismo y no alrededor de una punta.
+ */
+export function centrar(figura: Object3D): Group {
+  const centro = new Box3().setFromObject(figura).getCenter(new Vector3());
+  figura.position.sub(centro);
+  const grupo = new Group();
+  grupo.add(figura);
+  return grupo;
 }

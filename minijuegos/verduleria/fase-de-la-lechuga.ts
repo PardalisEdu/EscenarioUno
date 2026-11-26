@@ -5,7 +5,7 @@
 
 import { Vector3 } from 'three';
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
-import { brinquito, decirQueNo, irse } from '../comun/escena3d/movimientos.ts';
+import { brinquito, decirQueNo, irse, pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
 import { esperar, revolver } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
@@ -71,6 +71,7 @@ export async function jugarFaseDeLaLechuga(marco: Marco, puesto: Puesto, voz: Vo
     enLaMesa.boton.addEventListener('click', () => alTocar(lechuga, enLaMesa), { signal: marco.senal });
   });
   const dejarDeGirar = puesto.mesa3d.enCadaCuadro((momento) => {
+    if (pideMenosMovimiento()) return;
     for (const enLaMesa of lechugasEnLaMesa) {
       enLaMesa.figura.rotation.y += GIRO_DE_APARADOR_POR_SEGUNDO * momento.segundosDesdeElCuadroAnterior;
     }

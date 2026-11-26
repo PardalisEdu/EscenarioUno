@@ -16,6 +16,14 @@ const CRECIDA_DEL_BRINQUITO = 0.18;
 /** Al aparecer, la figura se pasa tantito de su tamaño y regresa, como un globo que se infla. */
 const REBOTE_AL_APARECER = 1.7;
 
+/**
+ * Si quien juega pidió menos movimiento en su dispositivo. Los movimientos que son puro adorno (mecerse,
+ * el confeti, girar de aparador) se saltan; los que son parte del juego, no.
+ */
+export function pideMenosMovimiento(): boolean {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** La figura aparece creciendo desde nada hasta su tamaño, con un rebotito. */
 export function aparecer(figura: Object3D, senal: AbortSignal): Promise<void> {
   const tamanoFinal = figura.scale.x;

@@ -5,6 +5,7 @@ import { DoubleSide, Mesh, PlaneGeometry, Vector3 } from 'three';
 import type { Material } from 'three';
 import type { Escena3D } from './escena.ts';
 import { COLORES, colorSinLuz } from './materiales.ts';
+import { pideMenosMovimiento } from './movimientos.ts';
 
 const COLORES_DEL_CONFETI = [COLORES.amarillo, COLORES.rosaMexicano, COLORES.turquesa, COLORES.crema, COLORES.naranja];
 const PAPELITOS_POR_PUNADO = 16;
@@ -26,6 +27,7 @@ interface Papelito {
 
 /** Lanza un puñado de confeti desde `origen`. Se quita solo cuando termina de caer. */
 export function lanzarConfeti(escena3d: Escena3D, origen: Vector3): void {
+  if (pideMenosMovimiento()) return;
   const forma = new PlaneGeometry(LADO_DE_UN_PAPELITO, LADO_DE_UN_PAPELITO);
   const papelitos: Papelito[] = [];
   for (let i = 0; i < PAPELITOS_POR_PUNADO; i++) {

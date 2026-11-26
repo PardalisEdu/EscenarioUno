@@ -8,6 +8,7 @@
 
 import { Box3, Group, Vector3 } from 'three';
 import type { Momento } from '../comun/escena3d/escena.ts';
+import { pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import { ponerEncima } from '../comun/escena3d/encima.ts';
 import { sombraDePiso } from '../comun/escena3d/piezas3d.ts';
 import { crearVerdura } from '../comun/modelos/verduras.ts';
@@ -78,10 +79,13 @@ export function ponerVerduraEnLaMesa(puesto: Puesto, sobreLaMesa: SobreLaMesa, l
     boton.addEventListener(evento, () => (senalada = false), { signal: senal });
   }
 
+  const sinMecerse = pideMenosMovimiento();
   const giroDeReposo = verdura.rotation.y;
   const desfase = (lugar.posicion.x + lugar.posicion.z) * DESFASE_POR_UNIDAD_DE_MESA;
   const dejarDeMecer = puesto.mesa3d.enCadaCuadro((momento: Momento) => {
-    verdura.rotation.y = giroDeReposo + GIRO_AL_MECERSE * Math.sin(momento.segundos * RAPIDEZ_AL_MECERSE + desfase);
+    if (!sinMecerse) {
+      verdura.rotation.y = giroDeReposo + GIRO_AL_MECERSE * Math.sin(momento.segundos * RAPIDEZ_AL_MECERSE + desfase);
+    }
     const alturaDeseada = senalada && !boton.disabled ? ALTURA_AL_LEVANTARSE : 0;
     const avance = Math.min(1, RAPIDEZ_AL_LEVANTARSE * momento.segundosDesdeElCuadroAnterior);
     verdura.position.y += (alturaDeseada - verdura.position.y) * avance;

@@ -33,24 +33,10 @@
 .chiles-contador-guajillo .chiles-marca-llena { background: #e2452f; animation: mj-saltar-adentro 0.35s; }
 .chiles-contador-ancho .chiles-marca-llena { background: #6b2418; animation: mj-saltar-adentro 0.35s; }
 
-/* Cada cosa que cae: su `left` y `top` (el centro) los pone el juego. */
-.chiles-cosa { position: absolute; z-index: 1; width: max(56px, 17cqh); height: max(56px, 17cqh); translate: -50% -50%; }
-.chiles-cosa-dibujo { width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.35)); }
-.chiles-cosa-atrapada { animation: chiles-atrapada 0.25s ease-in forwards; }
-.chiles-cosa-rebota { animation: chiles-rebota 0.7s ease-out forwards; }
-.chiles-cosa-se-va { animation: chiles-se-va 0.3s ease-out forwards; }
+/* Lo que cae y la canasta son figuras con volumen de la escena del cielo (chiles/cielo.ts). Cada cosa conserva
+   un elemento que no se ve, puesto en su lugar: sirve para que una prueba automática sepa dónde está. */
+.chiles-cosa { position: absolute; width: 1px; height: 1px; pointer-events: none; }
 
-.chiles-canasta { position: absolute; z-index: 2; left: 50%; bottom: 4cqh; height: max(60px, 22cqh); aspect-ratio: 8 / 5; translate: -50% 0; transform-origin: 50% 100%; }
-.chiles-canasta-brinca { animation: chiles-canasta-brinca 0.3s; }
-
-@keyframes chiles-atrapada { to { transform: translateY(40%) scale(0.3); opacity: 0; } }
-@keyframes chiles-rebota {
-  0% { transform: translate(0, 0) rotate(0); }
-  50% { transform: translate(60%, -160%) rotate(200deg); opacity: 1; }
-  100% { transform: translate(130%, -60%) rotate(420deg) scale(0.6); opacity: 0; }
-}
-@keyframes chiles-se-va { to { transform: scale(1.3, 0.4) translateY(40%); opacity: 0; } }
-@keyframes chiles-canasta-brinca { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12, 0.86); } 70% { transform: scale(0.95, 1.06); } }
 @keyframes chiles-igu-feliz { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9%) rotate(4deg); } }
 @keyframes chiles-igu-susto { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.06, 0.92); } 60% { transform: scale(0.96, 1.05); } }
 
