@@ -1,6 +1,10 @@
 /* Estilos del minijuego «Tostadas» (minijuegos/tostadas.ts y la carpeta minijuegos/tostadas/).
    Las dos partes comparten la misma composición: Don Armando a la izquierda, lo que se juega en medio
-   y el plato de las tostadas elegidas a la derecha. */
+   y el plato de las tostadas elegidas a la derecha.
+
+   Todo se ve con profundidad, como una mesa mirada un poco desde arriba: la tabla está acostada (`rotate: x`,
+   con `perspective` en la pantalla), y las tostadas tienen grosor. El grosor es una copia de la tostada corrida
+   hacia abajo en un tono más oscuro (`--tostadas-canto`), con su orilla de tinta debajo. */
 
 .tostadas-pantalla {
   /* El tamaño de una tostada: todo lo demás se mide con él, para que quepa igual en un teléfono y en una tablet. */
@@ -11,6 +15,11 @@
   align-items: center;
   gap: clamp(10px, 3vw, 40px);
   padding: 10px 24px 20px;
+  /* Para la tostada que salta al plato (comun/vuelo.ts la coloca aquí adentro). */
+  position: relative;
+  perspective: 1000px;
+  perspective-origin: 50% 0%;
+  --tostadas-canto: #c98a3a;
 }
 
 .tostadas-armando {
@@ -28,11 +37,13 @@
   grid-template-columns: repeat(3, var(--tostadas-tamano));
   gap: clamp(4px, 1.4vh, 12px);
   padding: clamp(10px, 2.4vh, 22px);
-  /* Una tabla de madera con sus vetas. */
+  /* Una tabla de madera con sus vetas, acostada. Las dos sombras de abajo son su canto de enfrente. */
   background: repeating-linear-gradient(90deg, #d99a5b 0 46px, #cf8f50 46px 50px);
   border: 6px solid var(--mj-tinta);
   border-radius: 30px;
-  box-shadow: inset 0 -10px 0 rgb(87 45 9 / 0.18), 0 8px 0 var(--mj-tinta);
+  box-shadow: 0 14px 0 #b9783f, 0 20px 0 var(--mj-tinta);
+  rotate: x 30deg;
+  transform-style: preserve-3d;
 }
 .tostadas-tostada {
   width: var(--tostadas-tamano);
@@ -40,33 +51,69 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  transition: transform 0.12s, opacity 0.2s;
+  /* Un pelito arriba de la tabla. OJO: sin esto la tostada y la tabla quedan en el mismo plano y el navegador
+     a veces le da el toque a la tabla en vez de a la tostada. */
+  transform: translateZ(2px);
+  transition: transform 0.15s, opacity 0.2s;
+  /* El grosor va aquí y no en el dibujo: el dibujo está girado y giraría también su canto. */
+  filter: drop-shadow(0 6px 0 var(--tostadas-canto)) drop-shadow(0 3px 0 var(--mj-tinta)) drop-shadow(0 5px 0 rgb(87 45 9 / 0.25));
 }
-.tostadas-tostada:hover { transform: scale(1.07); }
-.tostadas-tostada-dibujo { width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.35)); }
+/* Al pasar el dedo (o llegar con el teclado), la tostada se despega tantito de la tabla. */
+.tostadas-tostada:hover, .tostadas-tostada:focus-visible { transform: translateZ(26px); }
+.tostadas-tostada-dibujo { width: 100%; height: 100%; }
 /* La tostada elegida deja su hueco: se vuelve invisible, pero sigue ocupando su lugar. */
-.tostadas-tostada-elegida { opacity: 0; transform: scale(0.4); pointer-events: none; }
+.tostadas-tostada-elegida { opacity: 0; pointer-events: none; transition: none; }
+/* La copia de una tostada que va saltando al plato (comun/vuelo.ts le pone lugar, tamaño y recorrido). */
+.tostadas-tostada-en-el-aire {
+  position: absolute; z-index: 6; pointer-events: none;
+  filter: drop-shadow(0 5px 0 var(--tostadas-canto)) drop-shadow(0 3px 0 var(--mj-tinta));
+}
 
 /* --- El plato de las elegidas (las dos partes) --- */
+/* Se ve de lado: un plato de barro abajo y, encima, los lugares de las tostadas, apilados.
+   Cada lugar es un óvalo (un círculo acostado); el primero es el de abajo. */
 .tostadas-plato {
   justify-self: start;
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1.2vh, 10px);
-  padding: clamp(8px, 1.8vh, 14px);
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 0 calc(var(--tostadas-tamano) * 0.22) calc(var(--tostadas-tamano) * 0.2);
+}
+.tostadas-plato::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--tostadas-tamano) * 0.62);
+  border-radius: 50%;
   background: var(--mj-papel);
   border: 6px solid var(--mj-tinta);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 6px #17b5b0, 0 6px 0 var(--mj-tinta);
+  box-shadow: inset 0 0 0 6px #17b5b0, 0 8px 0 #cdbf9f, 0 13px 0 var(--mj-tinta);
 }
 .tostadas-plato-lugar {
-  width: calc(var(--tostadas-tamano) * 0.82);
-  height: calc(var(--tostadas-tamano) * 0.82);
-  border: 4px dashed rgb(87 45 9 / 0.4);
+  position: relative;
+  width: var(--tostadas-tamano);
+  height: calc(var(--tostadas-tamano) * 0.42);
+  /* Cada lugar se encima sobre el de abajo: de la pila solo se asoma el canto de cada tostada. */
+  margin-top: calc(var(--tostadas-tamano) * -0.27);
+  border: 4px dashed rgb(87 45 9 / 0.45);
   border-radius: 50%;
 }
 .tostadas-plato-lugar-lleno { border-color: transparent; }
-.tostadas-plato-tostada { width: 100%; height: 100%; scale: 1.12; }
+/* El dibujo redondo se aplasta (`scale`) al óvalo del lugar: así se ve como una tostada acostada.
+   Su canto también se aplasta, por eso se pide más grueso de lo que se ve. */
+.tostadas-plato-tostada {
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: var(--tostadas-tamano);
+  height: var(--tostadas-tamano);
+  translate: 0 -50%;
+  scale: 1 0.42;
+  filter: drop-shadow(0 calc(var(--tostadas-tamano) * 0.17) 0 var(--tostadas-canto)) drop-shadow(0 7px 0 var(--mj-tinta));
+}
 
 /* --- Parte 2: la canasta angosta --- */
 .tostadas-centro {
@@ -85,8 +132,24 @@
   /* Sin esto, arrastrar con el dedo movería la página en vez de la tostada. */
   touch-action: none;
 }
+.tostadas-canasta {
+  /* Qué tan abierta se ve la boca redonda de la canasta: la mitad del alto de su óvalo. */
+  --tostadas-boca: calc(var(--tostadas-tamano) * 0.15);
+}
+/* La sombra de la canasta en el piso. */
+.tostadas-canasta::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(var(--tostadas-tamano) * -0.07);
+  height: calc(var(--tostadas-tamano) * 0.22);
+  border-radius: 50%;
+  background: rgb(87 45 9 / 0.22);
+}
 .tostadas-canasta-fondo,
-.tostadas-canasta-frente {
+.tostadas-canasta-frente,
+.tostadas-canasta-orilla {
   position: absolute;
   left: 50%;
   translate: -50% 0;
@@ -94,21 +157,36 @@
   width: calc(var(--tostadas-tamano) * 1.2);
   border: 6px solid var(--mj-tinta);
 }
-/* El interior oscuro de la canasta, que se asoma detrás de la tostada. */
+/* La pared de atrás y el interior oscuro, que se asoman detrás de la tostada. Su orilla de arriba es
+   la mitad de atrás de la boca. */
 .tostadas-canasta-fondo {
-  height: calc(var(--tostadas-tamano) * 1.05);
+  height: calc(var(--tostadas-tamano) * 0.9 + var(--tostadas-boca) * 2);
   background: #7a4a22;
-  border-radius: 50% 50% 26px 26px / 22% 22% 26px 26px;
+  border-radius: 50% 50% 26px 26px / var(--tostadas-boca) var(--tostadas-boca) 26px 26px;
 }
-/* El frente tejido. Tapa la tostada hasta 0.9 tamaños; la tostada empieza a 0.2 del piso (se asoma un tercio),
-   así que queda libre al subir un poco más de 0.7: eso es RECORRIDO_EN_TAMANOS en sacar-despacito.ts. */
+/* La pared de enfrente, tejida. Tapa la tostada hasta 0.9 tamaños (en el centro); la tostada empieza a 0.2 del
+   piso (se asoma un tercio), así que queda libre al subir un poco más de 0.7: eso es RECORRIDO_EN_TAMANOS en
+   sacar-despacito.ts. La máscara le muerde un óvalo arriba: la mitad de enfrente de la boca. */
 .tostadas-canasta-frente {
-  height: calc(var(--tostadas-tamano) * 0.9);
-  border-radius: 14px 14px 30px 30px;
+  height: calc(var(--tostadas-tamano) * 0.9 + var(--tostadas-boca));
+  border-radius: 0 0 30px 30px;
   background:
     repeating-linear-gradient(0deg, transparent 0 14px, rgb(87 45 9 / 0.35) 14px 18px),
     repeating-linear-gradient(90deg, #d99a5b 0 16px, #b9783f 16px 32px);
-  box-shadow: inset 0 10px 0 rgb(255 246 224 / 0.35), 0 6px 0 var(--mj-tinta);
+  box-shadow: 0 6px 0 var(--mj-tinta);
+  -webkit-mask-image: radial-gradient(ellipse 50% var(--tostadas-boca) at 50% 0, transparent calc(100% - 1px), #000 100%);
+  mask-image: radial-gradient(ellipse 50% var(--tostadas-boca) at 50% 0, transparent calc(100% - 1px), #000 100%);
+  /* La máscara se mide con la caja completa, bordes incluidos, para que el óvalo llegue de orilla a orilla. */
+  -webkit-mask-origin: border-box;
+  mask-origin: border-box;
+}
+/* La raya de tinta de la orilla de enfrente: un óvalo del que solo se deja ver la mitad de abajo. */
+.tostadas-canasta-orilla {
+  bottom: calc(var(--tostadas-tamano) * 0.9 - 6px);
+  height: calc(var(--tostadas-boca) * 2 + 12px);
+  border-radius: 50%;
+  clip-path: inset(50% -2px -2px -2px);
+  pointer-events: none;
 }
 .tostadas-pieza {
   position: absolute;
@@ -118,12 +196,17 @@
   height: var(--tostadas-tamano);
   margin-left: calc(var(--tostadas-tamano) * -0.5);
 }
-.tostadas-pieza-dibujo { width: 100%; height: 100%; }
+.tostadas-pieza-dibujo {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 0 var(--tostadas-canto)) drop-shadow(0 3px 0 var(--mj-tinta));
+}
 /* Aviso de «vas muy rápido»: la tostada tiembla antes de tronar. */
 .tostadas-canasta-con-cuidado .tostadas-pieza-dibujo { animation: tostadas-temblar 0.12s linear infinite; }
 .tostadas-pieza-llega { animation: tostadas-llegar 0.35s ease-out; }
 .tostadas-pieza-truena .tostadas-pieza-dibujo { animation: tostadas-tronar 1.1s ease-in forwards; }
-.tostadas-pieza-sale .tostadas-pieza-dibujo { animation: tostadas-salir 0.7s ease-in forwards; }
+/* Al salir, la de la canasta se esconde: la que se ve saltar al plato es una copia (tostadas/vuelo-al-plato.ts). */
+.tostadas-pieza-sale .tostadas-pieza-dibujo { visibility: hidden; }
 .tostadas-canasta-vacia .tostadas-pieza { visibility: hidden; }
 
 .tostadas-flecha { width: clamp(34px, 9vh, 64px); align-self: center; animation: tostadas-flecha-sube 2.4s ease-in-out infinite; }
@@ -160,10 +243,5 @@
   24% { transform: translateX(-6px) rotate(-4deg); }
   32%, 60% { transform: translateX(0); opacity: 1; }
   100% { transform: translateY(40%) rotate(20deg); opacity: 0; }
-}
-@keyframes tostadas-salir {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  40% { transform: translate(0, -45%) scale(1.15); opacity: 1; }
-  100% { transform: translate(160%, -20%) scale(0.5) rotate(180deg); opacity: 0; }
 }
 @keyframes tostadas-flecha-sube { 0%, 100% { transform: translateY(35%); } 60% { transform: translateY(-35%); } }
