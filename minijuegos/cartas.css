@@ -9,11 +9,17 @@
 .cartas-lula { height: min(66cqh, 27cqw); width: auto; align-self: end; transform-origin: 50% 100%; }
 .cartas-lula-adivina { animation: cartas-adivina 1.2s; }
 
-/* La mesa vista desde arriba: un mantel morado con una orilla de puntadas amarillas. */
+/* La mesa, mirada un poco desde arriba: el mantel está acostado (`rotate: x`) y `perspective`, en la escena,
+   hace que su orilla de atrás se vea más chica. `preserve-3d` deja que las cartas se levanten de él. */
+.cartas-escena { perspective: 1000px; perspective-origin: 50% 0%; }
 .cartas-mantel {
-  position: relative; justify-self: center; display: flex; justify-content: center; align-items: center; gap: 2cqw; padding: 7cqh 3.5cqw;
-  background: #7b3fa0; border: 6px solid var(--mj-tinta); border-radius: 40px; box-shadow: 0 8px 0 var(--mj-tinta);
+  --cartas-inclinacion: 34deg;
+  position: relative; justify-self: center; display: flex; justify-content: center; align-items: center; gap: 2cqw; padding: 9cqh 3.5cqw;
+  background: #7b3fa0; border: 6px solid var(--mj-tinta); border-radius: 40px;
+  /* La orilla de enfrente: la caída del mantel y, debajo, su contorno. */
+  box-shadow: 0 16px 0 #5a2a80, 0 22px 0 var(--mj-tinta);
   outline: 4px dashed #fed449; outline-offset: -16px;
+  rotate: x var(--cartas-inclinacion); transform-style: preserve-3d;
 }
 /* Las estrellitas del mantel van en una capa aparte, metida hacia adentro, para que no se encimen con las puntadas. */
 .cartas-mantel::before {
@@ -21,25 +27,46 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath d='M18 8l2.9 6.4 7 .7-5.2 4.7 1.5 6.9-6.2-3.6-6.2 3.6 1.5-6.9-5.2-4.7 7-.7z' fill='%23fed449'/%3E%3Cpath d='M54 44l1.7 3.8 4.2.4-3.1 2.8.9 4.1-3.7-2.1-3.7 2.1.9-4.1-3.1-2.8 4.2-.4z' fill='%23c9a3e0'/%3E%3C/svg%3E") center / 72px 72px space; /* `space`: solo estrellas enteras, ninguna cortada en la orilla */
 }
 
-/* --- Una carta: el botón da la perspectiva y `cartas-giro` es lo que da la vuelta --- */
-.cartas-carta {
-  position: relative; /* para quedar encima de las estrellitas del mantel */
-  width: min(14.5cqw, 44cqh); aspect-ratio: 5 / 7; border: 0; background: none;
-  perspective: 900px; transition: translate 0.15s;
+/* --- El lugar de una carta en el mantel: ahí se queda su sombra cuando la carta se levanta --- */
+.cartas-lugar { position: relative; width: min(14.5cqw, 44cqh); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
+.cartas-lugar::before {
+  content: ''; position: absolute; inset: 0; border-radius: 13% / 9.5%; background: rgb(43 16 60 / 0.55);
+  translate: 4px 6px; transition: translate 0.35s, scale 0.35s, opacity 0.35s;
+  /* La sombra aparece cuando llega la carta, no antes. */
+  animation: mj-aparecer 0.3s calc(var(--cartas-turno) * 0.22s + 0.35s) backwards;
 }
-.cartas-carta:not(.cartas-carta-volteada):hover { translate: 0 -6px; }
+.cartas-lugar:hover::before, .cartas-lugar:focus-within::before { translate: 8px 14px; opacity: 0.8; }
+/* Con la carta en alto, la sombra queda más lejos, más chica y más tenue. */
+.cartas-lugar-con-carta-levantada::before { translate: 12px 30px; scale: 0.88; opacity: 0.6; }
+
+/* --- Una carta: el botón se levanta del mantel y `cartas-giro`, adentro, es lo que da la vuelta --- */
+.cartas-carta {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none;
+  transform-style: preserve-3d; transform: translateZ(5px); transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+  /* Madame Lula las reparte una por una: llegan volando desde su lado, dando vueltas. */
+  animation: cartas-repartir 0.55s calc(var(--cartas-turno) * 0.22s) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+/* Al pasar el dedo (o llegar con el teclado), la carta se despega tantito del mantel. */
+.cartas-carta:not(.cartas-carta-volteada):hover,
+.cartas-carta:not(.cartas-carta-volteada):focus-visible { transform: translateZ(36px) rotateX(-10deg); }
+/* La carta elegida sube y se para de frente: gira hacia atrás lo mismo que el mantel está inclinado. */
+.cartas-carta-volteada { transform: translateZ(74px) rotateX(calc(var(--cartas-inclinacion) * -1)); }
+.cartas-carta-saluda { animation: cartas-saludar 0.4s; }
 .cartas-giro {
   position: relative; display: block; width: 100%; height: 100%;
   transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .cartas-carta-volteada .cartas-giro { transform: rotateY(180deg); }
-/* OJO: la sombra va en cada cara y no en `cartas-giro`: un `filter` ahí aplana el giro 3D y la carta
-   enseñaría su reverso al revés en lugar del símbolo. */
+/* El canto de la carta: una capa de tinta entre las dos caras, que se asoma mientras da la vuelta. */
+.cartas-giro::before { content: ''; position: absolute; inset: 1.5%; border-radius: 13% / 9.5%; background: var(--mj-tinta); }
+/* OJO: ninguna de estas capas lleva `filter` ni `overflow`: cualquiera de los dos aplana el giro 3D
+   y la carta enseñaría su reverso al revés en lugar del símbolo. */
 .cartas-cara { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.cartas-reverso { filter: drop-shadow(0 6px 0 rgb(43 16 60 / 0.55)); }
+/* Cada cara va un pelito afuera del canto, hacia su lado. */
+.cartas-reverso { transform: translateZ(2px); }
 .cartas-frente {
-  transform: rotateY(180deg); display: grid; place-items: center;
-  background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 13% / 9.5%; box-shadow: 0 6px 0 rgb(43 16 60 / 0.55);
+  transform: rotateY(180deg) translateZ(2px); display: grid; place-items: center;
+  background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 13% / 9.5%;
   /* Un marquito dorado por dentro, como el del reverso. */
   outline: 3px dotted #f6b21a; outline-offset: -11px;
 }
@@ -50,6 +77,13 @@
 .cartas-seguir:disabled { opacity: 0; scale: 0.4; pointer-events: none; }
 
 @keyframes cartas-adivina { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
+/* `scale` y no `transform`: así el brinquito no le quita a la carta su lugar en alto. */
+@keyframes cartas-saludar { 0%, 100% { scale: 1; } 45% { scale: 1.14; } }
+@keyframes cartas-repartir {
+  from { transform: translate3d(-70cqw, -30cqh, 160px) rotateZ(-240deg); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateZ(5px); }
+}
 
 @media (max-height: 520px) {
   .cartas-mantel { border-radius: 26px; outline-offset: -10px; outline-width: 3px; }

@@ -6,6 +6,7 @@
       "name": "@pardalis/escenario-uno",
       "dependencies": {
         "@pardalis/escenario-engine": "github:tuysh/engine-game-pardalis#cbe9a55",
+        "three": "^0.187.0",
       },
       "devDependencies": {
         "@types/bun": "^1.4.4",

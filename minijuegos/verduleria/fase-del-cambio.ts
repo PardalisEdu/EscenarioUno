@@ -53,7 +53,7 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
   const piezaQueFalta = piezasDelCambio[piezasDelCambio.length - 1]!; // el cambio es mayor que cero: hay al menos una
   const piezasDelPrincipio = piezasDelCambio.slice(0, -1);
 
-  const sobreLaMesa = await puesto.cambiarLoDeLaMesa('verduleria-fase-cambio');
+  const sobreLaMesa = (await puesto.cambiarLoDeLaMesa('verduleria-fase-cambio')).elemento;
   const ticket = armarTicket(marco, cuenta, sobreLaMesa);
   const charola = crearCharola(marco, voz, sobreLaMesa);
   const acciones = crear('div', 'verduleria-acciones', sobreLaMesa);

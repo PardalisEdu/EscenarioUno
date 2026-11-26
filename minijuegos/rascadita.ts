@@ -7,6 +7,9 @@
 // Final: la tarjeta con el premio y tres estrellas siempre. Otorga `premio` con el nombre del premio:
 //        `globo`, `dulce`, `canica`, `trompo` o `pizarron`.
 //
+// El boleto se ve con cuerpo (rascadita.css): tiene grosor, se ladea hacia donde está el dedo, suelta virutas
+// de plata al rascarlo y el premio sale del boleto hacia quien juega.
+//
 // Configuración que le pasa el nivel:
 //   { "precio": 5 }
 
@@ -20,6 +23,8 @@ import { rascarLaPlata } from './rascadita/plata.ts';
 import { crearTablaDePremios, sortearPremio } from './rascadita/premios.ts';
 import type { Premio } from './rascadita/premios.ts';
 import { lanzarConfeti } from './rascadita/confeti.ts';
+import { ladearConElDedo } from './rascadita/inclinacion.ts';
+import { crearVirutas } from './rascadita/virutas.ts';
 
 const PRECIO_POR_DEFECTO = 5;
 const PAUSA_PARA_VER_EL_PREMIO_EN_MILISEGUNDOS = 1800;
@@ -49,7 +54,8 @@ export const Rascadita: Minijuego = (contexto) => {
     const premio = sortearPremio(contexto.azar);
     const pantalla = armarLaPantalla(marco, premio);
     marco.indicar('¡Rasca tu boleto con el dedo!', ['item_boleto']);
-    const destapado = await rascarLaPlata(marco, pantalla.plata);
+    const virutas = crearVirutas(marco, pantalla.escena);
+    const destapado = await rascarLaPlata(marco, pantalla.plata, (x, y) => virutas.soltar(x, y));
     if (!destapado) return;
 
     await revelarElPremio(marco, pantalla, premio);
@@ -74,6 +80,9 @@ function armarLaPantalla(marco: Marco, premio: Premio): PantallaDelBoleto {
   const ventana = crear('div', 'rascadita-ventana', boleto);
   crearImagen(marco.contexto, premio.dibujo, 'rascadita-premio', ventana);
   const plata = crear('canvas', 'rascadita-plata', ventana);
+  // Un brillo que cruza el boleto cuando se ladea, como el de una tarjeta nueva.
+  crear('div', 'rascadita-brillo', boleto);
+  ladearConElDedo(marco, escena, boleto);
 
   const tabla = crearTablaDePremios(marco, escena);
   return { escena, tlacua, ventana, plata, filaDelPremio: tabla.filaDe(premio) };

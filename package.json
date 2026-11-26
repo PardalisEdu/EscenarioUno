@@ -12,7 +12,8 @@
     "assets": "bun herramientas/generar-manifiestos.ts"
   },
   "dependencies": {
-    "@pardalis/escenario-engine": "github:tuysh/engine-game-pardalis#cbe9a55"
+    "@pardalis/escenario-engine": "github:tuysh/engine-game-pardalis#cbe9a55",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

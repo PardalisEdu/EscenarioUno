@@ -3,6 +3,9 @@
 //
 // Nunca castiga: si truena, Don Armando da otra y se intenta de nuevo, sin límite.
 // Con teclado: cada toque de flecha arriba o de espacio la sube un poquito, y así nunca se rompe.
+//
+// La canasta tiene profundidad (tostadas.css): la tostada está metida entre la pared de atrás y la de
+// enfrente, la boca es redonda y, al salir, la tostada salta al plato dando una vuelta.
 
 import type { Marco } from '../comun/marco.ts';
 import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
@@ -10,6 +13,7 @@ import { crearMedidorDeCuidado } from './medidor-de-cuidado.ts';
 import type { MedidorDeCuidado } from './medidor-de-cuidado.ts';
 import { crearPlato } from './plato.ts';
 import type { Plato } from './plato.ts';
+import { saltarAlPlato } from './vuelo-al-plato.ts';
 
 /**
  * Cuánto hay que subir la tostada para sacarla, medido en «tamaños de tostada».
@@ -28,7 +32,8 @@ const TOQUES_DE_TECLA_PARA_SACARLA = 8;
 const TECLAS_QUE_SUBEN = ['ArrowUp', ' '];
 
 const PAUSA_AL_TRONAR_EN_MILISEGUNDOS = 1100;
-const PAUSA_AL_SACAR_EN_MILISEGUNDOS = 700;
+/** Un respiro después de que la tostada llega al plato, antes de meter la siguiente. */
+const PAUSA_AL_SACAR_EN_MILISEGUNDOS = 250;
 const PAUSA_AL_TERMINAR_EN_MILISEGUNDOS = 1200;
 
 const FRASES_AL_SACAR = ['¡Una!', '¡Dos!', '¡Tres!'];
@@ -40,6 +45,8 @@ const DIBUJO_DE_LA_FLECHA =
 /** La canasta con su tostada, y lo que va cambiando mientras se juega. */
 interface Canasta {
   readonly marco: Marco;
+  /** Toda la pantalla de esta parte: dentro de ella vuela la tostada que salta al plato. */
+  readonly pantalla: HTMLElement;
   /** Toda la zona de la canasta: se puede agarrar la tostada tocando en cualquier parte de ella. */
   readonly zona: HTMLElement;
   /** La tostada que sube y baja. */
@@ -104,11 +111,13 @@ function dibujarCanasta(marco: Marco, porSacar: number): Canasta {
   const pieza = crear('div', 'tostadas-pieza', zona);
   const dibujoDeLaPieza = crearImagen(contexto, 'item_tostada', 'tostadas-pieza-dibujo', pieza);
   crear('div', 'tostadas-canasta-frente', zona);
+  // La orilla de la boca, por enfrente: con ella la boca se ve redonda y la canasta, honda.
+  crear('div', 'tostadas-canasta-orilla', zona);
   const medidor = crearMedidorDeCuidado(marco, centro);
   const plato = crearPlato(marco, pantalla, porSacar);
 
   return {
-    marco, zona, pieza, dibujoDeLaPieza, medidor, plato, porSacar,
+    marco, pantalla, zona, pieza, dibujoDeLaPieza, medidor, plato, porSacar,
     sacadas: 0,
     tronadas: 0,
     subidaEnPixeles: 0,
@@ -178,12 +187,14 @@ async function sacarTostada(canasta: Canasta): Promise<void> {
   canasta.estaOcupada = true;
   soltar(canasta);
   marco.sonar('sfx_pop');
+  const dondeEstaba = canasta.dibujoDeLaPieza.getBoundingClientRect();
+  // La de la canasta se esconde: la que se ve saltar es la que llega al plato.
   canasta.pieza.classList.add('tostadas-pieza-sale');
   const frase = FRASES_AL_SACAR[canasta.sacadas];
   canasta.sacadas += 1;
   if (frase !== undefined) marco.decir(frase);
+  await saltarAlPlato(marco, canasta.plato, dondeEstaba, canasta.pantalla);
   await esperar(PAUSA_AL_SACAR_EN_MILISEGUNDOS, marco.senal);
-  canasta.plato.agregarTostada();
 
   if (canasta.sacadas >= canasta.porSacar) {
     canasta.zona.classList.add('tostadas-canasta-vacia');

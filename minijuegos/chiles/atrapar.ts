@@ -1,5 +1,6 @@
 // Fase 1 del minijuego «Chiles»: la lluvia de chiles y la canasta que los atrapa.
 // Arma la escena (Doña Igu, el cielo, los contadores, la canasta) y lleva el paso del juego cuadro por cuadro.
+// Los chiles y la canasta son figuras con volumen; dónde se dibujan lo resuelve cielo.ts.
 //
 // Nunca castiga y siempre se puede terminar: los chiles que hacen falta siguen cayendo sin límite.
 
@@ -7,10 +8,12 @@ import type { Marco } from '../comun/marco.ts';
 import { animar, crear, crearImagen, enteroAlAzar } from '../comun/piezas.ts';
 import { crearCanasta } from './canasta.ts';
 import type { Canasta } from './canasta.ts';
+import { crearCielo } from './cielo.ts';
+import type { Cielo } from './cielo.ts';
 import { CHILES_POR_TIPO, crearContadores } from './contadores.ts';
 import type { Contadores } from './contadores.ts';
 import { despedirCosa, moverCosa, soltarCosa, TIPOS_DE_CHILE } from './lluvia.ts';
-import type { CosaQueCae, TipoDeChile } from './lluvia.ts';
+import type { CosaQueCae, Despedida, TipoDeChile } from './lluvia.ts';
 
 const SEGUNDOS_ENTRE_COSAS = 1.1;
 /** Una de cada tantas cosas que caen es un estorbo (jitomate, chile verde o flor). */
@@ -32,7 +35,7 @@ const NOMBRE_DE_CADA_CHILE: Readonly<Record<TipoDeChile, string>> = {
 /** Todo lo que cambia mientras se juega la fase. */
 interface Partida {
   readonly marco: Marco;
-  readonly cielo: HTMLElement;
+  readonly cielo: Cielo;
   readonly igu: HTMLElement;
   readonly canasta: Canasta;
   readonly contadores: Contadores;
@@ -89,7 +92,7 @@ function armarLaEscena(marco: Marco, senalDeLaFase: AbortSignal): Partida {
   const escena = crear('div', 'chiles-escena', marco.area);
   crear('div', 'chiles-piso', escena);
   const igu = crearImagen(marco.contexto, 'spr_igu', 'chiles-igu', escena);
-  const cielo = crear('div', 'chiles-cielo', escena);
+  const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco.senal);
   return {
     marco,
     cielo,
@@ -116,7 +119,7 @@ function avanzar(partida: Partida, segundos: number): void {
   const boca = partida.canasta.boca();
   const siguenCayendo: CosaQueCae[] = [];
   for (const cosa of partida.cosas) {
-    moverCosa(cosa, segundos);
+    moverCosa(partida.cielo, cosa, segundos);
     const estaSobreLaBoca = cosa.x >= boca.izquierda && cosa.x <= boca.derecha;
     if (!cosa.yaPasoLaCanasta && cosa.y >= boca.altura && estaSobreLaBoca) {
       recibirEnLaCanasta(partida, cosa);
@@ -134,7 +137,7 @@ function soltarLaSiguienteCosa(partida: Partida): void {
   partida.cosasSoltadas += 1;
   const tocaEstorbo = partida.cosasSoltadas % CADA_CUANTAS_COSAS_CAE_UN_ESTORBO === 0;
   const chile = tocaEstorbo ? null : elegirUnChileQueFalte(partida.contadores);
-  partida.cosas.push(soltarCosa(partida.marco, partida.cielo, chile));
+  partida.cosas.push(soltarCosa(partida.cielo, chile));
 }
 
 /** Solo caen chiles de los que todavía hacen falta: así el final nunca se alarga de más. */
@@ -150,13 +153,13 @@ function recibirEnLaCanasta(partida: Partida, cosa: CosaQueCae): void {
   if (cosa.chile === null || !contadores.falta(cosa.chile)) {
     // No hacía falta: rebota chistoso y se va. Sin regaño.
     marco.sonar('sfx_toc');
-    despedirCosa(cosa, 'chiles-cosa-rebota');
+    despedir(partida, cosa, 'rebota');
     return;
   }
 
   contadores.sumar(cosa.chile);
   marco.sonar('sfx_pop');
-  despedirCosa(cosa, 'chiles-cosa-atrapada');
+  despedir(partida, cosa, 'atrapada');
   animar(partida.igu, 'chiles-igu-feliz');
   decirLoQueSeAtrapo(partida, cosa.chile);
 }
@@ -175,11 +178,16 @@ function decirLoQueSeAtrapo(partida: Partida, chile: TipoDeChile): void {
 }
 
 function dejarEnElPiso(partida: Partida, cosa: CosaQueCae): void {
-  despedirCosa(cosa, 'chiles-cosa-se-va');
+  despedir(partida, cosa, 'se-va');
   if (cosa.chile === null || !partida.contadores.falta(cosa.chile)) return;
   partida.chilesCaidos += 1;
   // Doña Igu se asusta un poquito, pero nadie regaña: ya viene otro chile.
   animar(partida.igu, 'chiles-igu-susto');
+}
+
+/** Quita una cosa con su movimiento de despedida, sin esperar a que termine: el juego sigue mientras tanto. */
+function despedir(partida: Partida, cosa: CosaQueCae, despedida: Despedida): void {
+  void despedirCosa(cosa, despedida, partida.marco.senal);
 }
 
 function yaEstanTodos(contadores: Contadores): boolean {
@@ -188,7 +196,7 @@ function yaEstanTodos(contadores: Contadores): boolean {
 
 function despedirLoQueSigueCayendo(partida: Partida): void {
   for (const cosa of partida.cosas) {
-    despedirCosa(cosa, 'chiles-cosa-se-va');
+    despedir(partida, cosa, 'se-va');
   }
   partida.cosas = [];
   animar(partida.igu, 'chiles-igu-feliz');

@@ -41,12 +41,6 @@
     "ancho": 100,
     "alto": 100
   },
-  "chiles_canasta": {
-    "tipo": "imagen",
-    "archivo": "img/minijuegos/chiles_canasta.svg",
-    "ancho": 160,
-    "alto": 100
-  },
   "farol": {
     "tipo": "imagen",
     "archivo": "img/lugar/farol.svg",

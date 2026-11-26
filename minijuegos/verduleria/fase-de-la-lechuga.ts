@@ -1,11 +1,17 @@
 // Fase 2 de la verdulería: escoger una lechuga de buen tamaño.
-// Hay tres lechugas en fila y en desorden: una muy chiquita, una marchita y una grande y fresca (la buena).
+// Hay tres lechugas con volumen en fila y en desorden: una muy chiquita, una marchita y una grande y fresca
+// (la buena). Dan vueltas despacito, como en un aparador, para poder verlas bien por todos lados.
 // Las que no convienen responden amable y se puede volver a elegir cuantas veces haga falta.
 
+import { Vector3 } from 'three';
+import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
+import { brinquito, decirQueNo, irse, pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
-import { animar, crear, crearImagen, esperar, revolver } from '../comun/piezas.ts';
+import { esperar, revolver } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
 import type { Puesto } from './puesto.ts';
+import { ponerVerduraEnLaMesa } from './verdura-en-la-mesa.ts';
+import type { VerduraEnLaMesa } from './verdura-en-la-mesa.ts';
 import type { VozEnDosIdiomas } from './voz-en-dos-idiomas.ts';
 
 interface Lechuga {
@@ -25,43 +31,79 @@ const LECHUGAS: readonly Lechuga[] = [
 /** Tiempo para oír la felicitación y el inglés del primo antes de pasar a pagar. */
 const PAUSA_AL_ELEGIR_BIEN_EN_MILISEGUNDOS = 3200;
 
+/** Dónde va cada lechuga, de izquierda a derecha, y qué tan grandes se ven (la chiquita ya viene chica de por sí). */
+const X_DE_CADA_LECHUGA = [-3.6, 0, 3.6];
+const Z_DE_LAS_LECHUGAS = -0.5;
+const TAMANO_DE_LAS_LECHUGAS = 2.9;
+const ANCHO_DEL_BOTON_DE_UNA_LECHUGA = 3.3;
+const ALTO_DEL_BOTON_DE_UNA_LECHUGA = 3.6;
+/** Las lechugas giran despacito todo el tiempo: tantos radianes por segundo. */
+const GIRO_DE_APARADOR_POR_SEGUNDO = 0.5;
+/** Desde dónde salta el confeti cuando se elige la buena, medido desde la mesa. */
+const ALTURA_DEL_CONFETI = 1.4;
+
 /** Juega la fase completa. Devuelve cuántas veces se tocó una lechuga que no convenía. */
 export async function jugarFaseDeLaLechuga(marco: Marco, puesto: Puesto, voz: VozEnDosIdiomas): Promise<number> {
   const sobreLaMesa = await puesto.cambiarLoDeLaMesa('verduleria-fase-lechuga');
   puesto.indicar('Ahora escoge una lechuga grande y fresca.', ['item_lechuga']);
 
   let toquesEquivocados = 0;
-  const lechugaElegida = crearAviso<HTMLElement | undefined>(marco.senal, undefined);
+  const lechugaElegida = crearAviso<VerduraEnLaMesa | undefined>(marco.senal, undefined);
+  const lechugasEnLaMesa: VerduraEnLaMesa[] = [];
 
-  for (const lechuga of revolver(LECHUGAS)) {
-    const boton = crear('button', 'verduleria-lechuga', sobreLaMesa);
-    boton.type = 'button';
-    boton.setAttribute('aria-label', lechuga.nombre);
-    crearImagen(marco.contexto, lechuga.clave, 'verduleria-lechuga-dibujo', boton);
-    boton.addEventListener('click', () => alTocar(lechuga, boton), { signal: marco.senal });
-  }
+  revolver(LECHUGAS).forEach((lechuga, lugar) => {
+    const x = X_DE_CADA_LECHUGA[lugar]!; // hay tres lechugas y tres lugares
+    const enLaMesa = ponerVerduraEnLaMesa(
+      puesto,
+      sobreLaMesa,
+      {
+        clave: lechuga.clave,
+        nombre: lechuga.nombre,
+        posicion: new Vector3(x, 0, Z_DE_LAS_LECHUGAS),
+        tamano: TAMANO_DE_LAS_LECHUGAS,
+        claseDelBoton: 'verduleria-lechuga',
+        anchoDelBoton: ANCHO_DEL_BOTON_DE_UNA_LECHUGA,
+        altoDelBoton: ALTO_DEL_BOTON_DE_UNA_LECHUGA,
+      },
+      marco.senal,
+    );
+    lechugasEnLaMesa.push(enLaMesa);
+    enLaMesa.boton.addEventListener('click', () => alTocar(lechuga, enLaMesa), { signal: marco.senal });
+  });
+  const dejarDeGirar = puesto.mesa3d.enCadaCuadro((momento) => {
+    if (pideMenosMovimiento()) return;
+    for (const enLaMesa of lechugasEnLaMesa) {
+      enLaMesa.figura.rotation.y += GIRO_DE_APARADOR_POR_SEGUNDO * momento.segundosDesdeElCuadroAnterior;
+    }
+  });
 
-  function alTocar(lechuga: Lechuga, boton: HTMLButtonElement): void {
+  function alTocar(lechuga: Lechuga, enLaMesa: VerduraEnLaMesa): void {
     if (lechuga.porQueNo === undefined) {
-      lechugaElegida.avisar(boton);
+      lechugaElegida.avisar(enLaMesa);
       return;
     }
     toquesEquivocados += 1;
-    animar(boton, 'mj-temblor');
+    void decirQueNo(enLaMesa.figura, marco.senal);
     marco.sonar('sfx_no');
     voz.decir(lechuga.porQueNo);
   }
 
-  const botonDeLaBuena = await lechugaElegida.promesa;
-  if (botonDeLaBuena === undefined || marco.senal.aborted) return toquesEquivocados;
+  const laBuena = await lechugaElegida.promesa;
+  if (laBuena === undefined || marco.senal.aborted) return toquesEquivocados;
 
-  // Celebración corta: la lechuga buena brinca y brilla; las otras se apagan.
-  sobreLaMesa.classList.add('verduleria-lechuga-ya-elegida');
-  botonDeLaBuena.classList.add('verduleria-lechuga-buena');
-  animar(botonDeLaBuena, 'mj-brinco');
+  // Celebración corta: las que no se eligieron se van y la buena brinca entre confeti.
+  for (const enLaMesa of lechugasEnLaMesa) {
+    enLaMesa.boton.disabled = true;
+    if (enLaMesa !== laBuena) {
+      void irse(enLaMesa.figura, marco.senal);
+    }
+  }
+  void brinquito(laBuena.figura, marco.senal);
+  lanzarConfeti(puesto.mesa3d, laBuena.figura.position.clone().setY(ALTURA_DEL_CONFETI));
   puesto.brincarConTepo();
   marco.sonar('sfx_bien');
   void voz.decirEnDosIdiomas('¡Esa sí! Grande y fresquecita.', 'fresh lettuce!');
   await esperar(PAUSA_AL_ELEGIR_BIEN_EN_MILISEGUNDOS, marco.senal);
+  dejarDeGirar();
   return toquesEquivocados;
 }

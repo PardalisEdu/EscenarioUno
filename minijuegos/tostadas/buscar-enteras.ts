@@ -2,11 +2,15 @@
 // Hay que tocar las enteras; cada una se va al plato de las elegidas.
 //
 // Tocar una rota no castiga: truena, tiembla tantito y Don Armando explica con cariño.
+//
+// La mesa se ve con profundidad (tostadas.css): la tabla está acostada, las tostadas tienen grosor
+// y la elegida salta al plato dando una vuelta.
 
 import type { Marco } from '../comun/marco.ts';
 import { animar, crear, crearImagen, enteroAlAzar, esperar, revolver } from '../comun/piezas.ts';
 import { crearPlato } from './plato.ts';
 import type { Plato } from './plato.ts';
+import { saltarAlPlato } from './vuelo-al-plato.ts';
 
 const DIBUJO_DE_ENTERA = 'item_tostada';
 const DIBUJO_CON_GRIETA = 'item_tostada_rota1';
@@ -25,6 +29,8 @@ const FRASES_AL_ELEGIR = ['¡Una!', '¡Dos!', '¡Tres!'];
 /** Lo que va cambiando mientras se busca. */
 interface Busqueda {
   readonly marco: Marco;
+  /** Toda la pantalla de esta parte: dentro de ella vuela la tostada que salta al plato. */
+  readonly pantalla: HTMLElement;
   readonly plato: Plato;
   readonly porEncontrar: number;
   encontradas: number;
@@ -45,7 +51,7 @@ export async function buscarEnteras(marco: Marco, porEncontrar: number): Promise
   const mesa = crear('div', 'tostadas-mesa', pantalla);
   const plato = crearPlato(marco, pantalla, porEncontrar);
 
-  const busqueda: Busqueda = { marco, plato, porEncontrar, encontradas: 0, toquesEquivocados: 0, alTerminar: () => {} };
+  const busqueda: Busqueda = { marco, pantalla, plato, porEncontrar, encontradas: 0, toquesEquivocados: 0, alTerminar: () => {} };
   const yaSeEncontraronTodas = new Promise<void>((terminar) => {
     busqueda.alTerminar = terminar;
     marco.senal.addEventListener('abort', () => terminar(), { once: true });
@@ -96,9 +102,10 @@ function ponerTostadaEnLaMesa(busqueda: Busqueda, mesa: HTMLElement, dibujo: str
 function elegirEntera(busqueda: Busqueda, tostada: HTMLButtonElement): void {
   const { marco } = busqueda;
   // La tostada deja su hueco en la mesa (no se quita del todo) para que las demás no se muevan de lugar.
+  const dondeEstaba = tostada.getBoundingClientRect();
   tostada.disabled = true;
   tostada.classList.add('tostadas-tostada-elegida');
-  busqueda.plato.agregarTostada();
+  void saltarAlPlato(marco, busqueda.plato, dondeEstaba, busqueda.pantalla);
   marco.sonar('sfx_pop');
 
   const frase = FRASES_AL_ELEGIR[busqueda.encontradas];

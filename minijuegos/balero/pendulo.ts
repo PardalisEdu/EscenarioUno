@@ -36,14 +36,14 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
       // Empieza en un extremo (coseno de 0 = 1), como un columpio que se suelta desde arriba.
       anguloEnGrados = vaiven.lado * AMPLITUD_EN_GRADOS * Math.cos(vueltas * VUELTA_COMPLETA_EN_RADIANES);
       juguete.colgar(anguloEnGrados);
-      juguete.encenderZona(Math.abs(anguloEnGrados) <= TOLERANCIA_EN_GRADOS);
+      juguete.encenderLuz(Math.abs(anguloEnGrados) <= TOLERANCIA_EN_GRADOS);
       cuadroPedido = requestAnimationFrame(dibujarCuadro);
     }
 
     function detener(): void {
       cancelAnimationFrame(cuadroPedido);
       finDelVaiven.abort();
-      juguete.encenderZona(false);
+      juguete.encenderLuz(false);
       terminar(anguloEnGrados);
     }
 

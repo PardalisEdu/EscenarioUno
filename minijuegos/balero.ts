@@ -1,22 +1,28 @@
 // Minijuego «Balero»: el puesto de Don Guajo, el guajolote. Reta a Pardi al balero:
 // si lo ensarta las veces que pide, le regala el maíz.
 //
-// Se juega con un solo toque: el barrilito se mece bajo el palito y, al tocar la pantalla (o espacio o Enter),
-// brinca. Si iba cerca del centro (la franja de luz), se ensarta. Las piezas están en la carpeta balero/.
+// El balero tiene volumen (está hecho con la escena 3D de comun/escena3d/) y se juega en dos tiempos:
+//   1. El barrilito se mece bajo el palito. Al tocar la pantalla (o espacio o Enter), sale volando.
+//   2. Mientras va por el aire, una columna de luz marca dónde va a caer: hay que llevar el palito hasta ahí
+//      deslizando el dedo (o moviendo el ratón, o con las flechas).
+// Quien lo lanza justo cuando pasa por la luz no tiene que moverse: le cae solito en el palito.
+// Así hay dos maneras de lograrlo, atinarle al momento o alcanzarlo, y las dos valen igual.
+// Las piezas están en la carpeta balero/.
 //
-// Nunca castiga: fallar solo provoca un rebote chistoso y ánimos de Don Guajo; lo ganado no se pierde.
+// Nunca castiga: si no lo atrapa, el barrilito solo da una maroma y Don Guajo anima; lo ganado no se pierde.
 //
 // Configuración que le pasa el nivel:
 //   { "aciertos": 5 }
 
 import type { Minijuego } from '../motor.ts';
 import { crearContador } from './balero/contador.ts';
-import { crearJuguete, TOLERANCIA_EN_GRADOS } from './balero/juguete.ts';
+import { crearJuguete } from './balero/juguete.ts';
 import type { Juguete } from './balero/juguete.ts';
 import { mecerHastaElToque } from './balero/pendulo.ts';
 import { crearPersonaje } from './balero/personaje.ts';
 import type { Personaje } from './balero/personaje.ts';
-import { caerDelRebote, ensartar, ladoDelAngulo, soltarDelPalito, subirSinAtinar } from './balero/saltos.ts';
+import { caerAlPalito, caerDeLado, DISTANCIA_PARA_ATRAPARLO, lanzar, regresarAlCentro, soltarDelPalito } from './balero/saltos.ts';
+import { crearTimon } from './balero/timon.ts';
 import { abrirMarco } from './comun/marco.ts';
 import type { Marco } from './comun/marco.ts';
 import { numeroEnEspanol, numeroEnIngles } from './comun/numeros.ts';
@@ -30,9 +36,9 @@ const ACIERTOS_MAXIMOS = 8;
 const PERIODO_INICIAL_EN_MILISEGUNDOS = 2600;
 const LO_QUE_QUEDA_DEL_PERIODO_CON_CADA_ACIERTO = 0.95;
 const PERIODO_MINIMO_EN_MILISEGUNDOS = 1900;
-const PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS = 1100;
+const PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS = 800;
 const PAUSA_ANTES_DEL_FINAL_EN_MILISEGUNDOS = 1300;
-/** Con tan pocos fallos se ganan las tres estrellas, o las dos. */
+/** Con tan pocos lanzamientos sin atrapar se ganan las tres estrellas, o las dos. */
 const FALLOS_PARA_TRES_ESTRELLAS = 2;
 const FALLOS_PARA_DOS_ESTRELLAS = 6;
 
@@ -57,11 +63,12 @@ export const Balero: Minijuego = (contexto) => {
     const escena = crear('div', 'balero-pantalla', marco.area);
     const contador = crearContador(marco, escena, meta);
     const guajo = crearPersonaje(marco, escena, { reposo: 'spr_guajo', gesto: 'guajo_habla', clase: 'balero-guajo' });
-    const juguete = crearJuguete(escena);
+    const juguete = crearJuguete(crear('div', 'balero-juguete', escena), DISTANCIA_PARA_ATRAPARLO, marco.senal);
+    const timon = crearTimon(marco.area, () => juguete.unidadesPorPixel(), marco.senal);
     const bobby = crearPersonaje(marco, escena, { reposo: 'spr_bobby', gesto: 'bobby_feliz', clase: 'balero-bobby' });
     const puesto: Puesto = { marco, juguete, guajo, bobby };
 
-    const instruccion = `¡Ensarta el balero ${numeroEnEspanol(meta)} veces! Toca cuando pase por la luz.`;
+    const instruccion = `¡Ensarta el balero ${numeroEnEspanol(meta)} veces! Toca para lanzarlo y lleva el palito a la luz.`;
     marco.indicar(instruccion, ['item_balero', 'item_maiz']);
     void guajo.gesticular();
 
@@ -76,16 +83,19 @@ export const Balero: Minijuego = (contexto) => {
         senal: marco.senal,
       });
       if (marco.senal.aborted) return;
+      juguete.darElJalon();
+      marco.sonar('sfx_pop');
+      const lanzamiento = await lanzar(juguete, timon, angulo, marco.senal);
+      if (marco.senal.aborted) return;
 
-      const leAtino = Math.abs(angulo) <= TOLERANCIA_EN_GRADOS;
-      if (!leAtino) {
+      if (!lanzamiento.loAtrapo) {
         fallos += 1;
-        lado = await fallar(puesto, angulo, fallos);
+        lado = await fallar(puesto, lanzamiento.xDondeCayo, fallos);
         continue;
       }
       aciertos += 1;
       contador.llenarSiguiente();
-      await acertar(puesto, angulo, aciertos);
+      await acertar(puesto, lanzamiento.xDondeCayo, aciertos);
       if (aciertos < meta) {
         // Se suelta hacia el otro lado cada vez, para que no siempre venga del mismo.
         lado = -lado;
@@ -103,36 +113,33 @@ export const Balero: Minijuego = (contexto) => {
   }
 };
 
-/** El barrilito se ensarta: suena, el dibujo brinca y Bobby cuenta en inglés. */
-async function acertar(puesto: Puesto, anguloEnGrados: number, aciertos: number): Promise<void> {
+/** El barrilito cae en el palito: suena, brinca de gusto con confeti y Bobby cuenta en inglés. */
+async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: number): Promise<void> {
   const { marco, juguete, bobby } = puesto;
-  await ensartar(juguete, anguloEnGrados, marco.senal);
+  await caerAlPalito(juguete, xDondeCayo, marco.senal);
   if (marco.senal.aborted) return;
   marco.sonar('sfx_toc');
   marco.sonar('sfx_bien');
-  juguete.animar('balero-juguete-ensartado');
+  juguete.festejar();
   marco.decir(`${numeroEnIngles(aciertos)}!`, 'en');
   void bobby.gesticular();
+  await regresarAlCentro(juguete, marco.senal);
   await esperar(PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS, marco.senal);
 }
 
 /**
- * El barrilito no le atina: rebota chistoso y Don Guajo anima. Devuelve de qué lado quedó colgando
- * (1 = derecha, -1 = izquierda), para mecerlo otra vez desde ahí.
+ * El barrilito no cayó en el palito: sigue de largo con una maroma y Don Guajo anima. Devuelve de qué lado
+ * quedó colgando (1 = derecha, -1 = izquierda), para mecerlo otra vez desde ahí.
  */
-async function fallar(puesto: Puesto, anguloEnGrados: number, fallos: number): Promise<number> {
+async function fallar(puesto: Puesto, xDondeCayo: number, fallos: number): Promise<number> {
   const { marco, juguete, guajo } = puesto;
-  const lado = ladoDelAngulo(anguloEnGrados);
-  await subirSinAtinar(juguete, anguloEnGrados, marco.senal);
-  if (marco.senal.aborted) return lado;
   marco.sonar('sfx_no');
-  juguete.animar('balero-juguete-golpeado');
+  juguete.sacudirPalito();
   // Los ánimos se van turnando; el resto de la división da la vuelta a la lista.
   const animo = ANIMOS_DE_DON_GUAJO[(fallos - 1) % ANIMOS_DE_DON_GUAJO.length]!; // el resto siempre cae dentro de la lista
   marco.decir(animo);
   void guajo.gesticular();
-  await caerDelRebote(juguete, lado, marco.senal);
-  return lado;
+  return caerDeLado(juguete, xDondeCayo, marco.senal);
 }
 
 function periodoSegunLosAciertos(aciertos: number): number {
