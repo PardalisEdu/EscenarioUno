@@ -1,22 +1,44 @@
 /* Minijuego «Rascadita»: Don Tlacua, el boleto grande con su zona plateada y la tabla de premios.
-   Las medidas usan `cqw`/`cqh` (centésimas del ancho y del alto de la escena) para caber en cualquier pantalla. */
+   Las medidas usan `cqw`/`cqh` (centésimas del ancho y del alto de la escena) para caber en cualquier pantalla.
+
+   La escena tiene `perspective`: lo que gira hacia atrás se ve más chico, y así el boleto y la tabla
+   se ven con cuerpo en vez de pegados a la pantalla. */
 
 .rascadita-escena {
   position: absolute; inset: 0; container-type: size; overflow: hidden;
   display: flex; align-items: center; justify-content: center; gap: 3cqw; padding: 2cqh 2cqw 4cqh;
+  perspective: 1100px;
 }
 
 .rascadita-tlacua { height: min(62cqh, 30cqw); width: auto; align-self: flex-end; transform-origin: 50% 100%; }
 .rascadita-tlacua-festeja { animation: rascadita-festeja 0.6s 2; }
 
 /* --- El boleto --- */
+/* Se ladea hacia donde está el dedo: rascadita/inclinacion.ts pone las dos variables de giro. Sin dedo encima
+   se queda en su postura de descanso (los valores de aquí). */
 .rascadita-boleto {
   --rascadita-ancho: min(46cqw, 104cqh);
+  --rascadita-giro-a-los-lados: -7deg;
+  --rascadita-giro-hacia-arriba: 6deg;
+  position: relative;
   width: var(--rascadita-ancho); padding: calc(var(--rascadita-ancho) * 0.05); rotate: -3deg;
   display: flex; flex-direction: column; align-items: center; gap: calc(var(--rascadita-ancho) * 0.03);
-  background: #fed449; border: 6px solid var(--mj-tinta); border-radius: 28px; box-shadow: 0 8px 0 var(--mj-tinta);
+  background: #fed449; border: 6px solid var(--mj-tinta); border-radius: 28px;
+  /* El grosor del boleto: su canto naranja y, debajo, el contorno; más abajo, su sombra en la mesa. */
+  box-shadow: 0 7px 0 #f58220, 0 13px 0 var(--mj-tinta), 0 30px 0 rgb(87 45 9 / 0.18);
   /* Una orilla de puntitos por dentro, como los boletos de feria. */
   outline: 4px dotted #f58220; outline-offset: -14px;
+  transform: rotateY(var(--rascadita-giro-a-los-lados)) rotateX(var(--rascadita-giro-hacia-arriba));
+  transition: transform 0.18s ease-out;
+}
+/* El brillo: una franja blanca inclinada que se corre de lado a lado según cuánto se ladea el boleto.
+   Va en una capa del tamaño del boleto que la recorta, para que no se salga de sus orillas redondas. */
+.rascadita-brillo { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; pointer-events: none; }
+.rascadita-brillo::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 42%; width: 16%;
+  background: rgb(255 255 255 / 0.3); rotate: 18deg;
+  translate: calc(var(--rascadita-giro-a-los-lados) / 1deg * var(--rascadita-ancho) * 0.05) 0;
+  transition: translate 0.18s ease-out;
 }
 /* El listón rosa de arriba, para que las estrellas amarillas resalten sobre el boleto amarillo. */
 .rascadita-adorno {
@@ -30,17 +52,26 @@
   position: relative; width: 100%; aspect-ratio: 5 / 3; overflow: hidden; display: grid; place-items: center;
   background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 18px;
 }
-.rascadita-ventana-premiada { background: radial-gradient(circle, #fff 30%, #ffe9a6 31% 50%, var(--mj-papel) 51%); }
-.rascadita-premio { width: 60%; height: 80%; object-fit: contain; }
-.rascadita-ventana-premiada .rascadita-premio { animation: mj-brinco 0.6s 2; }
-.rascadita-plata { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity 0.5s; }
+/* Al salir el premio, la ventana ya no lo recorta: puede crecer más allá de sus orillas. */
+.rascadita-ventana-premiada { overflow: visible; background: radial-gradient(circle, #fff 30%, #ffe9a6 31% 50%, var(--mj-papel) 51%); }
+.rascadita-premio { position: relative; z-index: 1; width: 60%; height: 80%; object-fit: contain; }
+/* El premio sale del boleto: se acerca dando una vuelta y se queda en alto, con su sombra abajo. */
+.rascadita-ventana-premiada .rascadita-premio {
+  animation: rascadita-sale-el-premio 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+  filter: drop-shadow(0 10px 0 rgb(87 45 9 / 0.25));
+}
+.rascadita-plata { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: grab; transition: opacity 0.5s; }
 .rascadita-plata-destapada { opacity: 0; pointer-events: none; }
 
 /* --- La tabla de premios --- */
+/* Un letrero parado, volteado tantito hacia el boleto. Las sombras de la derecha son su canto. */
 .rascadita-tabla {
   --rascadita-celda: min(11cqw, 22cqh);
   display: grid; grid-template-columns: repeat(2, var(--rascadita-celda)); gap: 8px; padding: 12px;
-  background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 24px; box-shadow: 0 6px 0 var(--mj-tinta);
+  background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 24px;
+  box-shadow: 8px 6px 0 #d8c9a8, 13px 9px 0 var(--mj-tinta);
+  /* Gira sobre su orilla derecha: así la que se aleja es la izquierda y el letrero no se sale de la pantalla. */
+  rotate: y -16deg; transform-origin: 100% 50%;
 }
 .rascadita-fila {
   height: var(--rascadita-celda); display: grid; place-items: center;
@@ -51,6 +82,14 @@
 .rascadita-fila-mayor .rascadita-fila-dibujo { width: calc(var(--rascadita-celda) * 0.86); height: calc(var(--rascadita-celda) * 0.86); }
 .rascadita-fila-estrella { width: calc(var(--rascadita-celda) * 0.42); height: calc(var(--rascadita-celda) * 0.42); }
 .rascadita-fila-ganada { background: #fed449; animation: mj-brinco 0.6s 3; }
+
+/* --- Las virutas de plata que saltan al rascar (rascadita/virutas.ts) --- */
+.rascadita-viruta {
+  position: absolute; z-index: 3; width: 12px; height: 8px; margin: -4px 0 0 -6px; pointer-events: none;
+  background: #c9c9d1; border: 2px solid var(--mj-tinta); border-radius: 3px;
+  animation: rascadita-salta-viruta 0.6s ease-in forwards;
+}
+.rascadita-viruta:nth-child(odd) { background: #dedee6; width: 9px; }
 
 /* --- El confeti --- */
 .rascadita-confeti { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
@@ -65,6 +104,17 @@
   85% { opacity: 1; }
   100% { transform: translateY(115cqh) rotate(540deg); opacity: 0; }
 }
+/* La viruta brinca hacia donde le tocó y luego cae. Las tres variables las pone virutas.ts. */
+@keyframes rascadita-salta-viruta {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  35% { transform: translate(calc(var(--rascadita-vuelo) * 0.5), var(--rascadita-salto)) rotate(calc(var(--rascadita-giro) * 0.5)); opacity: 1; }
+  100% { transform: translate(var(--rascadita-vuelo), 90px) rotate(var(--rascadita-giro)); opacity: 0; }
+}
+/* `perspective()` dentro del `transform`: con él, acercarse (`translateZ`) hace crecer al premio y la vuelta se ve de bulto. */
+@keyframes rascadita-sale-el-premio {
+  0% { transform: perspective(700px) translateZ(0) rotateY(0); }
+  100% { transform: perspective(700px) translateZ(150px) rotateY(360deg); }
+}
 @keyframes rascadita-festeja { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-10%) rotate(-4deg); } }
 
 /* Pantallas angostas (una tablet de pie): Don Tlacua se queda fuera para que quepan el boleto y la tabla. */
@@ -75,4 +125,9 @@
   .rascadita-boleto { border-radius: 20px; outline-offset: -10px; outline-width: 3px; }
   .rascadita-tabla { padding: 8px; gap: 6px; border-radius: 18px; }
   .rascadita-papelito { width: 12px; height: 18px; }
+}
+
+/* Quien pidió menos movimiento en su dispositivo ve el boleto de frente, sin ladearse tras el dedo. */
+@media (prefers-reduced-motion: reduce) {
+  .rascadita-boleto { transform: none; }
 }

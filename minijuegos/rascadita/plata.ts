@@ -31,8 +31,15 @@ interface Punto {
 /**
  * Deja rascar la plata hasta destapar la mitad. Termina con `true` cuando ya se destapó,
  * o con `false` si el minijuego se cerró antes.
+ *
+ * `alRascarCon` se llama cada vez que el dedo rasca, con el lugar de la pantalla donde está:
+ * sirve para adornos (las virutas que saltan). Con el teclado no se llama.
  */
-export function rascarLaPlata(marco: Marco, plata: HTMLCanvasElement): Promise<boolean> {
+export function rascarLaPlata(
+  marco: Marco,
+  plata: HTMLCanvasElement,
+  alRascarCon: (xEnLaPantalla: number, yEnLaPantalla: number) => void = () => {},
+): Promise<boolean> {
   plata.width = ANCHO_DE_LA_PLATA;
   plata.height = ALTO_DE_LA_PLATA;
   const pincel = plata.getContext('2d');
@@ -84,6 +91,7 @@ export function rascarLaPlata(marco: Marco, plata: HTMLCanvasElement): Promise<b
         plata.setPointerCapture(evento.pointerId); // para seguir rascando aunque el dedo se salga tantito
         puntoAnterior = null;
         rascarHasta(puntoDelEvento(plata, evento));
+        alRascarCon(evento.clientX, evento.clientY);
       },
       { signal: fase.signal },
     );
@@ -93,6 +101,7 @@ export function rascarLaPlata(marco: Marco, plata: HTMLCanvasElement): Promise<b
         // Solo rasca mientras el dedo (o el botón del ratón) está apretado.
         if (evento.buttons === 0) return;
         rascarHasta(puntoDelEvento(plata, evento));
+        alRascarCon(evento.clientX, evento.clientY);
       },
       { signal: fase.signal },
     );
@@ -145,12 +154,14 @@ function borrarRaya(pincel: CanvasRenderingContext2D, desde: Punto, hasta: Punto
   pincel.fill();
 }
 
-/** Convierte la posición del dedo en la pantalla a pixeles de la plata. */
+/**
+ * Convierte la posición del dedo a pixeles de la plata. Se usa `offsetX`/`offsetY` (la posición medida
+ * sobre la propia plata) porque el boleto está ladeado: medir en la pantalla daría un punto corrido.
+ */
 function puntoDelEvento(plata: HTMLCanvasElement, evento: PointerEvent): Punto {
-  const orillas = plata.getBoundingClientRect();
   return {
-    x: ((evento.clientX - orillas.left) / orillas.width) * ANCHO_DE_LA_PLATA,
-    y: ((evento.clientY - orillas.top) / orillas.height) * ALTO_DE_LA_PLATA,
+    x: (evento.offsetX / plata.clientWidth) * ANCHO_DE_LA_PLATA,
+    y: (evento.offsetY / plata.clientHeight) * ALTO_DE_LA_PLATA,
   };
 }
 
