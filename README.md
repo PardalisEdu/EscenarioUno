@@ -66,6 +66,8 @@ Y jugarlo: lo que se ve y se oye no lo cubre ninguna prueba.
     todos.ts               la lista de minijuegos, con el nombre que usan los niveles
     verduleria.ts …        un minijuego por puesto (cada uno con su .css)
     comun/                 lo que comparten: el marco, la tarjeta de resultado, pagar con monedas
+      escena3d/            la base de las figuras con volumen: escena, color plano, contorno, movimientos
+      modelos/             las figuras con volumen: verduras, chiles, bolsa, canasta, huacal
   interfaz/                lo que el sitio dibuja encima del juego: lista del mandado, monedero, final
   herramientas/            validar los niveles y regenerar los manifiestos
 ```
@@ -79,7 +81,7 @@ Cómo se escribe un nivel (capas del mapa, pasos de los diálogos, cinemáticas)
 | --- | --- | --- | --- |
 | `Verduleria` | Doña Tepo | Señalar lo de la lista, escoger una buena lechuga, pagar y **revisar el cambio**. | Vocabulario de verduras, contar dinero. |
 | `Tostadas` | Don Armando | Buscar las tostadas enteras y sacarlas despacito sin romperlas. | Observar, control fino. |
-| `Balero` | Don Guajo | Ensartar el balero cinco veces: si lo logras, el maíz es regalo. | Contar en inglés del uno al cinco. |
+| `Balero` | Don Guajo | Lanzar el barrilito y atraparlo con el palito cinco veces: si lo logras, el maíz es regalo. | Contar en inglés del uno al cinco. |
 | `Chiles` | Doña Igu | Todo iba tranquilo… hasta el estornudo: atrapar los chiles que vuelan. | Distinguir chile guajillo y chile ancho. |
 | `Rascadita` | Don Tlacua | (Opcional) Rascar el boleto: siempre sale un premio de la tabla. | — |
 | `Cartas` | Madame Lula | (Opcional) Escoger una carta: siempre dice algo bueno. | — |
@@ -88,6 +90,12 @@ Cómo se escribe un nivel (capas del mapa, pasos de los diálogos, cinemáticas)
 Cada minijuego termina con una tarjeta de «cuánto sacamos» (de una a tres estrellas). Todos respetan los
 principios de Pardalis: **nunca castigar** (no se puede perder; salir con la ✕ solo lleva a un diálogo amable)
 y **nada requiere leer** (todo se dice con voz y se muestra con dibujos).
+
+El balero, las verduras y los chiles son **figuras con volumen** (tres dimensiones), hechas con Three.js, la misma
+librería con la que el motor dibuja el mercado. Se arman con código, sin archivos de modelos: una zanahoria es un
+cono de torno con hojas (ver [`minijuegos/comun/modelos/`](minijuegos/comun/modelos/)). Lo que es de papel (cartas,
+boleto, billetes, la lista) sigue siendo un dibujo plano, pero colocado con perspectiva. Cómo deben verse está en
+[`docs/ARTE.md`](docs/ARTE.md).
 
 Para escribir uno nuevo, copia [`minijuegos/cobro.ts`](minijuegos/cobro.ts), que es el más corto, agrégalo a
 [`minijuegos/todos.ts`](minijuegos/todos.ts) y a `herramientas/niveles.ts`, y pruébalo solo con `/?minijuego=Nombre`.

@@ -125,9 +125,10 @@
 .verduleria-charola {
   display: flex; align-items: center; gap: clamp(8px, 2vw, 18px); width: min(100%, 520px); min-height: clamp(104px, 26vh, 170px);
   padding: 12px clamp(10px, 2vw, 22px); background: #d99a5b; border: 6px solid var(--mj-tinta); border-radius: 28px;
-  box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.14), 0 6px 0 var(--mj-tinta); transition: background 0.4s;
+  /* La orilla de enfrente (las dos sombras de abajo) le da grosor a la charola, igual que a la de pagar (comun/minijuegos.css). */
+  box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.16), 0 10px 0 #b9783f, 0 16px 0 var(--mj-tinta); transition: background 0.4s, box-shadow 0.4s;
 }
-.verduleria-charola-completa { background: #8fd97c; }
+.verduleria-charola-completa { background: #8fd97c; box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.16), 0 10px 0 #5fb04e, 0 16px 0 var(--mj-tinta); }
 .verduleria-charola-piezas { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 24px); }
 .verduleria-charola-cuenta {
   min-width: clamp(76px, 12vw, 120px); padding: 2px 12px; text-align: center; font-size: clamp(26px, 6.4vh, 46px); line-height: 1.25;
@@ -138,6 +139,8 @@
 }
 .verduleria-pieza-billete { width: clamp(110px, 22vh, 160px); aspect-ratio: 2; border-radius: 12px; }
 .verduleria-pieza-dibujo { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.5)); }
+/* Las monedas tienen canto, como las de pagar: una orilla dorada y debajo su raya de tinta. Los billetes no. */
+.verduleria-pieza:not(.verduleria-pieza-billete) .verduleria-pieza-dibujo { filter: drop-shadow(0 5px 0 #c58f1c) drop-shadow(0 3px 0 var(--mj-tinta)); }
 /* Una pieza ya contada se levanta y se rodea de blanco. */
 .verduleria-pieza-contada { transform: translateY(-6px); box-shadow: 0 0 0 6px #fff6e0, 0 0 0 10px var(--mj-tinta); }
 

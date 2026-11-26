@@ -54,6 +54,27 @@ Para que un dibujo nuevo no se vea «de prueba» junto a los demás, sigue estas
   `secuencia` en ese mismo archivo que deja los ojos abiertos varios cuadros y los cierra uno.
 - Después de agregar, quitar o renombrar un dibujo: `bun run assets`.
 
+## Figuras con volumen (en los minijuegos)
+
+El balero, las verduras, los chiles, la bolsa y la canasta no son dibujos: son figuras en tres dimensiones que se
+arman con código (`minijuegos/comun/modelos/`) sobre la base de `minijuegos/comun/escena3d/`. Para que se vean de la
+misma familia que los SVG:
+
+1. **El mismo contorno café.** Cada pieza se hace con `pieza(forma, color)`, que ya le pone su contorno de tinta.
+   Las sombras del piso, la luz y el confeti no llevan contorno.
+2. **Color plano en dos tonos.** Nada de brillos ni degradados: `colorPlano` pinta el color tal cual donde da la
+   luz y uno más oscuro donde no. Los colores salen de `COLORES` (`escena3d/materiales.ts`), que es esta paleta.
+3. **Formas redondas.** Bolas, formas de torno (`formaDeTorno`: medio contorno al que se le da la vuelta) y tubos.
+   Las cajas van con orillas redondeadas (`formaDeCaja`): las esquinas filosas dejan huecos en el contorno.
+4. **Medidas en «unidades del mundo».** Una verdura mide más o menos 1 de ancho y se apoya en `y = 0`. Qué tan
+   grande se ve en pantalla lo decide el encuadre de cada escena.
+5. **Los personajes siguen siendo de papel.** Igual que en el mercado: figuras planas junto a cosas con volumen.
+   También lo que es de papel de verdad (cartas, boleto, billetes, la lista): se queda plano y se le da
+   profundidad con perspectiva de CSS.
+
+El dibujo plano de cada cosa (`item_…`) se conserva: se usa en la lista, la franja de indicaciones y la tarjeta
+del final.
+
 ## Cómo se arma un puesto en el mapa
 
 En Tiled, un puesto son tres cosas en fila hacia la cámara, y así el vendedor queda **detrás** de su mostrador:

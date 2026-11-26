@@ -104,7 +104,8 @@ Cosas de este escenario que no se ven leyendo un solo archivo:
 ### Minijuegos (`minijuegos/`)
 
 Un minijuego es una función `Minijuego` que recibe un elemento del DOM a pantalla completa y devuelve una promesa
-con `{ exito, otorgar }`. No hay framework: DOM y CSS. El más corto, y el ejemplo a copiar, es `minijuegos/cobro.ts`.
+con `{ exito, otorgar }`. No hay framework: DOM, CSS y, para las figuras con volumen, Three.js. El más corto, y el
+ejemplo a copiar, es `minijuegos/cobro.ts`.
 
 Todos se arman con las piezas de `minijuegos/comun/`:
 
@@ -114,6 +115,21 @@ Todos se arman con las piezas de `minijuegos/comun/`:
   felicitación) y `armarPremio`, que entrega `{ resta: precio }` y `{ suma: estrellas }` para que el motor haga la cuenta.
 - `cobro.ts` — `cobrar(marco, { precio, compra })`: pagar contando monedas.
 - `piezas.ts`, `numeros.ts`, `minijuegos.css` (clases `mj-…`).
+
+Figuras con volumen (el balero, las verduras, los chiles): se dibujan con Three.js, la librería del motor, que
+aquí es dependencia directa.
+
+- `comun/escena3d/` — `crearEscena3D(padre, encuadre, senal)` pone un lienzo transparente con su cámara y lo suelta
+  todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color plano y contorno de tinta;
+  `materiales.ts` tiene la paleta `COLORES`; `movimientos.ts`, `confeti.ts` y `texturas.ts`, lo que su nombre dice.
+- `comun/modelos/` — las figuras, una por archivo, armadas con esas piezas (sin archivos de modelos).
+  `crearVerdura(clave)` entrega la figura de un `item_…`.
+- **Lo que se toca sigue siendo un botón de HTML**, invisible, puesto sobre la figura con `ponerEncima`
+  (`escena3d/encima.ts`): así funcionan el teclado y los lectores de pantalla. El ejemplo es
+  `verduleria/verdura-en-la-mesa.ts`.
+- Lo que es de papel (cartas, boleto, billetes, monedas) no usa la escena: es DOM con perspectiva de CSS;
+  `comun/vuelo.ts` hace volar una copia de un dibujo dando vueltas.
+- Una escena nueva se revisa viéndola: `docs/ARTE.md` («Figuras con volumen») dice cómo debe verse.
 
 Para agregar uno: su archivo `minijuegos/<nombre>.ts` (si pasa de ~250 líneas, repártelo en `minijuegos/<nombre>/`),
 su `minijuegos/<nombre>.css` con clases que empiecen con su nombre y enlazado en `index.html`, y registrarlo en

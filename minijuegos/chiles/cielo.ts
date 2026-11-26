@@ -14,8 +14,11 @@ import type { Escena3D } from '../comun/escena3d/escena.ts';
  * Con este alto, un chile (que mide más o menos 1) ocupa una sexta parte del cielo.
  */
 export const ALTO_DEL_CIELO = 6;
-/** La cámara ve de frente. El ancho pedido es mínimo para que lo que mande sea siempre el alto. */
-const ENCUADRE = { mira: new Vector3(0, 0, 0), desde: new Vector3(0, 0, 1), ancho: 1, alto: ALTO_DEL_CIELO };
+/**
+ * La cámara ve de frente. El ancho pedido es mínimo para que lo que mande sea siempre el alto.
+ * La vista es cerrada porque el cielo es muy ancho: con una más abierta, la canasta se vería chueca en las orillas.
+ */
+const ENCUADRE = { mira: new Vector3(0, 0, 0), desde: new Vector3(0, 0, 1), ancho: 1, alto: ALTO_DEL_CIELO, aperturaEnGrados: 16 };
 
 export interface Cielo {
   /** El elemento de HTML del cielo. */

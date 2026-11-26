@@ -45,7 +45,7 @@ Para volver a casa hay que conseguir los cuatro objetivos; la salida está a la 
 | --- | --- | --- | --- |
 | Verdulería (Doña Tepo) | Sí | Minijuego `Verduleria`: lechuga, rábanos, cebolla, orégano y limón. $35. | `verduras` |
 | Tostadas (Don Armando) | Sí | Minijuego `Tostadas`. $15. | `tostadas` |
-| Maíz (Don Guajo) | Sí | Reto del balero (`Balero`): si lo ensartas cinco veces, el maíz es regalo. | `maiz` |
+| Maíz (Don Guajo) | Sí | Reto del balero (`Balero`): se lanza el barrilito y se atrapa con el palito; con cinco, el maíz es regalo. | `maiz` |
 | Chiles (Doña Igu) | Sí | Todo muy tranquilo… ¡hasta que estornuda! Minijuego `Chiles`. $20. | `chiles` |
 | Aguas frescas (Axo) | Opcional | Elegir agua, helado o fruta y pagar ($10, minijuego `Cobro`). | `botana` |
 | Rascaditas (Don Tlacua) | Opcional | Minijuego `Rascadita` ($5): globo desinflado, dulce, canica, trompo o el premio mayor, el mini pizarrón. | `premio` |
