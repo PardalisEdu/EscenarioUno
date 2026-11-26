@@ -113,7 +113,7 @@ fijado a un commit en `package.json`. Se construye solo al hacer `bun install` (
 `trustedDependencies`). Todo el escenario lo importa desde [`motor.ts`](motor.ts), así que cambiar de versión es
 tocar `package.json` y, si acaso, ese archivo.
 
-Las diez cosas que este escenario le pidió al motor, y dónde se usa cada una, están en
+Las once cosas que este escenario le pidió al motor, y dónde se usa cada una, están en
 [`docs/PENDIENTES-DEL-MOTOR.md`](docs/PENDIENTES-DEL-MOTOR.md).
 
 ## Licencia

@@ -24,6 +24,8 @@ const RAPIDEZ_QUE_TRUENA = 1.6;
 const PARTE_DE_LA_RAPIDEZ_PARA_AVISAR = 0.6;
 /** Cuánto pesa cada movimiento nuevo en la rapidez medida: un brinquito del dedo no basta para tronar. */
 const PESO_DEL_MOVIMIENTO_NUEVO = 0.3;
+/** Dos movimientos casi juntos se miden como si los separara este tiempo, para no dividir entre casi cero. */
+const SEGUNDOS_MINIMOS_ENTRE_MOVIMIENTOS = 0.008;
 /** Cuánto queda de la rapidez medida en cada segundo con el dedo quieto. */
 const LO_QUE_QUEDA_POR_SEGUNDO_EN_REPOSO = 0.02;
 /** Cuánto sube cada toque de tecla: poquito, así con el teclado nunca truena. */
@@ -50,17 +52,22 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
   let rapidez = 0;
   /** Dónde estaba el dedo al empezar a jalar y cuánto se había subido entonces; sin dedo, `undefined`. */
   let agarre: { readonly yDelDedo: number; readonly subida: number } | undefined;
+  /**
+   * Cuándo se movió el dedo la última vez. Se usa la hora que trae cada movimiento (cuándo se movió de verdad) y no
+   * la hora en que el juego lo atiende: si la página va lenta, el navegador entrega varios movimientos juntos, y
+   * con la hora de atenderlos un jalón rápido parecería lento.
+   */
   let momentoDelUltimoMovimiento = performance.now();
 
-  const subirA = (nuevaSubida: number, medirRapidez: boolean): void => {
+  /** `momento` es cuándo pasó el movimiento; `medirRapidez` es falso con el teclado, que sube de a poquito. */
+  const subirA = (nuevaSubida: number, momento: number, medirRapidez: boolean): void => {
     const limitada = Math.max(0, Math.min(SUBIDA_PARA_SALIR, nuevaSubida));
-    const ahora = performance.now();
-    const segundos = Math.max(0.016, (ahora - momentoDelUltimoMovimiento) / 1000);
+    const segundos = Math.max(SEGUNDOS_MINIMOS_ENTRE_MOVIMIENTOS, (momento - momentoDelUltimoMovimiento) / 1000);
     if (medirRapidez) {
       const rapidezDeEsteMovimiento = Math.abs(limitada - subida) / segundos;
       rapidez += (rapidezDeEsteMovimiento - rapidez) * PESO_DEL_MOVIMIENTO_NUEVO;
     }
-    momentoDelUltimoMovimiento = ahora;
+    momentoDelUltimoMovimiento = momento;
     subida = limitada;
     elegida.bolsa.figura.position.y = elegida.aro.y + subida;
   };
@@ -69,6 +76,7 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
     'pointerdown',
     (evento) => {
       agarre = { yDelDedo: evento.clientY, subida };
+      momentoDelUltimoMovimiento = evento.timeStamp;
       elegida.boton.setPointerCapture(evento.pointerId);
     },
     { signal: senal },
@@ -78,7 +86,7 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
     (evento) => {
       if (agarre === undefined) return;
       const unidadesPorPixel = 1 / puesto.escena3d.tamanoEnElLienzo(elegida.aro, 1);
-      subirA(agarre.subida + (agarre.yDelDedo - evento.clientY) * unidadesPorPixel, true);
+      subirA(agarre.subida + (agarre.yDelDedo - evento.clientY) * unidadesPorPixel, evento.timeStamp, true);
     },
     { signal: senal },
   );
@@ -90,7 +98,7 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
     (evento) => {
       if (!TECLAS_QUE_SUBEN.includes(evento.key)) return;
       evento.preventDefault(); // para que la barra espaciadora no vuelva a «tocar» el botón enfocado
-      subirA(subida + SUBIDA_POR_TECLA, false);
+      subirA(subida + SUBIDA_POR_TECLA, evento.timeStamp, false);
     },
     { signal: senal },
   );
