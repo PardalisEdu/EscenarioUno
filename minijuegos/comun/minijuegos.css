@@ -48,6 +48,10 @@
 
 .mj-area { position: relative; min-height: 0; }
 
+/* El lienzo de una escena con volumen (comun/escena3d/escena.ts): llena al elemento que lo contiene,
+   que debe tener `position: relative`. Es transparente donde no hay figuras. */
+.mj-lienzo-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
 .mj-salir {
   position: absolute; top: 12px; right: 12px; width: 60px; height: 60px; z-index: 5;
   border: 5px solid var(--mj-tinta); border-radius: 50%; background: var(--mj-papel); box-shadow: 0 5px 0 var(--mj-tinta);

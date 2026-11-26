@@ -4,14 +4,16 @@
 .balero-pantalla {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* La columna de en medio es el lugar del balero: los personajes se quedan a los lados. */
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 42vw, 560px) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   column-gap: clamp(8px, 3vw, 40px);
   row-gap: clamp(4px, 1.5vh, 12px);
   padding: 8px 24px 16px;
   /* Toda la pantalla es el botón: se toca en cualquier parte. */
   cursor: pointer;
-  touch-action: manipulation;
+  /* El dedo se desliza para mover el palito: que el navegador no lo tome como un gesto suyo. */
+  touch-action: none;
 }
 
 /* --- El contador: una marca por cada acierto que falta --- */
@@ -41,58 +43,34 @@
 .balero-marca-llena .balero-marca-dibujo { opacity: 1; filter: none; }
 
 /* --- Los personajes que miran --- */
+/* Van encima de la escena del balero, uno a cada lado. */
 .balero-guajo,
 .balero-bobby {
+  grid-row: 2;
+  z-index: 1;
   align-self: end;
   height: min(86%, 320px);
   max-width: 100%;
   object-fit: contain;
   object-position: bottom;
+  /* Una sombra plana bajo los pies, como la que el balero deja en su tarima. */
+  filter: drop-shadow(0 7px 0 rgb(87 45 9 / 0.22));
 }
-.balero-guajo { justify-self: end; }
+.balero-guajo { grid-column: 1; justify-self: end; }
 /* Los dibujos miran a la derecha: Bobby se voltea para ver el balero. */
-.balero-bobby { justify-self: start; transform: scaleX(-1); }
+.balero-bobby { grid-column: 3; justify-self: start; transform: scaleX(-1); }
 
 /* --- El balero --- */
-/* En pantallas angostas y altas (una tablet) el balero no crece de más, para dejarles lugar a los personajes. */
-.balero-juguete { align-self: end; height: min(100%, 46vw); aspect-ratio: 400 / 470; min-height: 0; }
-.balero-dibujo { display: block; width: 100%; height: 100%; overflow: visible; }
-.balero-cordon { fill: none; stroke-width: 4; }
-/* La zona buena: una franja de luz que se prende cuando el barrilito pasa por ella. */
-.balero-zona {
-  fill: var(--mj-acento);
-  fill-opacity: 0.4;
-  stroke: var(--mj-papel);
-  stroke-width: 5;
-  stroke-dasharray: 3 13;
-  transition: fill-opacity 0.08s;
-}
-.balero-zona-encendida { fill-opacity: 0.95; }
-
-/* Al ensartarse, el barrilito se aplasta tantito sobre el palito, como un brinquito de gusto. */
-.balero-barrilito-cuerpo { transform-box: fill-box; transform-origin: 50% 100%; }
-.balero-juguete-ensartado .balero-barrilito-cuerpo { animation: balero-aplastar 0.45s ease-out; }
-/* Al no atinarle, el palito se sacude por el golpe. */
-.balero-palito { transform-box: fill-box; transform-origin: 50% 100%; }
-.balero-juguete-golpeado .balero-palito { animation: balero-sacudir 0.4s ease-out; }
-
-@keyframes balero-aplastar {
-  0% { transform: scale(1.18, 0.8); }
-  45% { transform: scale(0.92, 1.1); }
-  100% { transform: scale(1, 1); }
-}
-@keyframes balero-sacudir {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-7deg); }
-  65% { transform: rotate(5deg); }
-}
+/* La escena con volumen (balero/juguete.ts) ocupa todo el ancho, detrás de los personajes:
+   así el barrilito tiene lugar para volar y el confeti para caer. */
+.balero-juguete { grid-column: 1 / -1; grid-row: 2; position: relative; min-height: 0; }
 
 /* Pantallas bajitas (un teléfono acostado): el contador se sube encima de Don Guajo
    para que el balero ocupe todo el alto y se vea lo más grande posible. */
 @media (max-height: 520px) {
   .balero-contador { grid-column: 1; grid-row: 1; padding: 4px 10px; gap: 4px; }
   .balero-marca { width: 34px; height: 34px; border-width: 3px; }
-  .balero-guajo { grid-column: 1; grid-row: 2; height: 100%; justify-self: center; }
-  .balero-juguete { grid-column: 2; grid-row: 1 / span 2; }
-  .balero-bobby { grid-column: 3; grid-row: 1 / span 2; height: min(80%, 320px); }
+  .balero-guajo { height: 100%; justify-self: center; }
+  .balero-juguete { grid-row: 1 / span 2; }
+  .balero-bobby { grid-row: 1 / span 2; height: min(80%, 320px); }
 }

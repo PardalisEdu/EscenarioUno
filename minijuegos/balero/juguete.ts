@@ -1,156 +1,221 @@
-// El dibujo del balero: un palito con mango, un barrilito con su hoyo y el cordón que los une.
-// Aquí solo se dibuja y se coloca; cómo se mueve está en pendulo.ts y en saltos.ts.
+// El balero armado dentro de su escena: coloca el barrilito donde se le pida y hace que el cordón, la sombra
+// y la mano lo sigan. Las figuras se hacen en modelo.ts; cómo se mece y cómo brinca está en pendulo.ts y saltos.ts.
 //
-// Todas las medidas están en «unidades del dibujo»: el SVG mide 400 × 470 y se estira al tamaño de la pantalla.
+// Todas las medidas están en unidades del mundo y el origen es el nudo del cordón en el palito (ver modelo.ts).
+// El barrilito se mueve en el «plano del vaivén»: de izquierda a derecha y de arriba a abajo, como un columpio
+// visto de frente. Además puede acercarse a quien juega mientras vuela, para que el brinco se sienta.
 
-import { crear } from '../comun/piezas.ts';
+import { Mesh, QuadraticBezierCurve3, TubeGeometry, Vector3 } from 'three';
+import type { Group } from 'three';
+import { animarDurante } from '../comun/animar-durante.ts';
+import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
+import { crearEscena3D } from '../comun/escena3d/escena.ts';
+import { COLORES, colorSinLuz } from '../comun/escena3d/materiales.ts';
+import { sombraDePiso } from '../comun/escena3d/piezas3d.ts';
+import {
+  ALTURA_DEL_NUDO_DEL_BARRILITO,
+  ALTURA_DEL_PISO,
+  crearBarrilito,
+  crearLuzDeDondeCae,
+  crearLuzDelVaiven,
+  crearMano,
+  crearPalito,
+  crearTarima,
+} from './modelo.ts';
 
+/** Un punto del plano del vaivén: `x` hacia la derecha y `y` hacia arriba, desde el nudo del palito. */
 export interface Punto {
   readonly x: number;
   readonly y: number;
 }
 
-/** Qué tan lejos del centro (en grados, hacia cada lado) el barrilito todavía se ensarta. Generoso a propósito. */
+/** Qué tan lejos del centro (en grados, hacia cada lado) llega la luz: lanzado ahí, el barrilito cae solo en el palito. */
 export const TOLERANCIA_EN_GRADOS = 18;
 /** Hasta dónde se mece el barrilito hacia cada lado. */
 export const AMPLITUD_EN_GRADOS = 40;
 /** Donde queda el centro del barrilito cuando está ensartado en el palito. */
-export const POSICION_ENSARTADO: Punto = { x: 200, y: 146 };
+export const POSICION_ENSARTADO: Punto = { x: 0, y: 0.68 };
 
-/** El nudo del cordón en el palito: de aquí cuelga el barrilito. */
-const NUDO_DEL_PALITO: Punto = { x: 200, y: 214 };
 /** Del nudo del palito al centro del barrilito cuando cuelga. */
-const DISTANCIA_AL_COLGAR = 198;
-/** Del centro del barrilito a su nudo, que está en la parte de arriba. */
-const ALTURA_DEL_NUDO_DEL_BARRILITO = 46;
-/** La franja de luz que marca la zona buena: desde qué distancia del nudo empieza y hasta cuál llega. */
-const RADIO_INTERIOR_DE_LA_ZONA = 128;
-const RADIO_EXTERIOR_DE_LA_ZONA = 262;
+const DISTANCIA_AL_COLGAR = 1.75;
 /** Qué tanto se cuelga el cordón hacia un lado cuando está flojo (parte de lo que le sobra). */
 const PARTE_DEL_SOBRANTE_QUE_SE_COMBA = 0.7;
+const GROSOR_DEL_CORDON = 0.022;
+const TRAMOS_DEL_CORDON = 14;
+const LADOS_DEL_CORDON = 5;
+/** La mano se inclina tantito hacia el lado contrario del barrilito, como quien lo va meciendo. */
+const INCLINACION_DE_LA_MANO_POR_UNIDAD = 0.05;
+const RADIO_DE_LA_SOMBRA = 0.42;
+/** A esta altura sobre el piso la sombra se ve a la mitad de su tamaño: mientras más alto, más chica. */
+const ALTURA_QUE_ACHICA_LA_SOMBRA_A_LA_MITAD = 4;
 const GRADOS_POR_RADIAN = 180 / Math.PI;
 
-const DIBUJO_DEL_BALERO = `
-<svg class="balero-dibujo" viewBox="0 0 400 470" aria-hidden="true"
-  stroke="#572d09" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-  <path class="balero-zona" />
-  <g class="balero-palito">
-    <rect x="192" y="112" width="16" height="112" rx="8" fill="#e9b45a" />
-    <path d="M175 214 H225 L218 240 H182 Z" fill="#fed449" />
-    <rect x="182" y="236" width="36" height="96" rx="16" fill="#17b5b0" />
-    <path d="M183 264 H217 M183 304 H217" stroke-width="5" />
-  </g>
-  <path class="balero-cordon" />
-  <g class="balero-barrilito">
-    <g class="balero-barrilito-cuerpo">
-      <ellipse cx="0" cy="38" rx="37" ry="10" fill="#8a1a12" />
-      <path d="M-37 38 Q-42 -46 0 -46 Q42 -46 37 38 Q0 54 -37 38 Z" fill="#e2452f" />
-      <path d="M-39 -4 Q0 12 39 -4" fill="none" stroke="#fed449" stroke-width="7" />
-      <path d="M-38 16 Q0 32 38 16" fill="none" stroke="#17b5b0" stroke-width="7" />
-      <path d="M-22 -28 Q-12 -38 2 -38" fill="none" stroke="#fff6e0" stroke-width="5" opacity="0.7" />
-      <ellipse cx="0" cy="44" rx="15" ry="4.5" fill="#572d09" stroke="none" />
-      <circle cx="0" cy="-46" r="6" fill="#fed449" />
-    </g>
-  </g>
-</svg>`;
+const DURACION_DEL_BRINCO_DE_GUSTO_EN_MILISEGUNDOS = 450;
+const DURACION_DE_LA_SACUDIDA_EN_MILISEGUNDOS = 400;
+const DURACION_DEL_JALON_EN_MILISEGUNDOS = 260;
+const ALTURA_DEL_JALON = 0.16;
+const SACUDIDA_MAXIMA_EN_GRADOS = 7;
+/** Qué tanto se ensancha y se aplasta el barrilito al caer en el palito, antes de recuperar su forma. */
+const ENSANCHE_AL_APLASTARSE = 0.2;
+
+/** Lo que se ve de la escena: el centro, desde dónde (un poco desde arriba) y cuánto debe caber siempre. */
+const ENCUADRE = { mira: new Vector3(0, -0.5, 0), desde: new Vector3(0, 0.25, 1), ancho: 4.8, alto: 5.6 };
+const ORIGEN = new Vector3(0, 0, 0);
 
 export interface Juguete {
   /** Pone el barrilito colgando del cordón, a tantos grados del centro (positivo = a la derecha). */
   colgar(anguloEnGrados: number): void;
-  /** Pone el centro del barrilito en un punto del dibujo, girado tantos grados. El cordón lo sigue. */
-  colocar(posicion: Punto, giroEnGrados: number): void;
-  /** Prende o apaga la luz de la zona buena. */
-  encenderZona(encendida: boolean): void;
-  /** Repite una animación de CSS sobre todo el dibujo (por ejemplo, el brinquito al ensartar). */
-  animar(claseDeAnimacion: string): void;
+  /**
+   * Pone el centro del barrilito en un punto del plano del vaivén, girado tantos grados (positivo = su parte
+   * de arriba se va a la izquierda) y acercado tanto a quien juega. El cordón, la sombra y la mano lo siguen.
+   */
+  colocar(posicion: Punto, giroEnGrados: number, acercamiento?: number): void;
+  /** Mueve la mano (y con ella el palito) hacia los lados: 0 es el centro. */
+  moverMano(x: number): void;
+  /** Dónde está la mano, de izquierda a derecha. */
+  xDeLaMano(): number;
+  /**
+   * Marca con una columna de luz dónde va a caer el barrilito lanzado (y apaga la luz del vaivén).
+   * Con `undefined` regresa la luz del vaivén, bajo el palito.
+   */
+  senalarDondeCae(x: number | undefined): void;
+  /** Prende o apaga la luz que se esté viendo. */
+  encenderLuz(encendida: boolean): void;
+  /** Cuánto del mundo abarca un píxel de la pantalla, a la distancia del balero. */
+  unidadesPorPixel(): number;
+  /** La mano da el jaloncito hacia arriba que lanza el barrilito. */
+  darElJalon(): void;
+  /** El barrilito se aplasta tantito sobre el palito, como un brinquito de gusto, y salta confeti. */
+  festejar(): void;
+  /** El palito se sacude por el golpe del barrilito que no le atinó. */
+  sacudirPalito(): void;
 }
 
 /** Dónde queda el centro del barrilito cuando cuelga a tantos grados del centro. */
 export function posicionAlColgar(anguloEnGrados: number): Punto {
-  return puntoDesdeElNudo(anguloEnGrados, DISTANCIA_AL_COLGAR);
-}
-
-/** El punto que está a cierta distancia del nudo del palito, hacia abajo, desviado tantos grados. */
-function puntoDesdeElNudo(anguloEnGrados: number, distancia: number): Punto {
   const anguloEnRadianes = anguloEnGrados / GRADOS_POR_RADIAN;
   return {
-    x: NUDO_DEL_PALITO.x + distancia * Math.sin(anguloEnRadianes),
-    y: NUDO_DEL_PALITO.y + distancia * Math.cos(anguloEnRadianes),
+    x: DISTANCIA_AL_COLGAR * Math.sin(anguloEnRadianes),
+    y: -DISTANCIA_AL_COLGAR * Math.cos(anguloEnRadianes),
   };
 }
 
-/** Dibuja el balero dentro de `padre`, con el barrilito colgando quieto en el centro. */
-export function crearJuguete(padre: HTMLElement): Juguete {
-  const lienzo = crear('div', 'balero-juguete', padre);
-  lienzo.innerHTML = DIBUJO_DEL_BALERO; // es un texto fijo de este archivo, no viene de afuera
-  const zona = buscarPieza(lienzo, '.balero-zona');
-  const cordon = buscarPieza(lienzo, '.balero-cordon');
-  const barrilito = buscarPieza(lienzo, '.balero-barrilito');
-  zona.setAttribute('d', trazoDeLaZonaBuena());
+/** Arma el balero dentro de `padre`, con el barrilito colgando quieto en el centro. */
+export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, senal: AbortSignal): Juguete {
+  const escena3d = crearEscena3D(padre, ENCUADRE, senal);
+  const palito = crearPalito();
+  palito.add(crearMano());
+  const barrilito = crearBarrilito();
+  const luzDelVaiven = crearLuzDelVaiven(TOLERANCIA_EN_GRADOS);
+  const luzDeDondeCae = crearLuzDeDondeCae(radioDeLaLuzDondeCae);
+  luzDeDondeCae.figura.visible = false;
+  const sombra = sombraDePiso(RADIO_DE_LA_SOMBRA);
+  // Tantito arriba del círculo de luz, para que no lo tape.
+  sombra.position.y = ALTURA_DEL_PISO + 0.02;
+  const cordon = new Mesh(new TubeGeometry(), colorSinLuz(COLORES.tinta));
+  escena3d.mundo.add(crearTarima(), luzDelVaiven.figura, luzDeDondeCae.figura, sombra, palito, cordon, barrilito);
+
+  /** Lo que la mano se inclina por seguir al barrilito y lo que se sacude por un golpe: se suman. */
+  let inclinacionDeLaMano = 0;
+  let sacudidaEnGrados = 0;
+
+  function inclinarPalito(): void {
+    palito.rotation.z = inclinacionDeLaMano + sacudidaEnGrados / GRADOS_POR_RADIAN;
+  }
 
   const juguete: Juguete = {
     colgar(anguloEnGrados) {
-      // Al colgar, la parte de arriba del barrilito apunta al nudo: por eso gira al revés que el ángulo.
-      juguete.colocar(posicionAlColgar(anguloEnGrados), -anguloEnGrados);
+      // Al colgar, la parte de arriba del barrilito apunta al nudo: por eso gira lo mismo que el ángulo.
+      juguete.colocar(posicionAlColgar(anguloEnGrados), anguloEnGrados);
     },
-    colocar(posicion, giroEnGrados) {
-      barrilito.setAttribute('transform', `translate(${posicion.x} ${posicion.y}) rotate(${giroEnGrados})`);
-      cordon.setAttribute('d', trazoDelCordon(nudoDelBarrilito(posicion, giroEnGrados)));
+    colocar(posicion, giroEnGrados, acercamiento = 0) {
+      const giroEnRadianes = giroEnGrados / GRADOS_POR_RADIAN;
+      barrilito.position.set(posicion.x, posicion.y, acercamiento);
+      barrilito.rotation.z = giroEnRadianes;
+      inclinacionDeLaMano = (posicion.x - palito.position.x) * INCLINACION_DE_LA_MANO_POR_UNIDAD;
+      inclinarPalito();
+      tenderCordon(cordon, palito, barrilito);
+      ponerSombra(sombra, barrilito);
     },
-    encenderZona(encendida) {
-      zona.classList.toggle('balero-zona-encendida', encendida);
+    moverMano(x) {
+      palito.position.x = x;
     },
-    animar(claseDeAnimacion) {
-      lienzo.classList.remove(claseDeAnimacion);
-      // Leer el ancho obliga al navegador a notar que la clase se quitó; sin esto la animación no vuelve a empezar.
-      void lienzo.offsetWidth;
-      lienzo.classList.add(claseDeAnimacion);
+    xDeLaMano() {
+      return palito.position.x;
+    },
+    senalarDondeCae(x) {
+      luzDelVaiven.figura.visible = x === undefined;
+      luzDeDondeCae.figura.visible = x !== undefined;
+      luzDeDondeCae.figura.position.x = x ?? 0;
+    },
+    encenderLuz(encendida) {
+      luzDelVaiven.encender(encendida);
+      luzDeDondeCae.encender(encendida);
+    },
+    unidadesPorPixel() {
+      const UNIDAD = 1;
+      return UNIDAD / escena3d.tamanoEnElLienzo(ORIGEN, UNIDAD);
+    },
+    darElJalon() {
+      void animarDurante(DURACION_DEL_JALON_EN_MILISEGUNDOS, senal, (avance) => {
+        // Sube rápido y regresa: el seno va de 0 a 1 y de vuelta a 0 a lo largo del avance.
+        palito.position.y = ALTURA_DEL_JALON * Math.sin(avance * Math.PI);
+      });
+    },
+    festejar() {
+      lanzarConfeti(escena3d, barrilito.position.clone());
+      void animarDurante(DURACION_DEL_BRINCO_DE_GUSTO_EN_MILISEGUNDOS, senal, (avance) => {
+        aplastar(barrilito, avance);
+      });
+    },
+    sacudirPalito() {
+      void animarDurante(DURACION_DE_LA_SACUDIDA_EN_MILISEGUNDOS, senal, (avance) => {
+        // Va y viene dos veces, cada vez con menos fuerza, hasta quedar quieto.
+        sacudidaEnGrados = SACUDIDA_MAXIMA_EN_GRADOS * Math.sin(avance * 2 * Math.PI) * (1 - avance);
+        inclinarPalito();
+      });
     },
   };
   juguete.colgar(0);
   return juguete;
 }
 
-function buscarPieza(lienzo: HTMLElement, selector: string): Element {
-  const pieza = lienzo.querySelector(selector);
-  if (pieza === null) throw new Error(`[balero] al dibujo del balero le falta la pieza "${selector}"`);
-  return pieza;
-}
-
-/** Dónde queda el nudo del barrilito (su parte de arriba) cuando su centro está en `posicion` y está girado. */
-function nudoDelBarrilito(posicion: Punto, giroEnGrados: number): Punto {
-  const giroEnRadianes = giroEnGrados / GRADOS_POR_RADIAN;
-  return {
-    x: posicion.x + ALTURA_DEL_NUDO_DEL_BARRILITO * Math.sin(giroEnRadianes),
-    y: posicion.y - ALTURA_DEL_NUDO_DEL_BARRILITO * Math.cos(giroEnRadianes),
-  };
-}
-
 /**
  * El cordón, del nudo del palito al nudo del barrilito. Cuando el barrilito está cerca del palito,
  * al cordón le sobra largo: se dibuja como una curva que se comba hacia un lado y hacia abajo.
+ * Se vuelve a hacer en cada cuadro porque cambia de forma todo el tiempo; es una figura muy chiquita.
  */
-function trazoDelCordon(extremo: Punto): string {
+function tenderCordon(cordon: Mesh, palito: Group, barrilito: Group): void {
+  const nudoDelPalito = palito.position;
+  // El nudo del barrilito está en su parte de arriba: se le pregunta al barrilito dónde quedó, ya girado.
+  barrilito.updateMatrixWorld();
+  const nudoDelBarrilito = barrilito.localToWorld(new Vector3(0, ALTURA_DEL_NUDO_DEL_BARRILITO, 0));
   const largoDelCordon = DISTANCIA_AL_COLGAR - ALTURA_DEL_NUDO_DEL_BARRILITO;
-  const separacion = Math.hypot(extremo.x - NUDO_DEL_PALITO.x, extremo.y - NUDO_DEL_PALITO.y);
-  const comba = Math.max(0, largoDelCordon - separacion) * PARTE_DEL_SOBRANTE_QUE_SE_COMBA;
-  const xDelMedio = (NUDO_DEL_PALITO.x + extremo.x) / 2;
-  const yDelMedio = (NUDO_DEL_PALITO.y + extremo.y) / 2;
-  const inicio = `${NUDO_DEL_PALITO.x} ${NUDO_DEL_PALITO.y}`;
-  return `M${inicio} Q${xDelMedio + comba} ${yDelMedio + comba} ${extremo.x} ${extremo.y}`;
+  const comba = Math.max(0, largoDelCordon - nudoDelPalito.distanceTo(nudoDelBarrilito)) * PARTE_DEL_SOBRANTE_QUE_SE_COMBA;
+  const medio = nudoDelPalito.clone().add(nudoDelBarrilito).divideScalar(2);
+  medio.x += comba;
+  medio.y -= comba;
+
+  const curva = new QuadraticBezierCurve3(nudoDelPalito.clone(), medio, nudoDelBarrilito);
+  cordon.geometry.dispose();
+  cordon.geometry = new TubeGeometry(curva, TRAMOS_DEL_CORDON, GROSOR_DEL_CORDON, LADOS_DEL_CORDON);
 }
 
-/** La franja de luz bajo el palito: un pedazo de anillo que abarca la tolerancia hacia cada lado. */
-function trazoDeLaZonaBuena(): string {
-  const adentroIzquierda = puntoDesdeElNudo(-TOLERANCIA_EN_GRADOS, RADIO_INTERIOR_DE_LA_ZONA);
-  const adentroDerecha = puntoDesdeElNudo(TOLERANCIA_EN_GRADOS, RADIO_INTERIOR_DE_LA_ZONA);
-  const afueraDerecha = puntoDesdeElNudo(TOLERANCIA_EN_GRADOS, RADIO_EXTERIOR_DE_LA_ZONA);
-  const afueraIzquierda = puntoDesdeElNudo(-TOLERANCIA_EN_GRADOS, RADIO_EXTERIOR_DE_LA_ZONA);
-  const radioDeAdentro = `${RADIO_INTERIOR_DE_LA_ZONA} ${RADIO_INTERIOR_DE_LA_ZONA}`;
-  const radioDeAfuera = `${RADIO_EXTERIOR_DE_LA_ZONA} ${RADIO_EXTERIOR_DE_LA_ZONA}`;
-  // En un trazo de SVG, «A» dibuja un arco de círculo hasta el punto que se le da.
-  const arcoDeAdentro = `A${radioDeAdentro} 0 0 0 ${adentroDerecha.x} ${adentroDerecha.y}`;
-  const arcoDeAfuera = `A${radioDeAfuera} 0 0 1 ${afueraIzquierda.x} ${afueraIzquierda.y}`;
-  const inicio = `M${adentroIzquierda.x} ${adentroIzquierda.y}`;
-  return `${inicio} ${arcoDeAdentro} L${afueraDerecha.x} ${afueraDerecha.y} ${arcoDeAfuera} Z`;
+/** La sombra queda en el piso justo debajo del barrilito, y se achica cuando el barrilito sube. */
+function ponerSombra(sombra: Mesh, barrilito: Group): void {
+  sombra.position.x = barrilito.position.x;
+  sombra.position.z = barrilito.position.z;
+  const alturaSobreElPiso = Math.max(0, barrilito.position.y - ALTURA_DEL_PISO);
+  const escala = ALTURA_QUE_ACHICA_LA_SOMBRA_A_LA_MITAD / (ALTURA_QUE_ACHICA_LA_SOMBRA_A_LA_MITAD + alturaSobreElPiso);
+  sombra.scale.setScalar(escala);
+}
+
+/**
+ * El brinquito de gusto: al principio el barrilito está ancho y chaparro (recién cayó) y va recuperando
+ * su forma, pasándose tantito de flaco a medio camino, como una gelatina.
+ */
+function aplastar(barrilito: Group, avance: number): void {
+  const rebote = Math.cos(avance * 1.5 * Math.PI) * (1 - avance);
+  const ensanche = 1 + ENSANCHE_AL_APLASTARSE * rebote;
+  barrilito.scale.set(ensanche, 1 / ensanche, ensanche);
 }
