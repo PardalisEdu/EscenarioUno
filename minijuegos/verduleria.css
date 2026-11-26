@@ -36,18 +36,19 @@
 }
 .verduleria-tepo-dibujo { width: 100%; height: 100%; transform-origin: 50% 60%; }
 
-/* --- La mesa: una orilla de madera y un mantel de cuadritos --- */
+/* --- La mesa: una orilla de madera y, debajo, la escena con volumen (el mantel y las figuras) --- */
 .verduleria-mesa {
+  --verduleria-orilla-de-la-mesa: 24px;
   position: absolute; left: 0; right: 0; bottom: 0; height: var(--verduleria-alto-de-la-mesa); z-index: 2;
   border-top: 6px solid var(--mj-tinta);
-  background:
-    linear-gradient(#e3a868 0 18px, var(--mj-tinta) 18px 24px, transparent 24px),
-    linear-gradient(90deg, rgb(232 51 139 / 0.28) 50%, transparent 50%) 0 0 / 56px 56px,
-    linear-gradient(rgb(232 51 139 / 0.28) 50%, transparent 50%) 0 24px / 56px 56px,
-    #fff0e4;
+  /* La orilla de madera con su raya de tinta. El color de abajo solo se ve un instante, antes de que se dibuje el mantel. */
+  background: linear-gradient(#e3a868 0 18px, var(--mj-tinta) 18px 24px, #fff0e4 24px);
 }
+/* La escena de la mesa (verduleria/puesto.ts) y lo de HTML de cada fase ocupan exactamente el mismo lugar:
+   así un botón puesto «encima de una figura» cae justo donde se ve la figura. */
+.verduleria-mesa-3d { position: absolute; inset: var(--verduleria-orilla-de-la-mesa) 0 0; }
 .verduleria-sobre-la-mesa {
-  position: absolute; inset: 24px 0 0; display: grid; align-items: center; justify-items: center;
+  position: absolute; inset: var(--verduleria-orilla-de-la-mesa) 0 0; display: grid; align-items: center; justify-items: center;
   gap: clamp(10px, 2.5vw, 32px); padding: clamp(8px, 2.4vh, 22px) clamp(12px, 3vw, 40px) clamp(10px, 3vh, 26px);
 }
 
@@ -75,7 +76,8 @@
 }
 
 /* ===== Fase 1: la lista ===== */
-.verduleria-fase-lista { grid-template-columns: auto 1fr auto; }
+/* La hojita va a la izquierda; el resto de la mesa es de los huacales y la bolsa, que son figuras de la escena. */
+.verduleria-fase-lista { grid-template-columns: auto 1fr; }
 .verduleria-hojita {
   --verduleria-renglon: clamp(40px, 8.6vh, 62px);
   display: grid; grid-auto-rows: var(--verduleria-renglon); padding: 16px 16px 10px 12px; transform: rotate(-3deg);
@@ -97,31 +99,15 @@
 .verduleria-renglon-dibujo { height: 88%; aspect-ratio: 1; object-fit: contain; transition: opacity 0.3s; }
 .verduleria-renglon-listo .verduleria-renglon-dibujo { opacity: 0.55; }
 
-.verduleria-cajas {
-  --verduleria-caja: clamp(68px, 15.5vh, 118px);
-  display: grid; grid-template-columns: repeat(3, var(--verduleria-caja)); grid-auto-rows: var(--verduleria-caja);
-  gap: clamp(8px, 1.8vh, 14px);
-}
-/* Cada verdura está en su cajita de madera. */
+/* Cada verdura es una figura con volumen de la escena; encima lleva un botón invisible que la hace tocable
+   (verduleria/verdura-en-la-mesa.ts le pone lugar y tamaño). */
 .verduleria-caja, .verduleria-lechuga {
-  display: grid; place-items: center; border: 5px solid var(--mj-tinta); border-radius: 20px; box-shadow: 0 6px 0 var(--mj-tinta);
-  background: linear-gradient(#e9b77c 0 50%, #d99a5b 50%);
-  transition: transform 0.12s, background 0.3s, box-shadow 0.2s;
+  position: absolute; border: 0; background: none; border-radius: 22px;
 }
-.verduleria-caja:hover:enabled, .verduleria-lechuga:hover:enabled, .verduleria-pieza:hover { transform: translateY(-4px); }
-.verduleria-caja:active:enabled, .verduleria-lechuga:active:enabled { transform: translateY(4px); box-shadow: 0 2px 0 var(--mj-tinta); }
-.verduleria-caja-dibujo { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 3px 0 rgb(87 45 9 / 0.3)); }
-.verduleria-caja-vacia { background: #b9783f; box-shadow: inset 0 6px 0 rgb(0 0 0 / 0.18), 0 6px 0 var(--mj-tinta); cursor: default; }
-.verduleria-bolsa { width: clamp(84px, 24vh, 190px); height: auto; filter: drop-shadow(0 8px 0 rgb(87 45 9 / 0.25)); }
+.verduleria-caja:disabled, .verduleria-lechuga:disabled { cursor: default; }
 
 /* ===== Fase 2: la lechuga ===== */
-.verduleria-fase-lechuga { grid-auto-flow: column; justify-content: center; }
-.verduleria-lechuga { width: clamp(104px, 34vh, 240px); max-width: 27vw; aspect-ratio: 1; border-radius: 28px; }
-.verduleria-lechuga-dibujo { width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.3)); }
-.verduleria-lechuga-ya-elegida .verduleria-lechuga { pointer-events: none; opacity: 0.5; }
-.verduleria-lechuga-ya-elegida .verduleria-lechuga-buena {
-  opacity: 1; background: linear-gradient(#fff3a6 0 50%, #fed449 50%); box-shadow: 0 6px 0 var(--mj-tinta), 0 0 0 10px rgb(255 255 255 / 0.75);
-}
+/* No tiene nada de HTML más que los botones invisibles de las tres lechugas. */
 
 /* ===== Fase 3: pagar y revisar el cambio ===== */
 .verduleria-fase-cambio { grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -166,10 +152,9 @@
 .verduleria-boton-completo { background: #8fd97c; }
 .verduleria-boton-falta { background: var(--mj-acento); }
 
-/* Pantallas bajitas (un teléfono acostado): las verduras en dos filas largas y la hojita en dos columnas. */
+/* Pantallas bajitas (un teléfono acostado): la hojita se hace más chica para no tapar los huacales. */
 @media (max-height: 520px) {
-  .verduleria-cajas { grid-template-columns: repeat(5, var(--verduleria-caja)); }
-  .verduleria-hojita { grid-auto-flow: column; grid-template-rows: repeat(3, var(--verduleria-renglon)); padding-top: 12px; }
+  .verduleria-hojita { --verduleria-renglon: clamp(22px, 7.2vh, 40px); padding: 12px 10px 6px 8px; }
   .verduleria-papel::before { width: 44px; height: 16px; top: -11px; }
   .verduleria-acciones { flex-direction: row; }
   .verduleria-acciones .mj-boton-grande { width: 84px; height: 84px; }

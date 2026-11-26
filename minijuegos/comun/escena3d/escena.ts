@@ -10,7 +10,7 @@
 import { AmbientLight, DirectionalLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material, Object3D, Texture } from 'three';
 import { crear } from '../piezas.ts';
-import { APERTURA_DE_LA_CAMARA_EN_GRADOS } from './materiales.ts';
+import { ajustarContornoALaCamara } from './materiales.ts';
 
 /** Qué parte del mundo se ve y desde dónde. */
 export interface Encuadre {
@@ -21,6 +21,12 @@ export interface Encuadre {
   /** El ancho y el alto del mundo que siempre deben caber, alrededor del punto que mira, sea cual sea la pantalla. */
   readonly ancho: number;
   readonly alto: number;
+  /**
+   * Qué tan abierta es la vista de la cámara, en grados. Con una vista abierta lo cercano se ve mucho más grande
+   * que lo lejano (más «profundidad»), pero lo que está en las orillas se deforma; con una cerrada todo se ve más parejo.
+   * Si no se dice, se usa `APERTURA_NORMAL_EN_GRADOS`.
+   */
+  readonly aperturaEnGrados?: number;
 }
 
 /** El momento de un cuadro, para las animaciones que nunca terminan (mecerse, girar despacito). */
@@ -56,6 +62,7 @@ export interface Escena3D {
 
 /** Más píxeles que estos por punto de pantalla ya no se notan y sí cansan a una tablet sencilla. */
 const DENSIDAD_MAXIMA_DE_PIXELES = 2;
+const APERTURA_NORMAL_EN_GRADOS = 30;
 /**
  * Con estas dos luces, una cara que mira a la luz se pinta con su color tal cual y una que le da la espalda,
  * un poco más oscura. Three.js mide la luz de forma que «pi» es «toda la luz»: por eso se multiplica.
@@ -78,7 +85,10 @@ export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: Abo
   dibujante.setPixelRatio(Math.min(devicePixelRatio, DENSIDAD_MAXIMA_DE_PIXELES));
 
   const mundo = new Scene();
-  const camara = new PerspectiveCamera(APERTURA_DE_LA_CAMARA_EN_GRADOS);
+  const apertura = encuadre.aperturaEnGrados ?? APERTURA_NORMAL_EN_GRADOS;
+  const tangenteDeMediaApertura = Math.tan(apertura / 2 / GRADOS_POR_RADIAN);
+  const camara = new PerspectiveCamera(apertura);
+  ajustarContornoALaCamara(apertura);
   const sol = new DirectionalLight('#ffffff', LUZ_DEL_SOL);
   sol.position.copy(DE_DONDE_VIENE_EL_SOL);
   mundo.add(new AmbientLight('#ffffff', LUZ_DE_TODOS_LADOS), sol);
@@ -93,7 +103,7 @@ export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: Abo
     // `false`: el tamaño en pantalla lo decide el CSS; aquí solo se ajusta cuántos píxeles se dibujan.
     dibujante.setSize(ancho, alto, false);
     camara.aspect = ancho / alto;
-    colocarCamara(camara, encuadre);
+    colocarCamara(camara, encuadre, tangenteDeMediaApertura);
     for (const alCambiar of losQueSiguenElTamano) {
       alCambiar();
     }
@@ -159,16 +169,16 @@ export function crearEscena3D(padre: HTMLElement, encuadre: Encuadre, senal: Abo
     },
     tamanoEnElLienzo(posicionEnElMundo, tamanoEnElMundo) {
       const distancia = camara.position.distanceTo(posicionEnElMundo);
-      const altoVisibleAEsaDistancia = 2 * distancia * tangenteDeMediaApertura();
+      const altoVisibleAEsaDistancia = 2 * distancia * tangenteDeMediaApertura;
       return (tamanoEnElMundo / altoVisibleAEsaDistancia) * padre.clientHeight;
     },
   };
 }
 
 /** Aleja la cámara lo justo para que quepa todo el encuadre, a lo ancho y a lo alto. */
-function colocarCamara(camara: PerspectiveCamera, encuadre: Encuadre): void {
-  const distanciaParaElAlto = encuadre.alto / 2 / tangenteDeMediaApertura();
-  const distanciaParaElAncho = encuadre.ancho / 2 / (tangenteDeMediaApertura() * camara.aspect);
+function colocarCamara(camara: PerspectiveCamera, encuadre: Encuadre, tangenteDeMediaApertura: number): void {
+  const distanciaParaElAlto = encuadre.alto / 2 / tangenteDeMediaApertura;
+  const distanciaParaElAncho = encuadre.ancho / 2 / (tangenteDeMediaApertura * camara.aspect);
   const distancia = Math.max(distanciaParaElAlto, distanciaParaElAncho);
   const direccion = encuadre.desde.clone().normalize();
   camara.position.copy(encuadre.mira).addScaledVector(direccion, distancia);
@@ -176,10 +186,6 @@ function colocarCamara(camara: PerspectiveCamera, encuadre: Encuadre): void {
   camara.updateProjectionMatrix();
   // Lo que pregunta dónde cae un punto en pantalla necesita la cámara ya acomodada, no la del cuadro anterior.
   camara.updateMatrixWorld();
-}
-
-function tangenteDeMediaApertura(): number {
-  return Math.tan(APERTURA_DE_LA_CAMARA_EN_GRADOS / 2 / GRADOS_POR_RADIAN);
 }
 
 /** Suelta la memoria de video de todas las figuras: sus formas, sus colores y sus texturas. */

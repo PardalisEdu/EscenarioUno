@@ -2,7 +2,17 @@
 // asomándose y la mesa con su mantel) y el cambio suave de lo que hay sobre la mesa entre una fase y otra.
 //
 // Doña Tepo también es un botón: al tocarla repite la última indicación, porque quien juega todavía no lee.
+//
+// La mesa tiene volumen: es una escena en tres dimensiones (comun/escena3d/) con el mantel de cuadritos visto
+// en perspectiva. Cada fase pone ahí sus figuras (las verduras, la bolsa) y, encima, lo que es de papel o
+// se toca (la lista, el ticket, los botones), que sigue siendo HTML.
 
+import { Group, Mesh, PlaneGeometry, Vector3 } from 'three';
+import { crearEscena3D } from '../comun/escena3d/escena.ts';
+import type { Escena3D } from '../comun/escena3d/escena.ts';
+import { colorSinLuz } from '../comun/escena3d/materiales.ts';
+import { aparecer, irse } from '../comun/escena3d/movimientos.ts';
+import { texturaDeCuadritos } from '../comun/escena3d/texturas.ts';
 import type { Marco } from '../comun/marco.ts';
 import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
 
@@ -11,20 +21,49 @@ const DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS = 320;
 /** Lo que se asoma de cada huacal del fondo. */
 const DIBUJOS_DE_LOS_HUACALES = ['item_maiz', 'item_fruta'];
 
+/**
+ * Lo que se ve de la mesa: se mira desde arriba y de frente, como quien está parado ante el puesto.
+ * El ancho y el alto son lo que ocupan, acomodadas, las cosas de la fase más llena (la de la lista).
+ */
+const ENCUADRE_DE_LA_MESA = {
+  mira: new Vector3(0, 0.35, -0.25),
+  desde: new Vector3(0, 0.85, 1),
+  ancho: 13.4,
+  alto: 4.7,
+  // La mesa es muy ancha: con una vista más abierta, los huacales de las orillas se verían chuecos.
+  aperturaEnGrados: 14,
+};
+/** Los colores del mantel: crema con rayas rosas que se cruzan. */
+const TONOS_DEL_MANTEL = { claro: '#fff0e4', medio: '#f9bbcb', oscuro: '#f495b9' };
+/** El mantel es mucho más grande que lo que se ve, para que nunca se le vea la orilla. */
+const LADO_DEL_MANTEL = 60;
+const LADO_DE_UN_CUADRITO = 0.6;
+const CUARTO_DE_VUELTA = Math.PI / 2;
+
+/** Lo que hay sobre la mesa en una fase: lo de HTML y las figuras con volumen. Los dos se cambian juntos. */
+export interface SobreLaMesa {
+  /** Donde van los papelitos y los botones. Ocupa lo mismo que la escena de la mesa. */
+  readonly elemento: HTMLElement;
+  /** Donde van las figuras con volumen de la fase. */
+  readonly figuras: Group;
+}
+
 export interface Puesto {
   /** Todo el puesto. Sirve de escena para lo que vuela de un lado a otro. */
   readonly escena: HTMLElement;
   /** Doña Tepo, para que las cosas puedan volar hacia ella. */
   readonly tepo: HTMLElement;
+  /** La escena con volumen de la mesa. El piso (y = 0) es el mantel. */
+  readonly mesa3d: Escena3D;
   /** Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo. */
   indicar(frase: string, dibujos: readonly string[]): void;
   /** Doña Tepo da un brinquito (cuando habla o se alegra). */
   brincarConTepo(): void;
   /**
    * Quita con suavidad lo que había sobre la mesa y entrega un espacio nuevo, vacío, para la fase siguiente.
-   * `claseDeLaFase` es la clase de CSS que acomoda las cosas de esa fase.
+   * `claseDeLaFase` es la clase de CSS que acomoda las cosas de HTML de esa fase.
    */
-  cambiarLoDeLaMesa(claseDeLaFase: string): Promise<HTMLElement>;
+  cambiarLoDeLaMesa(claseDeLaFase: string): Promise<SobreLaMesa>;
 }
 
 export function armarPuesto(marco: Marco): Puesto {
@@ -41,9 +80,11 @@ export function armarPuesto(marco: Marco): Puesto {
   tepo.setAttribute('aria-label', 'Doña Tepo: repetir la indicación');
   const dibujoDeTepo = crearImagen(marco.contexto, 'spr_tepo', 'verduleria-tepo-dibujo', tepo);
   const mesa = crear('div', 'verduleria-mesa', escena);
+  const mesa3d = crearEscena3D(crear('div', 'verduleria-mesa-3d', mesa), ENCUADRE_DE_LA_MESA, marco.senal);
+  mesa3d.mundo.add(crearMantel());
 
   let ultimaIndicacion = '';
-  let sobreLaMesa: HTMLElement | undefined;
+  let sobreLaMesa: SobreLaMesa | undefined;
 
   function brincarConTepo(): void {
     animar(dibujoDeTepo, 'mj-brinco');
@@ -62,6 +103,7 @@ export function armarPuesto(marco: Marco): Puesto {
   return {
     escena,
     tepo,
+    mesa3d,
     brincarConTepo,
     indicar(frase, dibujos) {
       if (marco.senal.aborted) return;
@@ -70,13 +112,28 @@ export function armarPuesto(marco: Marco): Puesto {
     },
     async cambiarLoDeLaMesa(claseDeLaFase) {
       if (sobreLaMesa !== undefined) {
-        sobreLaMesa.classList.add('verduleria-se-va');
+        sobreLaMesa.elemento.classList.add('verduleria-se-va');
+        void irse(sobreLaMesa.figuras, marco.senal);
         await esperar(DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS, marco.senal);
-        sobreLaMesa.remove();
+        sobreLaMesa.elemento.remove();
       }
-      sobreLaMesa = crear('div', `verduleria-sobre-la-mesa verduleria-llega ${claseDeLaFase}`, mesa);
+      const figuras = new Group();
+      mesa3d.mundo.add(figuras);
+      sobreLaMesa = { elemento: crear('div', `verduleria-sobre-la-mesa verduleria-llega ${claseDeLaFase}`, mesa), figuras };
+      // Las figuras se agregan justo después de esta llamada, en el mismo instante: por eso ya aparecen creciendo.
+      void aparecer(figuras, marco.senal);
       brincarConTepo();
       return sobreLaMesa;
     },
   };
+}
+
+/** El mantel de cuadritos: un rectángulo enorme acostado en el piso de la escena. No lleva sombra ni contorno. */
+function crearMantel(): Mesh {
+  const cuadritos = texturaDeCuadritos(TONOS_DEL_MANTEL, LADO_DEL_MANTEL / (2 * LADO_DE_UN_CUADRITO));
+  const color = colorSinLuz('#ffffff');
+  color.map = cuadritos;
+  const mantel = new Mesh(new PlaneGeometry(LADO_DEL_MANTEL, LADO_DEL_MANTEL), color);
+  mantel.rotation.x = -CUARTO_DE_VUELTA;
+  return mantel;
 }

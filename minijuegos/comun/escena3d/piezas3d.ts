@@ -17,6 +17,7 @@ const TRAMOS_DE_UN_TUBO = 16;
 const PUNTOS_DE_UN_PERFIL_SUAVE = 26;
 const OPACIDAD_DE_LA_SOMBRA = 0.22;
 const CUARTO_DE_VUELTA = Math.PI / 2;
+const VUELTA_COMPLETA = 2 * Math.PI;
 
 /** Un punto del perfil de una forma de torno: qué tan lejos está del eje y a qué altura. */
 export type PuntoDelPerfil = readonly [radio: number, altura: number];
@@ -44,14 +45,32 @@ export function formaDeBola(radio: number): BufferGeometry {
  * visto desde arriba: un barrilito, una cebolla, una zanahoria, un mango.
  *
  * Con `suave` el perfil se redondea pasando una curva por los puntos; sin él, queda con esquinas.
+ * `parteDeLaVuelta` es cuánto de la vuelta se da: 1 es la vuelta entera; 0.5, media (una fruta partida a la mitad).
  */
-export function formaDeTorno(perfil: readonly PuntoDelPerfil[], suave = true): BufferGeometry {
-  const puntos = perfil.map(([radio, altura]) => new Vector2(radio, altura));
-  if (!suave) return new LatheGeometry(puntos, LADOS_DE_LO_REDONDO);
-  const curva = new SplineCurve(puntos);
-  // Al suavizar, la curva puede pasarse tantito del eje hacia el otro lado: se regresa al eje para que no se cruce.
-  const puntosSuaves = curva.getPoints(PUNTOS_DE_UN_PERFIL_SUAVE).map((punto) => new Vector2(Math.max(0, punto.x), punto.y));
-  return new LatheGeometry(puntosSuaves, LADOS_DE_LO_REDONDO);
+export function formaDeTorno(perfil: readonly PuntoDelPerfil[], suave = true, parteDeLaVuelta = 1): BufferGeometry {
+  let puntos = perfil.map(([radio, altura]) => new Vector2(radio, altura));
+  if (suave) {
+    const curva = new SplineCurve(puntos);
+    // Al suavizar, la curva puede pasarse tantito del eje hacia el otro lado: se regresa al eje para que no se cruce.
+    puntos = curva.getPoints(PUNTOS_DE_UN_PERFIL_SUAVE).map((punto) => new Vector2(Math.max(0, punto.x), punto.y));
+  }
+  return new LatheGeometry(puntos, LADOS_DE_LO_REDONDO, 0, parteDeLaVuelta * VUELTA_COMPLETA);
+}
+
+/**
+ * Dobla una forma hacia un lado, como un chile o un plátano: mientras más arriba está un punto, más se
+ * recorre hacia la derecha. `curvatura` es qué tanto: 0 la deja derecha. Devuelve la misma forma, ya doblada.
+ */
+export function doblar(forma: BufferGeometry, curvatura: number): BufferGeometry {
+  const puntos = forma.getAttribute('position');
+  for (let i = 0; i < puntos.count; i++) {
+    const altura = puntos.getY(i);
+    puntos.setX(i, puntos.getX(i) + curvatura * altura * altura);
+  }
+  puntos.needsUpdate = true;
+  // Las «normales» dicen hacia dónde mira cada punto de la superficie; al doblarla cambian y hay que recalcularlas.
+  forma.computeVertexNormals();
+  return forma;
 }
 
 /** Un tubo que pasa por unos puntos, con curvas suaves entre ellos: un tallo, un cordón, un asa. */

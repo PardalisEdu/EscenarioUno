@@ -31,8 +31,6 @@ export const COLORES = {
   maderaOscura: '#8a5428',
 } as const;
 
-/** Qué tan abierta es la vista de la cámara. Es la misma en todas las escenas: de ella depende el grosor del contorno. */
-export const APERTURA_DE_LA_CAMARA_EN_GRADOS = 30;
 
 /** El grosor del contorno, como parte del alto del lienzo: en un lienzo de 600 píxeles de alto mide unos 4. */
 const GROSOR_DEL_CONTORNO = 0.007;
@@ -85,12 +83,12 @@ let materialDelContorno: ShaderMaterial | undefined;
  */
 export function contornoDeTinta(): ShaderMaterial {
   if (materialDelContorno === undefined) {
-    const mediaApertura = APERTURA_DE_LA_CAMARA_EN_GRADOS / 2 / GRADOS_POR_RADIAN;
     materialDelContorno = new ShaderMaterial({
       uniforms: {
         tinta: { value: new Color(COLORES.tinta) },
-        // Lo que hay que mover un punto, por cada unidad de distancia a la cámara, para que en pantalla sea el grosor pedido.
-        grosorPorDistancia: { value: GROSOR_DEL_CONTORNO * 2 * Math.tan(mediaApertura) },
+        // Lo que hay que mover un punto, por cada unidad de distancia a la cámara, para que en pantalla sea el grosor
+        // pedido. Depende de la cámara: lo pone `ajustarContornoALaCamara` al crear la escena.
+        grosorPorDistancia: { value: 0 },
       },
       vertexShader: `
         uniform float grosorPorDistancia;
@@ -112,4 +110,14 @@ export function contornoDeTinta(): ShaderMaterial {
     });
   }
   return materialDelContorno;
+}
+
+/**
+ * Ajusta el contorno a la cámara de la escena que se va a dibujar, para que mida lo mismo en pantalla sea cual
+ * sea su apertura (qué tan abierta es su vista). Lo llama la escena al crearse; como solo hay un minijuego
+ * abierto a la vez, todas las figuras comparten el mismo contorno.
+ */
+export function ajustarContornoALaCamara(aperturaEnGrados: number): void {
+  const mediaApertura = aperturaEnGrados / 2 / GRADOS_POR_RADIAN;
+  contornoDeTinta().uniforms['grosorPorDistancia']!.value = GROSOR_DEL_CONTORNO * 2 * Math.tan(mediaApertura); // el material se acaba de crear con ese campo
 }
