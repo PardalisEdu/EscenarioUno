@@ -7,6 +7,9 @@
 //    Después de la primera aparece la palomita para seguir.
 // Final: la tarjeta con tres estrellas y los símbolos que se vieron. Otorga `fortuna: true`.
 //
+// La mesa se ve con profundidad (todo con CSS, en cartas.css): el mantel está acostado, Madame Lula reparte
+// las cartas una por una y la carta elegida se levanta de la mesa, se para de frente y da la vuelta.
+//
 // Configuración que le pasa el nivel:
 //   { "precio": 5 }
 
@@ -67,9 +70,8 @@ function leerLasCartas(marco: Marco): Promise<string[] | null> {
   seguir.disabled = true; // aparece al voltear la primera carta
 
   const mesa: Mesa = { marco, lula, seguir, simbolosVistos: [], fortunasDichas: 0 };
-  for (const fortuna of revolver(FORTUNAS).slice(0, CARTAS_EN_LA_MESA)) {
-    ponerCarta(mesa, mantel, fortuna);
-  }
+  const fortunasDeLaMesa = revolver(FORTUNAS).slice(0, CARTAS_EN_LA_MESA);
+  fortunasDeLaMesa.forEach((fortuna, turno) => ponerCarta(mesa, mantel, fortuna, turno));
   marco.indicar('Toca una carta y Madame Lula te dirá tu fortuna.', [DIBUJO_DEL_REVERSO]);
 
   return new Promise((terminar) => {
@@ -78,10 +80,16 @@ function leerLasCartas(marco: Marco): Promise<string[] | null> {
   });
 }
 
-/** Una carta boca abajo: un botón con dos caras (el reverso y el símbolo) que gira al tocarlo. */
-function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna): void {
+/**
+ * Una carta boca abajo: un botón con dos caras (el reverso y el símbolo) que gira al tocarlo.
+ * `turno` es en qué lugar la reparte Madame Lula (0 = la primera): las cartas llegan una tras otra.
+ */
+function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna, turno: number): void {
   const { marco } = mesa;
-  const carta = crear('button', 'cartas-carta', mantel);
+  // El «lugar» se queda pegado al mantel y lleva la sombra; la carta, adentro, es la que se levanta.
+  const lugar = crear('div', 'cartas-lugar', mantel);
+  lugar.style.setProperty('--cartas-turno', String(turno));
+  const carta = crear('button', 'cartas-carta', lugar);
   carta.type = 'button';
   carta.setAttribute('aria-label', 'Carta boca abajo');
   const giro = crear('div', 'cartas-giro', carta);
@@ -95,9 +103,10 @@ function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna): void {
       const yaEstabaVolteada = carta.classList.contains('cartas-carta-volteada');
       if (yaEstabaVolteada) {
         // Tocar otra vez una carta volteada repite su fortuna: sirve para oírla de nuevo.
-        animar(carta, 'mj-brinco');
+        animar(carta, 'cartas-carta-saluda');
       } else {
         carta.classList.add('cartas-carta-volteada');
+        lugar.classList.add('cartas-lugar-con-carta-levantada');
         carta.setAttribute('aria-label', fortuna.enIngles);
         mesa.simbolosVistos.push(fortuna.dibujo);
         marco.sonar('sfx_carta');
