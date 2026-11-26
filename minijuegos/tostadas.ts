@@ -1,11 +1,15 @@
-// Minijuego «Tostadas»: el puesto de Don Armando, el armadillo.
+// Minijuego «Tostadas»: el puesto de Don Armando, el armadillo. Sus bolsas de tostadas están en un puesto con
+// volumen (tostadas/puesto.ts): tres colgadas de un palo y tres apretadas en un huacal.
 //
 // Tiene tres partes:
-//   1. Buscar en la mesa las tres tostadas que están enteras (tostadas/buscar-enteras.ts).
-//   2. Sacarlas de la canasta despacito, para que no truenen (tostadas/sacar-despacito.ts).
+//   1. Escoger la bolsa que trae menos tostadas rotas: se revisa cada una y la voz cuenta sus rotas
+//      (tostadas/escoger.ts). Se practica contar y comparar.
+//   2. Sacarla sin romperla. La buena siempre está en un lugar difícil:
+//        - colgada: se baja con el gancho, sin que se columpie ni choque (tostadas/descolgar.ts);
+//        - en el huacal: se jala para arriba despacito, de entre las otras (tostadas/sacar-del-huacal.ts).
 //   3. Pagar contando monedas (comun/cobro.ts).
 //
-// Nunca castiga: tocar una tostada rota o tronar una solo resta estrellas, y siempre se puede terminar.
+// Nunca castiga: escoger otra bolsa o que truene una tostada solo resta estrellas, y siempre se puede terminar.
 //
 // Configuración que le pasa el nivel:
 //   { "precio": 15 }
@@ -13,17 +17,19 @@
 import type { Minijuego } from '../motor.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
-import { leerNumero } from './comun/piezas.ts';
+import { esperar, leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
-import { buscarEnteras } from './tostadas/buscar-enteras.ts';
-import { sacarDespacito } from './tostadas/sacar-despacito.ts';
+import { descolgar } from './tostadas/descolgar.ts';
+import { escogerLaBolsa } from './tostadas/escoger.ts';
+import { armarPuesto } from './tostadas/puesto.ts';
+import { sacarDelHuacal } from './tostadas/sacar-del-huacal.ts';
 
 const PRECIO_POR_DEFECTO = 15;
-/** Cuántas tostadas se compran. El dibujo `item_tostadas` y las frases hablan de tres. */
-const TOSTADAS_POR_COMPRAR = 3;
-/** Con tan pocos tropiezos (toques a una rota más tostadas tronadas) se ganan las tres estrellas. */
+/** Con tan pocos tropiezos (bolsas equivocadas más tostadas que tronaron) se ganan las tres estrellas, o las dos. */
 const TROPIEZOS_PARA_TRES_ESTRELLAS = 1;
-const TROPIEZOS_PARA_DOS_ESTRELLAS = 4;
+const TROPIEZOS_PARA_DOS_ESTRELLAS = 3;
+/** Un momento para ver la bolsa ya guardada antes de pasar a pagar. */
+const PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS = 1400;
 
 export const Tostadas: Minijuego = (contexto) => {
   const { marco, resultado } = abrirMarco(contexto, 'naranja');
@@ -33,15 +39,22 @@ export const Tostadas: Minijuego = (contexto) => {
   return resultado;
 
   async function jugar(): Promise<void> {
-    const toquesEquivocados = await buscarEnteras(marco, TOSTADAS_POR_COMPRAR);
+    // El puesto se apaga al pasar a pagar: así su escena deja de dibujarse aunque el minijuego siga abierto.
+    const finDelPuesto = new AbortController();
+    const puesto = armarPuesto(marco, AbortSignal.any([marco.senal, finDelPuesto.signal]));
+    const { elegida, tropiezos } = await escogerLaBolsa(marco, puesto);
     if (marco.senal.aborted) return;
-    const tostadasTronadas = await sacarDespacito(marco, TOSTADAS_POR_COMPRAR);
+    const sacar = elegida.lugar === 'colgada' ? descolgar : sacarDelHuacal;
+    const tronadas = await sacar(marco, puesto, elegida);
     if (marco.senal.aborted) return;
+    await esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS, marco.senal);
+    finDelPuesto.abort();
+
     const pago = await cobrar(marco, { precio, compra: 'item_tostadas' });
     if (!pago) return;
-
-    const estrellas = contarEstrellas(toquesEquivocados + tostadasTronadas);
-    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase: '¡Tres tostadas enteritas!' });
+    const estrellas = contarEstrellas(tropiezos + tronadas);
+    const frase = tronadas === 0 ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
+    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { tostadas: true }, precio, estrellas }) });
   }
 };

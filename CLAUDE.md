@@ -116,8 +116,8 @@ Todos se arman con las piezas de `minijuegos/comun/`:
 - `cobro.ts` — `cobrar(marco, { precio, compra })`: pagar contando monedas.
 - `piezas.ts`, `numeros.ts`, `minijuegos.css` (clases `mj-…`).
 
-Figuras con volumen (el balero, las verduras, los chiles): se dibujan con Three.js, la librería del motor, que
-aquí es dependencia directa.
+Figuras con volumen (el balero, las verduras, los chiles, las bolsas de tostadas): se dibujan con Three.js, la
+librería del motor, que aquí es dependencia directa.
 
 - `comun/escena3d/` — `crearEscena3D(padre, encuadre, senal)` pone un lienzo transparente con su cámara y lo suelta
   todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color plano y contorno de tinta;
@@ -127,6 +127,10 @@ aquí es dependencia directa.
 - **Lo que se toca sigue siendo un botón de HTML**, invisible, puesto sobre la figura con `ponerEncima`
   (`escena3d/encima.ts`): así funcionan el teclado y los lectores de pantalla. El ejemplo es
   `verduleria/verdura-en-la-mesa.ts`.
+- `piezaTransparente` (`piezas3d.ts`) es para lo que deja ver su interior, como el celofán de las bolsas de tostadas.
+  `escena3d.encuadrar(encuadre)` mueve la cámara (tostadas la acerca para revisar una bolsa).
+- Los personajes dentro de una escena van de papel: su dibujo en un rectángulo (ver `crearDonArmando` en
+  `tostadas/puesto.ts`).
 - Lo que es de papel (cartas, boleto, billetes, monedas) no usa la escena: es DOM con perspectiva de CSS;
   `comun/vuelo.ts` hace volar una copia de un dibujo dando vueltas.
 - Una escena nueva se revisa viéndola: `docs/ARTE.md` («Figuras con volumen») dice cómo debe verse.

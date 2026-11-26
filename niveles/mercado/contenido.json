@@ -205,7 +205,7 @@
             { "dice": "pardi", "texto": "¡Cronchi! Sí, truenan: ¡cronch, cronch!", "audio": "vo_pardi_cronchi" },
             {
               "dice": "armando",
-              "texto": "Busca las que no estén rotas. Y sácalas despacito, con mucho cuidado.",
+              "texto": "Escoge la bolsa que traiga menos rotas. Y sácala despacito, con mucho cuidado.",
               "audio": "vo_armando_cuidado"
             },
             { "juego": "Tostadas", "config": {"precio": 15} }
@@ -215,7 +215,7 @@
       "alVolver": {
         "siLogrado": [
           { "efecto": "magia" },
-          { "dice": "armando", "texto": "¡Eso! Enteritas. Tienes manos de cirujano.", "audio": "vo_armando_bien" },
+          { "dice": "armando", "texto": "¡Eso! Escogiste bien y la sacaste con cuidado. Tienes manos de cirujano.", "audio": "vo_armando_bien" },
           { "secuencia": "revisa_la_lista" }
         ],
         "siNo": [

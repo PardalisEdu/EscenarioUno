@@ -4,7 +4,20 @@
 // Las medidas están en «unidades del mundo». No son centímetros ni píxeles: lo que importa es la proporción
 // entre las cosas; qué tan grande se ve en pantalla lo decide el encuadre de la escena.
 
-import { Box3, CatmullRomCurve3, CircleGeometry, Group, LatheGeometry, Mesh, SphereGeometry, SplineCurve, TubeGeometry, Vector2, Vector3 } from 'three';
+import {
+  Box3,
+  CatmullRomCurve3,
+  CircleGeometry,
+  Group,
+  LatheGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  SphereGeometry,
+  SplineCurve,
+  TubeGeometry,
+  Vector2,
+  Vector3,
+} from 'three';
 import type { BufferGeometry, Material, Object3D } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { COLORES, colorPlano, colorSinLuz, contornoDeTinta } from './materiales.ts';
@@ -23,15 +36,51 @@ const VUELTA_COMPLETA = 2 * Math.PI;
 export type PuntoDelPerfil = readonly [radio: number, altura: number];
 
 /**
- * Una pieza: una forma con su color y su contorno. `color` puede ser un color de la paleta
- * o un material ya hecho (por ejemplo, uno con franjas).
+ * Una pieza: una forma con su color y su contorno. `color` puede ser un color de la paleta, un material ya hecho
+ * (por ejemplo, uno con franjas) o una lista de materiales, uno por cada parte de la forma (en una forma
+ * extruida, la primera parte son las dos caras y la segunda, la orilla).
  */
-export function pieza(forma: BufferGeometry, color: string | Material): Mesh {
+export function pieza(forma: BufferGeometry, color: string | Material | Material[]): Mesh {
   const material = typeof color === 'string' ? colorPlano(color) : color;
   const malla = new Mesh(forma, material);
   // El contorno es hijo de la pieza: se mueve, gira y cambia de tamaño con ella.
   malla.add(new Mesh(forma, contornoDeTinta()));
   return malla;
+}
+
+/** Cuánto se ve lo que hay detrás de una pieza transparente: 0 es invisible y 1, opaca. */
+const OPACIDAD_DE_LO_TRANSPARENTE = 0.2;
+/**
+ * El orden en que se dibujan las partes de una pieza transparente. Three.js dibuja primero lo opaco y después
+ * lo transparente; dentro de lo opaco, va por este número, de menor a mayor. Lo normal es 0.
+ */
+const TURNO_DE_LA_SILUETA = 1;
+const TURNO_DEL_CONTORNO_TRANSPARENTE = 2;
+
+/**
+ * Una pieza transparente, como una bolsa de celofán: deja ver lo que tiene adentro y aun así lleva su contorno.
+ *
+ * El contorno normal no sirve aquí: es la forma inflada y vista por dentro, y en una pieza opaca la pieza misma
+ * tapa todo menos la orilla. En una transparente se vería el contorno entero a través de ella, como si estuviera
+ * llena de tinta. Por eso se dibuja en tres turnos:
+ *   1. La silueta: la forma, invisible, solo para que la tarjeta de video anote qué tan cerca está cada punto.
+ *   2. El contorno: donde la silueta ya está más cerca, no se dibuja; solo queda la orilla.
+ *   3. La forma con su color transparente, encima de lo que tenga adentro (que ya se dibujó, porque es opaco).
+ */
+export function piezaTransparente(forma: BufferGeometry, color: string): Group {
+  const silueta = new Mesh(forma, new MeshBasicMaterial({ colorWrite: false }));
+  silueta.renderOrder = TURNO_DE_LA_SILUETA;
+  const contorno = new Mesh(forma, contornoDeTinta());
+  contorno.renderOrder = TURNO_DEL_CONTORNO_TRANSPARENTE;
+  const material = colorPlano(color);
+  material.transparent = true;
+  material.opacity = OPACIDAD_DE_LO_TRANSPARENTE;
+  // Lo transparente no anota su cercanía: si lo hiciera, taparía lo que se dibuje después detrás de él.
+  material.depthWrite = false;
+  const cuerpo = new Mesh(forma, material);
+  const grupo = new Group();
+  grupo.add(silueta, contorno, cuerpo);
+  return grupo;
 }
 
 /** Una bola. Para hacerla ovalada se le cambia la escala a la pieza: `bola.scale.set(1, 0.7, 1)`. */
