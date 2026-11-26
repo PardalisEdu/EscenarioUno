@@ -82,29 +82,60 @@
 .mj-cosa { width: 76px; height: 76px; object-fit: contain; }
 
 /* --- Pagar con monedas (comun/cobro.ts) --- */
-.mj-cobro { height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: 12px; padding: 12px 20px 22px; }
+/* La pantalla se ve como una mesa mirada un poco desde arriba: la charola y el monedero están acostados
+   (`rotate: x`) y `perspective` hace que lo de atrás se vea más chico. Nada de esto cambia dónde se toca. */
+.mj-cobro {
+  position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: 12px; padding: 12px 20px 26px;
+  perspective: 900px; perspective-origin: 50% 0%;
+}
 .mj-cobro-etiqueta { display: flex; align-items: center; gap: 14px; }
-.mj-cobro-compra { width: 110px; height: 110px; object-fit: contain; }
+/* Lo que se compra flota tantito, y su sombra en el piso se achica cuando sube. */
+.mj-cobro-vitrina { position: relative; }
+.mj-cobro-vitrina::after {
+  content: ''; position: absolute; left: 18%; right: 18%; bottom: -6px; height: 12px; border-radius: 50%;
+  background: rgb(87 45 9 / 0.25); animation: mj-cobro-sombra 2.8s ease-in-out infinite;
+}
+.mj-cobro-compra { position: relative; z-index: 1; width: 110px; height: 110px; object-fit: contain; animation: mj-cobro-flotar 2.8s ease-in-out infinite; }
 .mj-precio, .mj-cuenta {
   min-width: 110px; padding: 4px 20px; text-align: center; font-size: 48px; line-height: 1.2;
   background: var(--mj-acento); border: 5px solid var(--mj-tinta); border-radius: 22px; box-shadow: 0 5px 0 var(--mj-tinta);
 }
-.mj-precio { transform: rotate(-4deg); }
+/* La etiqueta del precio cuelga de una esquina y se mece, como las de los puestos. */
+.mj-precio { transform-origin: 12% 0; animation: mj-cobro-mecer 3.4s ease-in-out infinite; }
+/* La charola de madera, acostada. Su orilla de enfrente (las dos sombras de abajo) le da el grosor. */
 .mj-charola {
   display: flex; align-items: center; gap: 18px; min-width: min(90%, 520px); min-height: 136px; padding: 14px 22px;
-  background: #d99a5b; border: 6px solid var(--mj-tinta); border-radius: 28px; box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.14), 0 6px 0 var(--mj-tinta);
+  background: #d99a5b; border: 6px solid var(--mj-tinta); border-radius: 28px;
+  box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.16), 0 12px 0 #b9783f, 0 18px 0 var(--mj-tinta);
+  rotate: x 26deg; transform-style: preserve-3d;
 }
-.mj-charola-monedas { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-height: 84px; align-items: center; }
-.mj-cuenta { background: var(--mj-papel); }
+/* Las monedas van un pelito arriba de la charola. OJO: sin esto quedan en el mismo plano que ella y el navegador
+   a veces le da el toque a la charola en vez de a la moneda. */
+.mj-charola-monedas { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-height: 84px; align-items: center; transform: translateZ(2px); }
+/* El letrero de la cuenta está parado al fondo de la charola: gira lo contrario que ella para verse de frente. */
+.mj-cuenta { background: var(--mj-papel); rotate: x -26deg; transform-origin: 50% 100%; box-shadow: 0 6px 0 var(--mj-tinta), 0 16px 0 rgb(87 45 9 / 0.2); }
+/* El monedero, abierto y acostado: por dentro es más oscuro y por enfrente se le ve el grosor. */
 .mj-monedero {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 16px 26px; min-height: 124px; min-width: min(92%, 560px);
-  background: #e8338b; border: 6px solid var(--mj-tinta); border-radius: 28px 28px 60px 60px; box-shadow: 0 6px 0 var(--mj-tinta);
+  background: #e8338b; border: 6px solid var(--mj-tinta); border-radius: 28px 28px 60px 60px;
+  box-shadow: inset 0 12px 0 rgb(87 45 9 / 0.22), 0 10px 0 #b31d66, 0 16px 0 var(--mj-tinta);
+  /* Se acuesta girando sobre su orilla de abajo, para que no se salga de la pantalla. */
+  rotate: x 18deg; transform-origin: 50% 100%;
 }
-.mj-moneda { width: 84px; height: 84px; border: 0; background: none; border-radius: 50%; transition: transform 0.12s; }
-.mj-moneda:hover { transform: translateY(-4px) scale(1.05); }
-.mj-moneda-dibujo { width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.5)); }
-.mj-cobro-pagado .mj-charola { animation: mj-brinco 0.5s; background: #8fd97c; }
+.mj-moneda { width: 84px; height: 84px; border: 0; background: none; border-radius: 50%; transition: translate 0.12s, scale 0.12s; }
+.mj-moneda:hover { translate: 0 -5px; scale: 1.06; }
+/* El canto de la moneda: una copia corrida hacia abajo en un tono más oscuro, y debajo su orilla de tinta. */
+.mj-moneda-dorada { --mj-canto: #c58f1c; }
+.mj-moneda-plateada { --mj-canto: #9c9ca8; }
+.mj-moneda-dibujo { width: 100%; height: 100%; filter: drop-shadow(0 5px 0 var(--mj-canto, #c58f1c)) drop-shadow(0 3px 0 var(--mj-tinta)); }
+/* La copia de una pieza que va volando (comun/vuelo.ts le pone lugar, tamaño y recorrido). */
+.mj-moneda-en-el-aire { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(0 4px 0 var(--mj-tinta)); }
+.mj-copia-que-vuela { width: 100%; height: 100%; }
+.mj-cobro-pagado .mj-charola { animation: mj-brinco 0.5s; background: #8fd97c; box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.16), 0 12px 0 #5fb04e, 0 18px 0 var(--mj-tinta); }
 .mj-cobro-pagado .mj-moneda { pointer-events: none; }
+@keyframes mj-cobro-flotar { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+@keyframes mj-cobro-sombra { 0%, 100% { scale: 1; } 50% { scale: 0.78; } }
+@keyframes mj-cobro-mecer { 0%, 100% { rotate: -7deg; } 50% { rotate: -1deg; } }
 
 /* --- Animaciones --- */
 .mj-brinco { animation: mj-brinco 0.35s; }
@@ -130,4 +161,17 @@
   .mj-moneda { width: 64px; height: 64px; }
   .mj-charola { min-height: 96px; }
   .mj-monedero { min-height: 92px; padding: 10px 18px; }
+}
+
+/* Pantallas bajitas, para el cobro: los cantos de la charola y del monedero más delgados, para que quepan los dos. */
+@media (max-height: 520px) {
+  .mj-cobro { gap: 6px; padding-bottom: 16px; }
+  .mj-charola { box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.16), 0 7px 0 #b9783f, 0 11px 0 var(--mj-tinta); }
+  .mj-monedero { box-shadow: inset 0 8px 0 rgb(87 45 9 / 0.22), 0 6px 0 #b31d66, 0 10px 0 var(--mj-tinta); }
+  .mj-cobro-pagado .mj-charola { box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.16), 0 7px 0 #5fb04e, 0 11px 0 var(--mj-tinta); }
+}
+
+/* Quien pidió menos movimiento: lo que flota o se mece sin parar en el cobro se queda quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .mj-cobro-compra, .mj-cobro-vitrina::after, .mj-precio { animation: none; }
 }

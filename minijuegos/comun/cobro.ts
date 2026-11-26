@@ -2,15 +2,25 @@
 // Cada moneda que pone se cuenta en voz alta («cinco… diez… quince»). Lo usan varios puestos.
 //
 // Nunca castiga: si se pasa, la moneda regresa sola al monedero y una voz amable lo explica.
+//
+// La pantalla se ve con profundidad (todo con CSS, en comun/minijuegos.css): la charola y el monedero están
+// acostados como sobre una mesa, las monedas tienen canto y vuelan dando vueltas de un lado al otro.
 
 import type { Marco } from './marco.ts';
 import { numeroEnEspanol, numeroEnIngles } from './numeros.ts';
 import { animar, crear, crearImagen, esperar } from './piezas.ts';
+import { volarDandoVueltas } from './vuelo.ts';
 
 /** Las monedas que se ofrecen para pagar. Alcanzan para cualquier precio de hasta 30 pesos. */
 const MONEDAS_DEL_MONEDERO = [10, 10, 5, 5, 2, 2, 1];
 /** Un respiro después de las voces, para ver la charola pagada antes de seguir. */
 const PAUSA_AL_PAGAR_EN_MILISEGUNDOS = 600;
+/** Desde este valor las monedas son doradas por fuera; las más chicas, plateadas. De eso depende el color de su canto. */
+const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 5;
+/** El vuelo de una moneda entre el monedero y la charola. */
+const DURACION_DEL_VUELO_EN_MILISEGUNDOS = 420;
+const ALTURA_DEL_VUELO_EN_PIXELES = 70;
+const VUELTAS_DE_LA_MONEDA_EN_EL_AIRE = 2;
 
 export interface PorCobrar {
   /** Cuántos pesos hay que juntar. */
@@ -30,7 +40,9 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
 
   // Arriba: lo que se compra y su precio.
   const etiqueta = crear('div', 'mj-cobro-etiqueta', pantalla);
-  crearImagen(contexto, porCobrar.compra, 'mj-cobro-compra', etiqueta);
+  // La compra flota sobre su sombra, dentro de una «vitrina» que solo sirve para acomodar las dos.
+  const vitrina = crear('div', 'mj-cobro-vitrina', etiqueta);
+  crearImagen(contexto, porCobrar.compra, 'mj-cobro-compra', vitrina);
   const precio = crear('div', 'mj-precio', etiqueta);
   precio.textContent = `$${porCobrar.precio}`;
 
@@ -53,7 +65,26 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       const moneda = crear('button', 'mj-moneda', monedero);
       moneda.type = 'button';
       moneda.setAttribute('aria-label', `Moneda de ${numeroEnEspanol(valor)}`);
-      crearImagen(contexto, `item_moneda${valor}`, 'mj-moneda-dibujo', moneda);
+      moneda.classList.add(valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA ? 'mj-moneda-dorada' : 'mj-moneda-plateada');
+      const dibujo = crearImagen(contexto, `item_moneda${valor}`, 'mj-moneda-dibujo', moneda);
+
+      /** Pasa la moneda a otro lugar y la hace llegar volando desde donde estaba. */
+      const mudarMoneda = (lugarNuevo: HTMLElement): void => {
+        const salida = dibujo.getBoundingClientRect();
+        lugarNuevo.append(moneda);
+        void volarDandoVueltas(
+          {
+            dibujo,
+            salida,
+            capa: pantalla,
+            clase: 'mj-moneda-en-el-aire',
+            alturaDelArcoEnPixeles: ALTURA_DEL_VUELO_EN_PIXELES,
+            vueltas: VUELTAS_DE_LA_MONEDA_EN_EL_AIRE,
+            duracionEnMilisegundos: DURACION_DEL_VUELO_EN_MILISEGUNDOS,
+          },
+          marco.senal,
+        );
+      };
 
       moneda.addEventListener(
         'click',
@@ -62,14 +93,14 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
           if (estaEnLaCharola) {
             // Tocar una moneda de la charola la regresa al monedero.
             total -= valor;
-            monedero.append(moneda);
+            mudarMoneda(monedero);
           } else if (total + valor > porCobrar.precio) {
             animar(moneda, 'mj-no-cabe');
             marco.decir('Con esa moneda te pasas. Prueba con otra más chica.');
             return;
           } else {
             total += valor;
-            monedasEnLaCharola.append(moneda);
+            mudarMoneda(monedasEnLaCharola);
             marco.sonar('sfx_moneda');
           }
           cuenta.textContent = `$${total}`;
