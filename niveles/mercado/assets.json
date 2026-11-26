@@ -1,9 +1,29 @@
 {
+  "armando_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/armando_habla_1.svg",
+      "img/personajes/armando_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 206,
+    "alto": 256
+  },
   "avioncito": {
     "tipo": "imagen",
     "archivo": "img/lugar/avioncito.svg",
     "ancho": 200,
     "alto": 420
+  },
+  "axo_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/axo_habla_1.svg",
+      "img/personajes/axo_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 212,
+    "alto": 214
   },
   "cajas_fruta": {
     "tipo": "imagen",
@@ -54,9 +74,23 @@
     "alto": 120
   },
   "guajo_habla": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/guajo_habla.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/guajo_habla_1.svg",
+      "img/personajes/guajo_habla_2.svg"
+    ],
+    "fps": 5,
     "ancho": 230,
+    "alto": 250
+  },
+  "igu_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/igu_habla_1.svg",
+      "img/personajes/igu_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 204,
     "alto": 250
   },
   "jacaranda": {
@@ -71,9 +105,23 @@
     "ancho": 150,
     "alto": 260
   },
+  "lula_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/lula_habla_1.svg",
+      "img/personajes/lula_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 190,
+    "alto": 236
+  },
   "lula_ve": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/lula_ve.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/lula_ve_1.svg",
+      "img/personajes/lula_ve_2.svg"
+    ],
+    "fps": 3,
     "ancho": 190,
     "alto": 236
   },
@@ -208,14 +256,44 @@
     "alto": 360
   },
   "spr_armando": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_armando.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_2.svg",
+      "img/personajes/spr_armando_2.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_3.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_1.svg",
+      "img/personajes/spr_armando_2.svg",
+      "img/personajes/spr_armando_2.svg"
+    ],
+    "fps": 4,
     "ancho": 206,
     "alto": 256
   },
   "spr_axo": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_axo.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_2.svg",
+      "img/personajes/spr_axo_2.svg",
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_2.svg",
+      "img/personajes/spr_axo_2.svg",
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_1.svg",
+      "img/personajes/spr_axo_3.svg",
+      "img/personajes/spr_axo_1.svg"
+    ],
+    "fps": 4,
     "ancho": 212,
     "alto": 214
   },
@@ -223,45 +301,135 @@
     "tipo": "animacion",
     "cuadros": [
       "img/personajes/spr_coli_1.svg",
+      "img/personajes/spr_coli_2.svg",
+      "img/personajes/spr_coli_3.svg",
       "img/personajes/spr_coli_2.svg"
     ],
-    "fps": 10,
+    "fps": 12,
     "ancho": 150,
     "alto": 200
   },
   "spr_guajo": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_guajo.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_2.svg",
+      "img/personajes/spr_guajo_2.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_3.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_2.svg",
+      "img/personajes/spr_guajo_1.svg",
+      "img/personajes/spr_guajo_2.svg"
+    ],
+    "fps": 4,
     "ancho": 230,
     "alto": 250
   },
   "spr_igu": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_igu.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_2.svg",
+      "img/personajes/spr_igu_2.svg",
+      "img/personajes/spr_igu_2.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_3.svg",
+      "img/personajes/spr_igu_1.svg",
+      "img/personajes/spr_igu_1.svg"
+    ],
+    "fps": 4,
     "ancho": 204,
     "alto": 250
   },
   "spr_lula": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_lula.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_3.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_2.svg",
+      "img/personajes/spr_lula_2.svg",
+      "img/personajes/spr_lula_2.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_3.svg",
+      "img/personajes/spr_lula_1.svg",
+      "img/personajes/spr_lula_1.svg"
+    ],
+    "fps": 4,
     "ancho": 190,
     "alto": 236
   },
   "spr_tepo": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_tepo.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_2.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_2.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_3.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg",
+      "img/personajes/spr_tepo_1.svg"
+    ],
+    "fps": 4,
     "ancho": 160,
     "alto": 228
   },
   "spr_tlacua": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_tlacua.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_2.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_2.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_3.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg",
+      "img/personajes/spr_tlacua_1.svg"
+    ],
+    "fps": 4,
     "ancho": 196,
     "alto": 250
   },
   "spr_xolo": {
-    "tipo": "imagen",
-    "archivo": "img/personajes/spr_xolo.svg",
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/spr_xolo_1.svg",
+      "img/personajes/spr_xolo_2.svg",
+      "img/personajes/spr_xolo_3.svg",
+      "img/personajes/spr_xolo_4.svg"
+    ],
+    "fps": 4,
     "ancho": 210,
     "alto": 276
   },
@@ -300,5 +468,35 @@
     "archivo": "img/lugar/telon_lateral_b.svg",
     "ancho": 960,
     "alto": 620
+  },
+  "tepo_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/tepo_habla_1.svg",
+      "img/personajes/tepo_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 160,
+    "alto": 228
+  },
+  "tlacua_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/tlacua_habla_1.svg",
+      "img/personajes/tlacua_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 196,
+    "alto": 250
+  },
+  "xolo_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/xolo_habla_1.svg",
+      "img/personajes/xolo_habla_2.svg"
+    ],
+    "fps": 5,
+    "ancho": 210,
+    "alto": 276
   }
 }

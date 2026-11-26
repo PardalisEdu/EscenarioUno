@@ -86,6 +86,8 @@ Cosas de este escenario que no se ven leyendo un solo archivo:
   nombre debe escribirse igual en los dos (el validador revisa cada nivel por separado).
 - **Caras:** una cara que dura una línea va con `con` / `reacciona` en el paso `dice`; `piensa: true` dibuja un
   globo de nube. `anima` con `repite` es solo para poses que se quedan.
+- **Al hablar:** cada línea que no lleva otra cara lleva `"con": "<quien>_habla"`. No se pone cuando quien habla
+  está en una pose que se queda (Pardi sentado viendo la tele, mamá con la olla): `con` le quitaría la pose.
 - La secuencia `revisa_la_lista` del mercado se llama al terminar cada compra: dice qué falta o enseña la salida.
 - Cada línea lleva una clave `audio` (`vo_<quien>_<algo>`) aunque el archivo no exista: así se puede grabar después
   sin tocar el contenido.
@@ -96,7 +98,9 @@ Cosas de este escenario que no se ven leyendo un solo archivo:
   `bun run assets` y **nadie lo edita a mano**. Hay que regenerarlo al agregar, quitar o renombrar un archivo.
 - **Un nombre que termina en `_número` se agrupa como cuadro de una animación.** Si el número es parte del nombre de
   la cosa, se escribe pegado o con letra: `item_moneda5`, `telon_fachadas_a`.
-- El parpadeo de Pardi y Bobby son dos dibujos más una `secuencia` en `niveles/comun/assets.config.json`.
+- Todos los personajes se mueven: `spr_<quien>` es una animación de 3 o 4 cuadros (quieto, su movimiento y el
+  parpadeo) y `<quien>_habla` son dos cuadros para hablar. El ritmo va en la `secuencia` de cada `assets.config.json`.
+  `docs/ARTE.md` («Los cuadros de cada personaje») dice cuáles hay y cómo se dibujan los brazos.
 - El arte sigue `docs/ARTE.md`: contorno café `#572d09` grueso, colores planos, formas redondas, personajes
   mirando a la derecha. Un dibujo nuevo que no siga esa guía se ve «de prueba» junto a los demás.
 - Los SVG de este repositorio son la fuente: se editan directamente. Los mapas se editan en Tiled.

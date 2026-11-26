@@ -49,10 +49,35 @@ Para que un dibujo nuevo no se vea «de prueba» junto a los demás, sigue estas
 - El nombre del archivo es su clave. **No termines un nombre en `_número`** si no es un cuadro de animación:
   `moneda_5.svg` y `moneda_10.svg` se agruparían como la animación `moneda`. Por eso las monedas se llaman
   `item_moneda5`, `item_moneda10`.
-- Una animación son archivos numerados del mismo tamaño: `tele_1.svg`, `tele_2.svg`. Su velocidad va en
-  `assets.config.json`. El parpadeo de Pardi y de Bobby son dos dibujos (`_1` ojos abiertos, `_2` cerrados) y una
-  `secuencia` en ese mismo archivo que deja los ojos abiertos varios cuadros y los cierra uno.
+- Una animación son archivos numerados del mismo tamaño: `tele_1.svg`, `tele_2.svg`. Su velocidad (`fps`) y el
+  orden de sus cuadros (`secuencia`) van en el `assets.config.json` de su carpeta.
 - Después de agregar, quitar o renombrar un dibujo: `bun run assets`.
+
+## Cómo se dibuja un personaje
+
+- **Brazos curvos y parejos.** Los dos brazos salen de los hombros, van encima de la ropa y debajo de la cabeza, y
+  son una sola curva (`M hombro Q control mano`), sin codo en pico. Terminan en una manita redonda, un poco más
+  ancha que el brazo, con dos rayitas que separan los deditos. La manga es el primer tramo de esa misma curva.
+- **Rayas del pelaje** (Pardi, Bobby, mamá, la familia): gordas de un lado y en punta del otro, como en el logo.
+- Cada archivo lleva un elemento por renglón y, en los felinos, un comentario con el nombre de cada parte
+  (`<!-- cola -->`, `<!-- cabeza -->`): así se encuentra rápido lo que hay que mover.
+
+## Los cuadros de cada personaje
+
+Nadie se queda tieso. Cada personaje tiene estos dibujos, y todos sus cuadros miden lo mismo:
+
+| Dibujo | Cuadros | Qué hace |
+| --- | --- | --- |
+| `spr_<quien>` | 3 o 4 | Estar parado: quieto, su movimiento propio y el parpadeo. La `secuencia` repite el cuadro quieto para que el movimiento pase de vez en cuando. |
+| `<quien>_habla` | 2 | Hablar: boca abierta con la mano levantada, y boca cerrada. Va en `con` en cada línea que no lleva otra cara. |
+| `pardi_feliz`, `pardi_duda`, `pardi_sorpresa`, `bobby_feliz`, `bobby_duda`, `bobby_saluda`, `lula_ve`… | 2 | Una cara o un gesto, con un poco de movimiento. |
+
+El movimiento propio de cada quien: Pardi y mamá mueven la cola; Bobby, la colita; Doña Tepo, una oreja; Axo, las
+branquias; Don Armando, la cola y las orejas; Don Tlacua olfatea; Doña Igu mueve la cola; Madame Lula mira a un
+lado; Don Guajo abre el abanico; Don Xolo rasguea y le salen notas; Coli aletea (tres cuadros).
+
+Para hacer un cuadro nuevo se copia el cuadro 1 y se cambia solo lo que se mueve. Si se cambia algo que sale en
+todos (la playera de Pardi, por ejemplo), hay que cambiarlo en **todos** sus archivos.
 
 ## Figuras con volumen (en los minijuegos)
 

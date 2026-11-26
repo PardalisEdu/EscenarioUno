@@ -22,7 +22,7 @@ export function crearDibujoDeCosa(clave: string, clase: string, padre?: HTMLElem
   return crearDibujo(`${CARPETA_DE_COSAS}${clave}.svg`, clase, padre);
 }
 
-/** El dibujo de un personaje, por el nombre de su archivo (`pardi_feliz`). */
+/** El dibujo de un personaje, por el nombre de su archivo (`pardi_feliz_1`). */
 export function crearDibujoDePersonaje(archivo: string, clase: string, padre?: HTMLElement): HTMLImageElement {
   return crearDibujo(`${CARPETA_DE_PERSONAJES}${archivo}.svg`, clase, padre);
 }
