@@ -1,4 +1,16 @@
 {
+  "arbol": {
+    "tipo": "imagen",
+    "archivo": "img/parque/arbol.svg",
+    "ancho": 300,
+    "alto": 440
+  },
+  "arbusto": {
+    "tipo": "imagen",
+    "archivo": "img/parque/arbusto.svg",
+    "ancho": 180,
+    "alto": 96
+  },
   "armando_habla": {
     "tipo": "animacion",
     "cuadros": [
@@ -24,6 +36,12 @@
     "fps": 5,
     "ancho": 212,
     "alto": 214
+  },
+  "banca": {
+    "tipo": "imagen",
+    "archivo": "img/parque/banca.svg",
+    "ancho": 300,
+    "alto": 112
   },
   "cajas_fruta": {
     "tipo": "imagen",
@@ -73,6 +91,238 @@
     "ancho": 200,
     "alto": 120
   },
+  "fuente": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/parque/fuente_1.svg",
+      "img/parque/fuente_2.svg"
+    ],
+    "fps": 4,
+    "ancho": 360,
+    "alto": 190
+  },
+  "gente_abuela": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_abuela_1.svg",
+      "img/gente/gente_abuela_1.svg",
+      "img/gente/gente_abuela_1.svg",
+      "img/gente/gente_abuela_1.svg",
+      "img/gente/gente_abuela_2.svg",
+      "img/gente/gente_abuela_2.svg",
+      "img/gente/gente_abuela_2.svg",
+      "img/gente/gente_abuela_1.svg",
+      "img/gente/gente_abuela_3.svg",
+      "img/gente/gente_abuela_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 184,
+    "alto": 268
+  },
+  "gente_abuelo": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_abuelo_1.svg",
+      "img/gente/gente_abuelo_1.svg",
+      "img/gente/gente_abuelo_1.svg",
+      "img/gente/gente_abuelo_1.svg",
+      "img/gente/gente_abuelo_2.svg",
+      "img/gente/gente_abuelo_2.svg",
+      "img/gente/gente_abuelo_2.svg",
+      "img/gente/gente_abuelo_1.svg",
+      "img/gente/gente_abuelo_3.svg",
+      "img/gente/gente_abuelo_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 178,
+    "alto": 260
+  },
+  "gente_mama_raton": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_2.svg",
+      "img/gente/gente_mama_raton_2.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_3.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_1.svg",
+      "img/gente/gente_mama_raton_2.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 250
+  },
+  "gente_muchacha": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_2.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_2.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_3.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_1.svg",
+      "img/gente/gente_muchacha_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 182,
+    "alto": 250
+  },
+  "gente_muchacho": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_2.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_2.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_3.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_1.svg",
+      "img/gente/gente_muchacho_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 250
+  },
+  "gente_nina_globo": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_nina_globo_1.svg",
+      "img/gente/gente_nina_globo_2.svg",
+      "img/gente/gente_nina_globo_1.svg",
+      "img/gente/gente_nina_globo_2.svg",
+      "img/gente/gente_nina_globo_1.svg",
+      "img/gente/gente_nina_globo_3.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 260
+  },
+  "gente_nina_osa": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_nina_osa_1.svg",
+      "img/gente/gente_nina_osa_1.svg",
+      "img/gente/gente_nina_osa_1.svg",
+      "img/gente/gente_nina_osa_1.svg",
+      "img/gente/gente_nina_osa_2.svg",
+      "img/gente/gente_nina_osa_2.svg",
+      "img/gente/gente_nina_osa_2.svg",
+      "img/gente/gente_nina_osa_1.svg",
+      "img/gente/gente_nina_osa_3.svg",
+      "img/gente/gente_nina_osa_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 150,
+    "alto": 196
+  },
+  "gente_nino_paleta": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_2.svg",
+      "img/gente/gente_nino_paleta_2.svg",
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_3.svg",
+      "img/gente/gente_nino_paleta_1.svg",
+      "img/gente/gente_nino_paleta_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 150,
+    "alto": 196
+  },
+  "gente_nino_raton": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_2.svg",
+      "img/gente/gente_nino_raton_2.svg",
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_3.svg",
+      "img/gente/gente_nino_raton_1.svg",
+      "img/gente/gente_nino_raton_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 150,
+    "alto": 196
+  },
+  "gente_papa": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_2.svg",
+      "img/gente/gente_papa_2.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_3.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_1.svg",
+      "img/gente/gente_papa_2.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 250
+  },
+  "gente_senor": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_2.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_2.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_3.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_1.svg",
+      "img/gente/gente_senor_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 260
+  },
+  "gente_senora": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_2.svg",
+      "img/gente/gente_senora_2.svg",
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_3.svg",
+      "img/gente/gente_senora_1.svg",
+      "img/gente/gente_senora_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 182,
+    "alto": 250
+  },
   "guajo_habla": {
     "tipo": "animacion",
     "cuadros": [
@@ -98,6 +348,59 @@
     "archivo": "img/lugar/jacaranda.svg",
     "ancho": 340,
     "alto": 460
+  },
+  "juega_arenero": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/juega_arenero_1.svg",
+      "img/gente/juega_arenero_2.svg"
+    ],
+    "fps": 2,
+    "ancho": 190,
+    "alto": 168
+  },
+  "juega_burbujas": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/juega_burbujas_1.svg",
+      "img/gente/juega_burbujas_2.svg",
+      "img/gente/juega_burbujas_3.svg"
+    ],
+    "fps": 3,
+    "ancho": 226,
+    "alto": 232
+  },
+  "juega_cuerda": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/juega_cuerda_1.svg",
+      "img/gente/juega_cuerda_2.svg"
+    ],
+    "fps": 4,
+    "ancho": 194,
+    "alto": 240
+  },
+  "juega_pelota": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/juega_pelota_3.svg",
+      "img/gente/juega_pelota_1.svg",
+      "img/gente/juega_pelota_2.svg",
+      "img/gente/juega_pelota_1.svg"
+    ],
+    "fps": 6,
+    "ancho": 184,
+    "alto": 214
+  },
+  "juega_sube_y_baja": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/juega_sube_y_baja_1.svg",
+      "img/gente/juega_sube_y_baja_2.svg"
+    ],
+    "fps": 1,
+    "ancho": 500,
+    "alto": 250
   },
   "letrero_casa": {
     "tipo": "imagen",
@@ -200,6 +503,64 @@
     "archivo": "img/lugar/papel_picado_b.svg",
     "ancho": 760,
     "alto": 120
+  },
+  "parque_banca": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_2.svg",
+      "img/gente/parque_banca_2.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_3.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_1.svg",
+      "img/gente/parque_banca_2.svg"
+    ],
+    "fps": 3,
+    "ancho": 316,
+    "alto": 252
+  },
+  "parque_globero": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_2.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_2.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_3.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_1.svg",
+      "img/gente/parque_globero_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 220,
+    "alto": 334
+  },
+  "parque_paletero": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_2.svg",
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_2.svg",
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_3.svg",
+      "img/gente/parque_paletero_1.svg",
+      "img/gente/parque_paletero_1.svg"
+    ],
+    "fps": 3,
+    "ancho": 280,
+    "alto": 250
   },
   "pinatas": {
     "tipo": "imagen",
@@ -437,7 +798,7 @@
     "tipo": "imagen",
     "archivo": "img/lugar/suelo_mercado.svg",
     "ancho": 4400,
-    "alto": 1400
+    "alto": 2800
   },
   "telon_fachadas_a": {
     "tipo": "imagen",
@@ -467,6 +828,12 @@
     "tipo": "imagen",
     "archivo": "img/lugar/telon_lateral_b.svg",
     "ancho": 960,
+    "alto": 620
+  },
+  "telon_parque": {
+    "tipo": "imagen",
+    "archivo": "img/parque/telon_parque.svg",
+    "ancho": 1400,
     "alto": 620
   },
   "tepo_habla": {

@@ -1,6 +1,6 @@
 {
  "compressionlevel": -1,
- "height": 14,
+ "height": 28,
  "infinite": false,
  "layers": [
   {
@@ -189,6 +189,72 @@
        "name": "asset",
        "type": "string",
        "value": "telon_lateral_b"
+      },
+      {
+       "name": "alto",
+       "type": "int",
+       "value": 620
+      }
+     ]
+    },
+    {
+     "height": 0,
+     "id": 84,
+     "name": "Parque: lado izquierdo",
+     "rotation": 0,
+     "type": "telon",
+     "visible": true,
+     "width": 0,
+     "x": 0,
+     "y": 1400,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1400
+      }
+     ],
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "telon_parque"
+      },
+      {
+       "name": "alto",
+       "type": "int",
+       "value": 620
+      }
+     ]
+    },
+    {
+     "height": 0,
+     "id": 85,
+     "name": "Parque: lado derecho",
+     "rotation": 0,
+     "type": "telon",
+     "visible": true,
+     "width": 0,
+     "x": 4400,
+     "y": 1400,
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 1400
+      }
+     ],
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "telon_parque"
       },
       {
        "name": "alto",
@@ -927,6 +993,656 @@
        "value": "maceta_nopal"
       }
      ]
+    },
+    {
+     "height": 30,
+     "id": 86,
+     "name": "Clienta con su bolsa",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 800,
+     "y": 365,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_senora"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 87,
+     "name": "Niño con paleta",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 80,
+     "x": 1205,
+     "y": 370,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_nino_paleta"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 88,
+     "name": "Señor con su caja",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 1610,
+     "y": 365,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_senor"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 89,
+     "name": "Abuela con canasta",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 1930,
+     "y": 367,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_abuela"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 90,
+     "name": "Muchacha con bolsa",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 3110,
+     "y": 367,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_muchacha"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 91,
+     "name": "Papá que saluda",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 3960,
+     "y": 370,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_papa"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 92,
+     "name": "Niña con globo",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 80,
+     "x": 4065,
+     "y": 385,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_nina_globo"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 93,
+     "name": "Globero",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 2715,
+     "y": 315,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "parque_globero"
+      }
+     ]
+    },
+    {
+     "height": 60,
+     "id": 94,
+     "name": "Fuente",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 300,
+     "x": 2050,
+     "y": 1550,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "fuente"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "fuente"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 95,
+     "name": "Señor de la banca",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 280,
+     "x": 1560,
+     "y": 1380,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "parque_banca"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "banca"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 96,
+     "name": "Banca",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 280,
+     "x": 2560,
+     "y": 1380,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "banca"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 97,
+     "name": "Paletero",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 240,
+     "x": 2890,
+     "y": 1400,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "parque_paletero"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 98,
+     "name": "Abuelo con periódico",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 1445,
+     "y": 1405,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_abuelo"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 99,
+     "name": "Muchacho",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 3655,
+     "y": 1885,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_muchacho"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 100,
+     "name": "Mamá del día de campo",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 3335,
+     "y": 1905,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_mama_raton"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 101,
+     "name": "Niño del día de campo",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 80,
+     "x": 3200,
+     "y": 1945,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_nino_raton"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 102,
+     "name": "Niña que saluda",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 80,
+     "x": 1050,
+     "y": 1805,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "gente_nina_osa"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 103,
+     "name": "Niña del arenero",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 120,
+     "x": 740,
+     "y": 2025,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "juega_arenero"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 104,
+     "name": "Niña de la cuerda",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 1285,
+     "y": 1945,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "juega_cuerda"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 105,
+     "name": "Niño de la pelota",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 110,
+     "x": 465,
+     "y": 1825,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "juega_pelota"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "pelota"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 106,
+     "name": "Sube y baja",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 440,
+     "x": 1230,
+     "y": 2240,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "juega_sube_y_baja"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 107,
+     "name": "Niña de las burbujas",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 90,
+     "x": 2555,
+     "y": 2065,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "juega_burbujas"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "burbujas"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 108,
+     "name": "Árbol izquierdo 1",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 40,
+     "y": 1135,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 109,
+     "name": "Árbol derecho 1",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 4320,
+     "y": 1135,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 110,
+     "name": "Árbol izquierdo 2",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 40,
+     "y": 1535,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 111,
+     "name": "Árbol derecho 2",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 4320,
+     "y": 1535,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 112,
+     "name": "Árbol izquierdo 3",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 40,
+     "y": 1935,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 113,
+     "name": "Árbol derecho 3",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 4320,
+     "y": 1935,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 114,
+     "name": "Árbol izquierdo 4",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 40,
+     "y": 2335,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 30,
+     "id": 115,
+     "name": "Árbol derecho 4",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 40,
+     "x": 4320,
+     "y": 2335,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbol"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 116,
+     "name": "Arbusto 1",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 325,
+     "y": 1010,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 117,
+     "name": "Arbusto 2",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 2725,
+     "y": 1010,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 118,
+     "name": "Arbusto 3",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 3725,
+     "y": 1010,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 119,
+     "name": "Arbusto 4",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 225,
+     "y": 2330,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 120,
+     "name": "Arbusto 5",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 4025,
+     "y": 2330,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
     }
    ]
   },
@@ -1578,6 +2294,137 @@
        "value": 40
       }
      ]
+    },
+    {
+     "height": 0,
+     "id": 121,
+     "name": "frente_pelota",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 700,
+     "y": 1880,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 122,
+     "name": "primo_pelota",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 830,
+     "y": 1900,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 123,
+     "name": "frente_burbujas",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2420,
+     "y": 2120,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 124,
+     "name": "primo_burbujas",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2290,
+     "y": 2140,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 125,
+     "name": "frente_banca",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 1900,
+     "y": 1480,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 126,
+     "name": "primo_banca",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2030,
+     "y": 1500,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 127,
+     "name": "frente_fuente",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2200,
+     "y": 1710,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 128,
+     "name": "primo_fuente",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2340,
+     "y": 1730,
+     "point": true
+    },
+    {
+     "height": 0,
+     "id": 129,
+     "name": "vista_parque",
+     "rotation": 0,
+     "type": "punto",
+     "visible": true,
+     "width": 0,
+     "x": 2200,
+     "y": 1500,
+     "point": true
+    },
+    {
+     "height": 1390,
+     "id": 130,
+     "name": "parque",
+     "rotation": 0,
+     "type": "zona",
+     "visible": true,
+     "width": 4160,
+     "x": 120,
+     "y": 1000,
+     "properties": [
+      {
+       "name": "grupo",
+       "type": "string",
+       "value": "parque"
+      },
+      {
+       "name": "espera",
+       "type": "int",
+       "value": 40
+      }
+     ]
     }
    ]
   },
@@ -1593,7 +2440,7 @@
    "objects": [
     {
      "id": 83,
-     "name": "Pasillo del mercado",
+     "name": "Pasillo del mercado y parque",
      "type": "",
      "x": 120,
      "y": 352,
@@ -1612,11 +2459,11 @@
       },
       {
        "x": 4160,
-       "y": 538
+       "y": 2040
       },
       {
        "x": 0,
-       "y": 538
+       "y": 2040
       }
      ]
     }
@@ -1624,7 +2471,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 84,
+ "nextobjectid": 131,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",

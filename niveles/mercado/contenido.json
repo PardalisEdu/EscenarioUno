@@ -701,6 +701,106 @@
     }
   },
   "interactivos": {
+    "pelota": {
+      "dialogo": [
+        {
+          "dice": [
+            {
+              "juntos": [
+                { "camina": "frente_pelota" },
+                { "camina": "primo_pelota", "quien": "bobby" }
+              ]
+            },
+            { "dice": "pardi", "texto": "¡Mira, Bobby! ¡Qué alto bota!", "audio": "vo_pardi_bota", "con": "pardi_habla" },
+            {
+              "dice": "bobby",
+              "texto": "A ball!",
+              "trad": "¡Una pelota!",
+              "en": "ball",
+              "es": "pelota",
+              "audio": "vo_bobby_ball",
+              "con": "bobby_habla"
+            },
+            { "dice": "pardi", "texto": "¿Bol? ¡Ah, la pelota! Al rato jugamos.", "audio": "vo_pardi_pelota", "con": "pardi_feliz" }
+          ]
+        }
+      ]
+    },
+    "burbujas": {
+      "dialogo": [
+        {
+          "dice": [
+            {
+              "juntos": [
+                { "camina": "frente_burbujas" },
+                { "camina": "primo_burbujas", "quien": "bobby" }
+              ]
+            },
+            { "dice": "pardi", "texto": "¡Cuántas burbujas! ¡Atrapa una!", "audio": "vo_pardi_burbujas", "con": "pardi_habla" },
+            {
+              "dice": "bobby",
+              "texto": "Bubbles!",
+              "trad": "¡Burbujas!",
+              "en": "bubbles",
+              "es": "burbujas",
+              "audio": "vo_bobby_bubbles",
+              "con": "bobby_habla"
+            },
+            { "dice": "pardi", "texto": "¡Bóbols! Ya casi me sale.", "audio": "vo_pardi_bobols", "con": "pardi_feliz" }
+          ]
+        }
+      ]
+    },
+    "banca": {
+      "dialogo": [
+        {
+          "dice": [
+            {
+              "juntos": [
+                { "camina": "frente_banca" },
+                { "camina": "primo_banca", "quien": "bobby" }
+              ]
+            },
+            { "dice": "pardi", "texto": "¡Buenas tardes, señor! ¡Hola, palomitas!", "audio": "vo_pardi_buenas_tardes", "con": "pardi_habla" },
+            {
+              "dice": "bobby",
+              "texto": "Birds!",
+              "trad": "¡Pájaros!",
+              "en": "birds",
+              "es": "pájaros",
+              "audio": "vo_bobby_birds",
+              "con": "bobby_habla"
+            },
+            { "dice": "pardi", "texto": "Sí, son palomas. Les gusta mucho el parque.", "audio": "vo_pardi_palomas", "con": "pardi_feliz" }
+          ]
+        }
+      ]
+    },
+    "fuente": {
+      "dialogo": [
+        {
+          "dice": [
+            {
+              "juntos": [
+                { "camina": "frente_fuente" },
+                { "camina": "primo_fuente", "quien": "bobby" }
+              ]
+            },
+            { "dice": "pardi", "texto": "¡Qué bonita está la fuente!", "audio": "vo_pardi_fuente", "con": "pardi_habla" },
+            {
+              "dice": "bobby",
+              "texto": "Water!",
+              "trad": "¡Agua!",
+              "en": "water",
+              "es": "agua",
+              "audio": "vo_bobby_water_fuente",
+              "con": "bobby_habla"
+            },
+            { "dice": "pardi", "texto": "¡Uáter! ¡Esa ya me la sé! Es agua.", "audio": "vo_pardi_uater", "con": "pardi_feliz" }
+          ]
+        }
+      ]
+    },
     "pinatas": {
       "dialogo": [
         {
@@ -735,6 +835,19 @@
     }
   },
   "comentarios": {
+    "parque": [
+      { "dice": "pardi", "texto": "¡El parque! Aquí vengo a jugar con mis amigos.", "audio": "vo_pardi_parque", "con": "pardi_habla" },
+      { "dice": "pardi", "texto": "¡Cuánta gente vino hoy al parque!", "audio": "vo_pardi_gente", "con": "pardi_habla" },
+      {
+        "dice": "bobby",
+        "texto": "The park!",
+        "trad": "¡El parque!",
+        "en": "park",
+        "es": "parque",
+        "audio": "vo_bobby_park",
+        "con": "bobby_habla"
+      }
+    ],
     "paseo": [
       { "dice": "pardi", "texto": "¡Cuántos colores hay en el mercado!", "audio": "vo_pardi_colores", "con": "pardi_habla" },
       { "dice": "pardi", "texto": "Me gusta venir al mercado.", "audio": "vo_pardi_me_gusta", "con": "pardi_habla" },
