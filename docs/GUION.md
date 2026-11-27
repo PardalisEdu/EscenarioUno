@@ -54,6 +54,22 @@ Para volver a casa hay que conseguir los cuatro objetivos; la salida está a la 
 | Músico (Don Xolo) | Opcional | Toca una canción (cambia la música). | `cancion` |
 | Piñatas | Opcional | Se tocan: confeti y la palabra *star*. | — |
 
+**La gente del mercado.** Entre los puestos hay clientes (una señora con su bolsa, un señor con una caja de fruta,
+una abuela con canasta, un niño con paleta, un papá y su niña con globo) y un globero. No se tocan: están para que
+el mercado se vea con vida.
+
+**El parque.** Bajando del pasillo por cualquiera de los tres caminos se llega al parque: una placita con su fuente,
+bancas, un paletero, un día de campo y niñas y niños jugando (la cuerda, la pelota, el sube y baja, el arenero y
+las burbujas). No es parte del mandado: se puede pasear todo lo que se quiera. Cuatro cosas se tocan y, como las
+piñatas, solo comentan Pardi y Bobby:
+
+| Qué se toca | Palabra |
+| --- | --- |
+| El niño de la pelota | ball |
+| La niña de las burbujas | bubbles |
+| El señor de la banca y sus palomas | birds |
+| La fuente | water |
+
 Al terminar cada compra, Pardi revisa la lista (secuencia `revisa_la_lista`): dice qué falta o, si ya está todo,
 la cámara enseña la salida.
 
@@ -82,6 +98,7 @@ y se guarda en el cuaderno «Abc» de la pantalla, donde se puede volver a oír.
 | Rascaditas | prize (y el premio: balloon, candy, marble, spinning top, blackboard) |
 | Vidente | luck (y el símbolo de la carta: sun, star, heart, clover, rainbow) |
 | Flores, músico, piñatas | flower · music · star |
+| Parque | park · ball · bubbles · birds · water |
 | Al completar la lista | home |
 | Comedor | yummy · family |
 

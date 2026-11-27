@@ -79,6 +79,21 @@ lado; Don Guajo abre el abanico; Don Xolo rasguea y le salen notas; Coli aletea 
 Para hacer un cuadro nuevo se copia el cuadro 1 y se cambia solo lo que se mueve. Si se cambia algo que sale en
 todos (la playera de Pardi, por ejemplo), hay que cambiarlo en **todos** sus archivos.
 
+## La gente del mercado y del parque
+
+Los dibujos de `img/gente/` (`gente_…`, `juega_…`, `parque_…`) son personas que no venden nada: clientes, familias
+y niñas y niños jugando. Se dibujan igual que los demás personajes (misma cara, mismos brazos, tres cuadros), con
+otras especies: mapache, zorro, conejo, perro, oso, ratón, venado, ardilla y más ocelotes.
+
+En el mapa **no van en la capa `npcs` sino en `decorado`, como `parado`**: un personaje del motor no estorba el paso
+(se le podría atravesar), y el decorado sí. Su huella es un rectángulo de unos 90 × 30 px bajo sus pies. Con la
+propiedad `id` se pueden tocar, y su diálogo va en `interactivos`.
+
+**Cuidado con lo alto.** La cámara va detrás de Pardi, a unos nueve metros: todo lo que quede entre él y la cámara
+lo tapa. Por eso los árboles están solo en las orillas, la fuente es bajita y los adultos de pie no se ponen sobre
+los caminos sino junto a una banca o en el pasto. Al agregar algo al parque hay que caminar a su alrededor y ver
+que no esconda a Pardi.
+
 ## Figuras con volumen (en los minijuegos)
 
 El balero, las verduras, los chiles, la bolsa y la canasta no son dibujos: son figuras en tres dimensiones que se

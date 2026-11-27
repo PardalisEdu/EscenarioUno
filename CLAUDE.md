@@ -79,6 +79,12 @@ Cosas de este escenario que no se ven leyendo un solo archivo:
 - **Un puesto son tres piezas en fila hacia la cámara:** el fondo (`puesto_…`, y≈150), el vendedor (capa `npcs`,
   y≈245, fuera del piso) y el mostrador (`mostrador_…`, y≈300). Así el vendedor queda detrás de su mesa; al tocarlo,
   Pardi camina a la orilla del piso más cercana. El piso empieza en y≥352.
+- **El mercado tiene dos partes:** el pasillo de los puestos (y de 352 a 890) y, más abajo, el parque (hasta
+  y≈2390). El mandado se hace todo en el pasillo; el parque es para pasear.
+- **La gente que no vende es decorado, no `npcs`:** los clientes y quienes están en el parque (`img/gente/`) van en
+  la capa `decorado` como `parado`, para que no se les pueda atravesar. Los que se tocan llevan `id` y su diálogo
+  está en `interactivos` (solo hablan Pardi y Bobby). Nada alto en medio del parque: tapa a Pardi
+  (`docs/ARTE.md`, «La gente del mercado y del parque»).
 - **Bobby es el acompañante** (`jugador.acompanante` en el mercado): sigue a Pardi solo, pero durante un diálogo lo
   mueven los pasos. Cada diálogo de puesto empieza llevando a los dos a sus puntos `frente_<puesto>` y `primo_<puesto>`.
 - **Estado:** los objetivos del mercado son `verduras`, `tostadas`, `maiz` y `chiles`. `flor` y `estrellas` están en
