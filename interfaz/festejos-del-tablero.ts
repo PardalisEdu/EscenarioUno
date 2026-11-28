@@ -47,6 +47,8 @@ const VOLUMEN_DE_LAS_MONEDAS = 0.55;
 const VOLUMEN_DE_CADA_ESTRELLA = 0.4;
 /** Qué tan alto sube el arco del vuelo, en proporción a la distancia. */
 const ALTURA_DEL_ARCO = 0.35;
+/** Lo más alto que sube el arco: el tablero está arriba y, sin tope, monedas y estrellas se salían de la pantalla. */
+const TECHO_DEL_ARCO_EN_PIXELES = 36;
 
 export function crearColaDeFestejos(puedeSeguir: () => boolean): ColaDeFestejos {
   const pendientes: Festejo[] = [];
@@ -206,7 +208,7 @@ function hacerVolar(clave: string, origen: Punto, destino: Punto, opciones: Opci
   const distancia = Math.hypot(destino.x - origen.x, destino.y - origen.y);
   const mitad = {
     x: (origen.x + destino.x) / 2,
-    y: Math.min(origen.y, destino.y) - distancia * ALTURA_DEL_ARCO,
+    y: Math.max(TECHO_DEL_ARCO_EN_PIXELES, Math.min(origen.y, destino.y) - distancia * ALTURA_DEL_ARCO),
   };
   const opacidadFinal = opciones.desvanecerAlFinal ? 0 : 1;
   const escalaFinal = opciones.desvanecerAlFinal ? 0.7 : 0.55;
