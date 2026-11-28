@@ -104,7 +104,6 @@
         { "camara": "plano_mama", "duracion": 0.8 },
         { "anima": "mama", "con": "mama_lista", "repite": true },
         { "dice": "mama", "texto": "Hoy vamos a hacer pozole. ¡Vayan los dos al mercado!", "audio": "vo_mama_mandado" },
-        { "camara": "plano_pardi", "duracion": 0.6 },
         {
           "dice": "pardi",
           "texto": "¿Ahorita? ¡Si están pasando las caricaturas buenas!",

@@ -33,6 +33,7 @@
       "plano_igu": { "mira": "igu", "distancia": 7, "altura": 3.4, "giro": 0 },
       "plano_coli": { "mira": "coli", "distancia": 6.2, "altura": 3.3, "giro": 0 },
       "plano_ver_tepo": { "mira": "tepo", "distancia": 9.5, "altura": 4.2, "giro": 20 },
+      "plano_llegan_con_tepo": { "mira": "frente_verduras", "distancia": 9.5, "altura": 3.0, "giro": 10 },
       "plano_ver_armando": { "mira": "armando", "distancia": 9, "altura": 4.2, "giro": 10 },
       "plano_ver_guajo": { "mira": "guajo", "distancia": 9, "altura": 4.2, "giro": 10 },
       "plano_ver_igu": { "mira": "igu", "distancia": 9, "altura": 4.2, "giro": 10 },
@@ -1201,7 +1202,7 @@
           "audio": "vo_pardi_primero_tepo",
           "con": "pardi_habla"
         },
-        { "camara": "plano_ver_tepo", "duracion": 1.4 },
+        { "camara": "plano_llegan_con_tepo", "duracion": 1.4 },
         { "dice": "tepo", "texto": "¡Pásenle, marchantitos! ¡Aquí los espero!", "audio": "vo_tepo_aqui_los_espero", "con": "tepo_habla" },
         { "camara": "jugador", "duracion": 1.2 },
         {
