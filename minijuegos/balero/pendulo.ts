@@ -16,6 +16,8 @@ export interface Vaiven {
   readonly zonaDeToque: HTMLElement;
   /** Se dispara si el minijuego se cierra. */
   readonly senal: AbortSignal;
+  /** Se llama cada vez que el barrilito entra a la luz (por ejemplo, para que suene una campanita). */
+  readonly alEntrarALaLuz?: () => void;
 }
 
 /**
@@ -26,6 +28,7 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
   return new Promise((terminar) => {
     const inicio = performance.now();
     let anguloEnGrados = vaiven.lado * AMPLITUD_EN_GRADOS;
+    let estabaEnLaLuz = false;
     // Los oyentes solo viven mientras el barrilito se mece: después, los toques no hacen nada.
     const finDelVaiven = new AbortController();
     const senal = AbortSignal.any([vaiven.senal, finDelVaiven.signal]);
@@ -36,7 +39,10 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
       // Empieza en un extremo (coseno de 0 = 1), como un columpio que se suelta desde arriba.
       anguloEnGrados = vaiven.lado * AMPLITUD_EN_GRADOS * Math.cos(vueltas * VUELTA_COMPLETA_EN_RADIANES);
       juguete.colgar(anguloEnGrados);
-      juguete.encenderLuz(Math.abs(anguloEnGrados) <= TOLERANCIA_EN_GRADOS);
+      const estaEnLaLuz = Math.abs(anguloEnGrados) <= TOLERANCIA_EN_GRADOS;
+      juguete.encenderLuz(estaEnLaLuz);
+      if (estaEnLaLuz && !estabaEnLaLuz) vaiven.alEntrarALaLuz?.();
+      estabaEnLaLuz = estaEnLaLuz;
       cuadroPedido = requestAnimationFrame(dibujarCuadro);
     }
 

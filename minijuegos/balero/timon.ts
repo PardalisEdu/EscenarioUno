@@ -1,58 +1,96 @@
-// El «timón» del balero: sigue el dedo (o el ratón, o las flechas del teclado) para saber cuánto quiere
-// mover el palito hacia los lados quien juega mientras el barrilito va por el aire.
+// El «timón» del balero: escucha el dedo (o el ratón) y las flechas del teclado para saber a dónde quiere
+// llevar el palito quien juega mientras el barrilito va por el aire.
 //
-// El movimiento se cuenta desde donde estaba el dedo al lanzar, no desde el palito: así no hace falta
-// tocar justo encima del balero (el dedo lo taparía) y un toque sin deslizar deja el palito en su lugar.
+// Con el dedo o el ratón la puntería es directa: el palito va a donde está el dedo, como si se le jalara.
+// Así lo entiende quien tiene seis años: «toco la luz y el palito va ahí». Solo cuenta un toque nuevo o un
+// movimiento de verdad después de lanzar: el temblor del dedo que lanzó no debe llevarse el palito.
+// Con las flechas, el palito se desliza parejo mientras la flecha esté apretada.
 
 const TECLA_A_LA_IZQUIERDA = 'ArrowLeft';
 const TECLA_A_LA_DERECHA = 'ArrowRight';
-/** Cuánto mueve el palito cada toque de flecha, en unidades del mundo. */
-const PASO_DE_UNA_FLECHA = 0.3;
+/** Qué tanto se desliza el palito por cada segundo con una flecha apretada, en unidades del mundo. */
+const VELOCIDAD_CON_FLECHAS_POR_SEGUNDO = 1.6;
+/** Un dedo que se arrastra menos que esto después de lanzar está temblando, no apuntando. */
+const MOVIMIENTO_MINIMO_DEL_DEDO_EN_PIXELES = 12;
 
-export interface Timon {
-  /** A partir de este momento, `desvio` cuenta desde donde está el dedo ahora. */
-  empezar(): void;
-  /** Cuánto se ha movido el dedo desde `empezar`, en unidades del mundo: positivo a la derecha, negativo a la izquierda. */
-  desvio(): number;
+/** Dónde está el dedo en la pantalla, en píxeles. */
+export interface LugarDelDedo {
+  readonly x: number;
+  readonly y: number;
 }
 
-/**
- * `zonaDeToque` es donde se escucha el dedo. `unidadesPorPixel` dice cuánto del mundo abarca un píxel
- * de la pantalla (cambia si la pantalla cambia de tamaño, por eso es una función).
- */
-export function crearTimon(zonaDeToque: HTMLElement, unidadesPorPixel: () => number, senal: AbortSignal): Timon {
-  /** Dónde está el dedo, de izquierda a derecha, en píxeles. No se sabe hasta el primer toque o movimiento. */
-  let xDelDedo: number | undefined;
-  let xDelDedoAlEmpezar: number | undefined;
-  let desvioConFlechas = 0;
+export interface Timon {
+  /** Empieza un vuelo: olvida a dónde apuntaba el dedo y lo que se movió con las flechas. */
+  empezar(): void;
+  /** Aplica las flechas apretadas durante los últimos `segundos`. */
+  avanzar(segundos: number): void;
+  /** Dónde apunta el dedo desde que empezó el vuelo, o `undefined` si no ha apuntado. */
+  dedo(): LugarDelDedo | undefined;
+  /** Cuánto se ha movido el palito con las flechas desde `empezar`: positivo a la derecha. */
+  desvioConFlechas(): number;
+}
 
-  const seguirAlDedo = (evento: PointerEvent): void => {
-    xDelDedo = evento.clientX;
-  };
-  zonaDeToque.addEventListener('pointerdown', seguirAlDedo, { signal: senal });
-  zonaDeToque.addEventListener('pointermove', seguirAlDedo, { signal: senal });
+/** `zonaDeToque` es donde se escucha el dedo. */
+export function crearTimon(zonaDeToque: HTMLElement, senal: AbortSignal): Timon {
+  let ultimoLugar: LugarDelDedo | undefined;
+  /** Si ya empezó un vuelo: antes de eso el dedo solo lanza, no apunta. */
+  let enVuelo = false;
+  let lugarAlEmpezar: LugarDelDedo | undefined;
+  let apuntando: LugarDelDedo | undefined;
+  let desvio = 0;
+  /** -1 mientras se aprieta la flecha izquierda, 1 con la derecha, 0 si ninguna. */
+  let direccionDelTeclado = 0;
 
-  document.addEventListener(
-    'keydown',
+  zonaDeToque.addEventListener(
+    'pointerdown',
     (evento) => {
-      if (evento.key === TECLA_A_LA_IZQUIERDA) {
-        desvioConFlechas -= PASO_DE_UNA_FLECHA;
-      }
-      if (evento.key === TECLA_A_LA_DERECHA) {
-        desvioConFlechas += PASO_DE_UNA_FLECHA;
-      }
+      ultimoLugar = { x: evento.clientX, y: evento.clientY };
+      // Un toque nuevo siempre apunta, aunque caiga justo donde estaba el dedo.
+      if (enVuelo) apuntando = ultimoLugar;
+    },
+    { signal: senal },
+  );
+  zonaDeToque.addEventListener(
+    'pointermove',
+    (evento) => {
+      ultimoLugar = { x: evento.clientX, y: evento.clientY };
+      if (!enVuelo) return;
+      const yaApuntaba = apuntando !== undefined;
+      // Sin lugar de partida (nunca se había tocado la pantalla), cualquier movimiento es de verdad.
+      const seMovioDeVerdad =
+        lugarAlEmpezar === undefined || Math.abs(evento.clientX - lugarAlEmpezar.x) >= MOVIMIENTO_MINIMO_DEL_DEDO_EN_PIXELES;
+      if (yaApuntaba || seMovioDeVerdad) apuntando = ultimoLugar;
     },
     { signal: senal },
   );
 
+  const alCambiarUnaTecla = (evento: KeyboardEvent, apretada: boolean): void => {
+    if (evento.key !== TECLA_A_LA_IZQUIERDA && evento.key !== TECLA_A_LA_DERECHA) return;
+    // Para que la página no se deslice con las flechas.
+    evento.preventDefault();
+    // La repetición de una tecla que se deja apretada no cambia nada: el deslizamiento ya va.
+    if (evento.repeat) return;
+    const direccionDeLaTecla = evento.key === TECLA_A_LA_IZQUIERDA ? -1 : 1;
+    if (apretada) {
+      direccionDelTeclado = direccionDeLaTecla;
+    } else if (direccionDelTeclado === direccionDeLaTecla) {
+      direccionDelTeclado = 0;
+    }
+  };
+  document.addEventListener('keydown', (evento) => alCambiarUnaTecla(evento, true), { signal: senal });
+  document.addEventListener('keyup', (evento) => alCambiarUnaTecla(evento, false), { signal: senal });
+
   return {
     empezar() {
-      xDelDedoAlEmpezar = xDelDedo;
-      desvioConFlechas = 0;
+      enVuelo = true;
+      lugarAlEmpezar = ultimoLugar;
+      apuntando = undefined;
+      desvio = 0;
     },
-    desvio() {
-      if (xDelDedo === undefined || xDelDedoAlEmpezar === undefined) return desvioConFlechas;
-      return (xDelDedo - xDelDedoAlEmpezar) * unidadesPorPixel() + desvioConFlechas;
+    avanzar(segundos) {
+      desvio += direccionDelTeclado * VELOCIDAD_CON_FLECHAS_POR_SEGUNDO * segundos;
     },
+    dedo: () => apuntando,
+    desvioConFlechas: () => desvio,
   };
 }
