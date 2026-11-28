@@ -39,13 +39,18 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
       cumple: (condicion) => Boolean(estado[condicion.replace(/^tengo /, '')]),
     },
     audio: {
-      tocar(clave) {
+      tocar(clave, opciones) {
         const direccion = direcciones.get(clave);
         if (direccion === undefined) {
           console.warn(`[prueba] no existe el sonido "${clave}"`);
           return;
         }
-        void new Audio(direccion).play().catch(() => {});
+        // Como en el motor: el tono cambia la velocidad y, sin preservesPitch, también lo agudo del sonido.
+        const sonido = new Audio(direccion);
+        sonido.preservesPitch = false;
+        sonido.playbackRate = opciones?.tono ?? 1;
+        sonido.volume = opciones?.volumen ?? 1;
+        void sonido.play().catch(() => {});
       },
       tocarTono(frecuenciaEnHertz, duracionEnSegundos) {
         console.log(`[prueba] tono de ${frecuenciaEnHertz} Hz por ${duracionEnSegundos} s`);
