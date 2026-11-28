@@ -3,6 +3,10 @@
 // sigue la partida (lleva la listita del mandado) y uno más chico empieza de nuevo (lleva la casita).
 // Los dos botones se distinguen solo por sus dibujos: nada requiere leer.
 //
+// Empezar de nuevo borra la partida y el cuaderno, y no tiene vuelta: por eso pide un segundo toque. El primero
+// solo hace que la casita crezca y se menee, y Pardi pregunta con su voz si empiezan otra vez. Si nadie vuelve a
+// tocarla, al rato se calma sola y no pasa nada.
+//
 // El toque en el botón es también el primer toque que desbloquea el audio: por eso el juego se crea con
 // `iniciarCon: 'host'` después de esta pantalla. Pardi y Bobby se pueden tocar: saludan con su voz.
 
@@ -54,6 +58,8 @@ const CUADROS_DE_BOBBY: readonly Cuadro[] = [
 
 /** Lo que dura el brinquito del botón tocado antes de quitar la pantalla: así se alcanza a ver. */
 const PAUSA_TRAS_ELEGIR_EN_MILISEGUNDOS = 260;
+/** Cuánto espera el botón de empezar de nuevo el segundo toque. Alcanza para oír la pregunta de Pardi y decidir. */
+const ESPERA_PARA_CONFIRMAR_EN_MILISEGUNDOS = 8000;
 const VOLUMEN_DEL_TOQUE = 0.8;
 
 /** Pone la pantalla de inicio dentro de `pantalla` (el `#cargando` de la página) y espera la elección. */
@@ -99,7 +105,7 @@ export function mostrarPantallaDeInicio(pantalla: HTMLElement, opciones: Opcione
       const nueva = crearBoton('titulo-nueva', 'Empezar de nuevo', botones);
       nueva.innerHTML = ICONO_OTRA_VEZ;
       ponerInsignia(nueva, ICONO_CASA);
-      nueva.addEventListener('click', () => elegir('nueva', nueva), { signal: opciones.senal });
+      pedirConfirmacion(nueva, pardi, () => elegir('nueva', nueva), opciones.senal);
     }
     // Con teclado, Enter o la barra espaciadora también juegan (sin poner el foco: el anillo se vería raro).
     document.addEventListener(
@@ -111,6 +117,42 @@ export function mostrarPantallaDeInicio(pantalla: HTMLElement, opciones: Opcione
       { signal: opciones.senal },
     );
   });
+}
+
+/**
+ * El botón de empezar de nuevo pide dos toques. Con el primero se pone «preguntando» (crece y se menea) y Pardi
+ * pregunta; con el segundo, mientras sigue preguntando, llama a `confirmar`. Si pasa el tiempo, se calma.
+ */
+function pedirConfirmacion(boton: HTMLButtonElement, pardi: HTMLButtonElement, confirmar: () => void, senal: AbortSignal): void {
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const calmar = (): void => {
+    clearTimeout(temporizador);
+    boton.classList.remove('titulo-nueva-pregunta');
+    boton.setAttribute('aria-label', 'Empezar de nuevo');
+  };
+  boton.addEventListener(
+    'click',
+    () => {
+      if (boton.classList.contains('titulo-nueva-pregunta')) {
+        calmar();
+        confirmar();
+        return;
+      }
+      tocarSonido('sfx_pop', VOLUMEN_DEL_TOQUE);
+      boton.classList.add('titulo-nueva-pregunta');
+      boton.setAttribute('aria-label', 'Empezar de nuevo: toca otra vez para borrar la partida');
+      reiniciarAnimacion(pardi, 'titulo-personaje-brinca');
+      void decir({
+        quien: 'pardi',
+        texto: '¿Empezamos otra vez desde la casa? Toca otra vez la casita.',
+        idioma: 'es',
+        clave: 'vo_pardi_otra_vez_inicio',
+      });
+      temporizador = setTimeout(calmar, ESPERA_PARA_CONFIRMAR_EN_MILISEGUNDOS);
+    },
+    { signal: senal },
+  );
+  senal.addEventListener('abort', () => clearTimeout(temporizador), { once: true });
 }
 
 /** El cielo con nubes, el papel picado arriba y las fachadas de la calle abajo. Todo es decorado. */
