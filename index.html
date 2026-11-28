@@ -17,10 +17,27 @@
   <body>
     <div id="juego"></div>
     <div id="interfaz"></div>
-    <!-- Lo que se ve mientras cargan los dibujos del nivel: el logo de Pardalis brincando y una barra. -->
+    <!-- La pantalla de inicio y de carga: el logo de Pardalis brincando y una barra. Si se entra por la puerta
+         principal, interfaz/pantalla-de-inicio.ts le pone la calle, a Pardi y Bobby y el botón de jugar. -->
     <div id="cargando" role="status" aria-label="Cargando">
       <img class="cargando-logo" src="./interfaz/favicon.svg" alt="" />
       <div class="cargando-barra"><div id="cargando-avance"></div></div>
+    </div>
+    <!-- En un teléfono de pie: un teléfono que gira y Pardi esperando. Sin texto (nada requiere leer). -->
+    <div id="girar" role="img" aria-label="Gira el teléfono para jugar">
+      <div class="girar-dibujos">
+        <svg class="girar-telefono" viewBox="0 0 100 160" aria-hidden="true">
+          <rect x="8" y="6" width="84" height="148" rx="16" fill="#17b5b0" stroke="#572d09" stroke-width="7" />
+          <rect x="18" y="22" width="64" height="108" rx="6" fill="#fff6e0" stroke="#572d09" stroke-width="4" />
+          <circle cx="50" cy="142" r="5" fill="#572d09" />
+        </svg>
+        <svg class="girar-flecha" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M22 62 A30 30 0 0 1 74 34" fill="none" stroke="#572d09" stroke-width="18" stroke-linecap="round" />
+          <path d="M22 62 A30 30 0 0 1 74 34" fill="none" stroke="#fed449" stroke-width="8" stroke-linecap="round" />
+          <path d="M62 18 L88 30 L70 52 Z" fill="#fed449" stroke="#572d09" stroke-width="6" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <img class="girar-pardi" src="./niveles/comun/img/personajes/pardi_feliz_1.svg" alt="" />
     </div>
     <pre id="aviso" hidden></pre>
     <script type="module" src="./juego.ts"></script>
