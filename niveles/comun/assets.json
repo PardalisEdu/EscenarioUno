@@ -497,6 +497,18 @@
     "ancho": 100,
     "alto": 100
   },
+  "retrato_familia": {
+    "tipo": "imagen",
+    "archivo": "img/personajes/retrato_familia.svg",
+    "ancho": 130,
+    "alto": 90
+  },
+  "retrato_primos": {
+    "tipo": "imagen",
+    "archivo": "img/personajes/retrato_primos.svg",
+    "ancho": 122,
+    "alto": 72
+  },
   "sfx_achu": {
     "tipo": "audio",
     "archivo": "sonido/sfx_achu.wav"

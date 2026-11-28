@@ -5,7 +5,6 @@
 const CARPETA_DE_COSAS = '/niveles/comun/img/cosas/';
 const CARPETA_DE_PERSONAJES = '/niveles/comun/img/personajes/';
 const CARPETA_DEL_MERCADO = '/niveles/mercado/img/';
-const CARPETA_DEL_COMEDOR = '/niveles/comedor/img/';
 
 /**
  * El dibujo de cada palabra, por la palabra en inglés (en minúsculas). Son dibujos del juego: la cosa misma
@@ -50,8 +49,9 @@ const DIBUJOS_DE_LAS_PALABRAS: Readonly<Record<string, string>> = {
   hello: `${CARPETA_DE_PERSONAJES}bobby_saluda_1.svg`,
   "let's go": `${CARPETA_DE_PERSONAJES}spr_bobby_1.svg`,
   'thank you': `${CARPETA_DE_PERSONAJES}bobby_feliz_1.svg`,
-  cousins: `${CARPETA_DE_PERSONAJES}bobby_saluda_1.svg`,
-  family: `${CARPETA_DEL_COMEDOR}mesa_familia_1.svg`,
+  // Los primos y la familia, en retratos hechos para la ficha: varios personajes juntos y de cerca.
+  cousins: `${CARPETA_DE_PERSONAJES}retrato_primos.svg`,
+  family: `${CARPETA_DE_PERSONAJES}retrato_familia.svg`,
   smile: `${CARPETA_DE_PERSONAJES}pardi_feliz_1.svg`,
 };
 
