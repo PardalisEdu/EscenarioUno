@@ -786,7 +786,7 @@ body {
 .final-tarjeta {
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
   gap: 12px;
   width: min(94vw, 920px);
@@ -846,7 +846,18 @@ body {
   filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.25));
   animation: hud-brinco 1.6s infinite;
 }
+/* Estrellas, palabras y botón, en columna. Si no caben, las palabras ceden alto y se deslizan. */
+.final-resto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  max-width: 100%;
+}
 .final-estrellas {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -860,9 +871,10 @@ body {
   min-height: 0;
 }
 .final-renglon-de-estrellas {
-  display: flex;
+  display: grid;
+  /* Las variables las pone `pantalla-del-final.ts`: debajo de la foto, todas en un renglón. */
+  grid-template-columns: repeat(var(--estrellas-dibujadas, 1), auto);
   flex: 0 1 auto;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 2px;
   min-width: 0;
@@ -888,6 +900,7 @@ body {
   animation: final-flotar 1.8s ease-in-out infinite alternate;
 }
 .final-palabras {
+  flex: 0 1 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -915,6 +928,7 @@ body {
   font-size: 18px;
 }
 .final-otra-vez {
+  flex: none;
   display: grid;
   place-items: center;
   width: 92px;
@@ -992,22 +1006,36 @@ body {
   .hud-cuaderno-cuenta { font-size: 16px; min-width: 24px; }
   .hud-palabras { max-height: calc(100dvh - 200px); }
 }
-/* Pantallas bajitas (un teléfono acostado): la tarjeta del final se aprieta para que todo quepa. */
-@media (max-height: 480px) {
-  /* La foto va a la izquierda y lo demás a la derecha: así las palabras tienen toda la altura. */
+/* Pantallas anchas o bajitas (una laptop, un teléfono acostado): la foto va a la izquierda y lo demás a la
+   derecha. Así las palabras aprovechan el ancho y caben muchas más sin que la tarjeta crezca. */
+@media (max-height: 480px), (min-aspect-ratio: 3/2) {
   .final-tarjeta {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'foto estrellas' 'foto palabras' 'foto boton';
+    grid-template-rows: minmax(0, 1fr);
     align-items: center;
+    gap: 24px;
+  }
+  .final-resto { align-self: stretch; }
+  /* Junto a la foto hay menos ancho: muchas estrellas van en dos renglones parejos. */
+  .final-renglon-de-estrellas { grid-template-columns: repeat(var(--estrellas-junto-a-la-foto, 1), auto); }
+}
+/* Ancha pero con altura de sobra: la foto de familia es la protagonista, grande a la izquierda. */
+@media (min-aspect-ratio: 3/2) and (min-height: 481px) {
+  .final-tarjeta { width: min(94vw, 1120px); padding: 24px 32px; }
+  .final-personaje { height: min(36vh, 240px, 14vw); }
+  .final-mama { height: min(44vh, 290px, 17vw); }
+  .final-pozole { height: min(22vh, 150px, 11vw); }
+  .final-foto { padding-bottom: calc(min(22vh, 150px, 11vw) * 0.55); }
+  .final-estrella { width: clamp(26px, 4.6vh, 36px); height: clamp(26px, 4.6vh, 36px); }
+}
+/* Pantallas bajitas (un teléfono acostado): además, todo se aprieta para que quepa. */
+@media (max-height: 480px) {
+  .final-tarjeta {
     padding: 12px 20px;
-    gap: 8px 16px;
+    gap: 16px;
     border-radius: 28px;
   }
-  .final-foto { grid-area: foto; }
-  .final-estrellas { grid-area: estrellas; }
-  .final-palabras { grid-area: palabras; align-self: stretch; }
-  .final-otra-vez { grid-area: boton; }
+  .final-resto { gap: 8px; }
   .final-personaje { height: min(34vh, 150px, 15vw); }
   .final-mama { height: min(40vh, 180px, 18vw); }
   .final-pozole { height: min(24vh, 100px, 11vw); }

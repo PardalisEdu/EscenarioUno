@@ -42,6 +42,11 @@ const PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS = 250;
 const DURACION_MAXIMA_DE_LA_CUENTA_EN_MILISEGUNDOS = 3000;
 /** Más estrellas que estas no caben en un renglón: el número grande dice el total. */
 const MAXIMO_DE_ESTRELLAS_DIBUJADAS = 15;
+/**
+ * Junto a la foto (pantallas anchas o bajitas) hay menos ancho: con más estrellas que estas se acomodan en
+ * dos renglones parejos, y no once arriba y una sola abajo. Debajo de la foto caben todas en uno.
+ */
+const MAXIMO_DE_ESTRELLAS_EN_UN_RENGLON = 8;
 /** La tarjeta aparece con un fundido; la cuenta empieza cuando ya se ve. */
 const ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS = 900;
 /** El botón de jugar otra vez sale hasta que pasa la fiesta, y nunca antes de este tiempo. */
@@ -86,13 +91,15 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   };
 
   crearFotoDeFamilia(tarjeta, datos.flor, cierre.signal);
-  const filaDeEstrellas = crear('div', 'final-estrellas', tarjeta);
+  // Las estrellas, las palabras y el botón van juntos: debajo de la foto, o a su derecha en pantallas anchas.
+  const resto = crear('div', 'final-resto', tarjeta);
+  const filaDeEstrellas = crear('div', 'final-estrellas', resto);
   if (datos.flor) {
     crearDibujoDeCosa('item_flor', 'final-flor', filaDeEstrellas);
   }
-  const fichas = crearPalabras(tarjeta, datos.palabras);
+  const fichas = crearPalabras(resto, datos.palabras);
 
-  const otraVez = crearBoton('final-otra-vez', 'Jugar otra vez', tarjeta);
+  const otraVez = crearBoton('final-otra-vez', 'Jugar otra vez', resto);
   otraVez.innerHTML = ICONO_OTRA_VEZ;
   otraVez.hidden = true;
   otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true, signal: cierre.signal });
@@ -185,6 +192,10 @@ function contarEstrellas(fila: HTMLElement, total: number, despues: (ms: number,
   const pausa = Math.min(PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS, DURACION_MAXIMA_DE_LA_CUENTA_EN_MILISEGUNDOS / dibujadas);
   // Van antes de la flor (si la hay): primero las estrellas, luego el número.
   const renglon = crear('div', 'final-renglon-de-estrellas');
+  let porRenglonJuntoALaFoto = dibujadas;
+  if (dibujadas > MAXIMO_DE_ESTRELLAS_EN_UN_RENGLON) porRenglonJuntoALaFoto = Math.ceil(dibujadas / 2);
+  renglon.style.setProperty('--estrellas-dibujadas', String(dibujadas));
+  renglon.style.setProperty('--estrellas-junto-a-la-foto', String(porRenglonJuntoALaFoto));
   const numero = crear('span', 'final-numero');
   numero.textContent = String(total);
   numero.hidden = true;
@@ -224,9 +235,9 @@ function fraseDeFelicitacion(estrellas: number): string {
   return `¡Lo lograron! Juntaron ${numeroEnEspanol(estrellas)} estrellas.`;
 }
 
-function crearPalabras(tarjeta: HTMLElement, palabras: readonly Palabra[]): HTMLElement[] {
+function crearPalabras(padre: HTMLElement, palabras: readonly Palabra[]): HTMLElement[] {
   if (palabras.length === 0) return [];
-  const contenedor = crear('div', 'final-palabras', tarjeta);
+  const contenedor = crear('div', 'final-palabras', padre);
   return palabras.map((palabra) => {
     const ficha = crearFichaDePalabra(palabra, 'hud-ficha final-ficha');
     contenedor.append(ficha);
