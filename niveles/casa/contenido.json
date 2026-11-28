@@ -15,10 +15,11 @@
       "plano_tele": { "mira": "frente_tele", "distancia": 6, "altura": 2.4, "giro": 14 },
       "plano_sala": { "mira": "centro_sala", "distancia": 9.5, "altura": 3.4, "giro": 0 },
       "plano_puerta": { "mira": "ver_puerta", "distancia": 8, "altura": 3.0, "giro": 4 },
-      "plano_pardi": { "mira": "pardi", "distancia": 6, "altura": 2.0, "giro": -8 },
-      "plano_bobby": { "mira": "bobby", "distancia": 7, "altura": 2.2, "giro": -8 },
-      "plano_mama": { "mira": "mama", "distancia": 7.2, "altura": 2.4, "giro": -4 },
-      "plano_lista": { "mira": "ver_lista", "distancia": 7.2, "altura": 2.6, "giro": -4 }
+      "plano_pardi_sentado": { "mira": "ver_pardi_sentado", "distancia": 8.5, "altura": 2.0, "giro": -8 },
+      "plano_pardi": { "mira": "ver_pardi", "distancia": 9.5, "altura": 2.0, "giro": -8 },
+      "plano_bobby": { "mira": "ver_bobby", "distancia": 9.5, "altura": 2.2, "giro": -8 },
+      "plano_mama": { "mira": "ver_mama", "distancia": 9.7, "altura": 2.4, "giro": -4 },
+      "plano_lista": { "mira": "ver_lista", "distancia": 9.7, "altura": 2.6, "giro": -4 }
     },
     "fondo": "#3a2410"
   },
@@ -59,7 +60,7 @@
           "audio": "vo_bobby_hello",
           "con": "bobby_habla"
         },
-        { "camara": "plano_pardi", "duracion": 0.8 },
+        { "camara": "plano_pardi_sentado", "duracion": 0.8 },
         { "mira": "pardi", "hacia": "mama" },
         { "anima": "pardi", "con": "spr_pardi", "repite": true },
         {
