@@ -60,6 +60,18 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego, bocina: Boton
     if (evento.detail > 0 && enfocado instanceof HTMLElement && tablero.contains(enfocado)) enfocado.blur();
   });
 
+  /**
+   * Al empezar un diálogo o una escena, el tablero y la bocina sueltan el foco del teclado. El motor deja que
+   * Enter y la barra espaciadora opriman el botón enfocado (así funcionan los del tablero), pero en una
+   * plática esas teclas deben seguir a la siguiente línea, no volver a oprimir la lista o quitar el sonido.
+   * Los lectores de pantalla no pierden nada: el globo del motor anuncia cada línea por su cuenta.
+   */
+  const soltarElFoco = (): void => {
+    const enfocado = document.activeElement;
+    if (enfocado instanceof HTMLElement && tablero.contains(enfocado)) enfocado.blur();
+    bocina.soltarElFoco();
+  };
+
   let hayCinematica = false;
   let hayMinijuego = false;
   let hayDialogo = false;
@@ -177,7 +189,10 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego, bocina: Boton
   const dejarDeEscuchar = [
     juego.on('cinematica', (cinematica) => {
       hayCinematica = cinematica.fase === 'inicio';
-      if (hayCinematica) cuaderno.cerrar();
+      if (hayCinematica) {
+        cuaderno.cerrar();
+        soltarElFoco();
+      }
       actualizar();
     }),
     // Un minijuego ocupa toda la pantalla, pero se dibuja debajo de esta interfaz: mientras dura, se esconde.
@@ -189,7 +204,10 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego, bocina: Boton
     juego.on('dialogo', (dialogo) => {
       if (dialogo.origen === 'comentario' && dialogo.fase === 'inicio' && cuaderno.estaAbierto()) return;
       hayDialogo = dialogo.fase === 'inicio';
-      if (hayDialogo) cuaderno.cerrar();
+      if (hayDialogo) {
+        cuaderno.cerrar();
+        soltarElFoco();
+      }
       actualizar();
     }),
     // El motor avisa de cada cambio (el dinero al pagar, un objetivo, las estrellas), pero no al empezar

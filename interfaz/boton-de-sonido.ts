@@ -13,6 +13,11 @@ import { alCambiarElSilencio, cambiarSilencio, estaSilenciado } from './sonido.t
 export interface BotonDeSonido {
   /** Lo enseña o lo esconde (con un fundido corto). */
   mostrar(seVe: boolean): void;
+  /**
+   * Si la bocina tiene el foco (se oprimió con teclado), lo suelta. Se llama al empezar un diálogo o una
+   * escena: ahí Enter y la barra espaciadora siguen la plática, y con el foco aquí quitarían el sonido.
+   */
+  soltarElFoco(): void;
   destruir(): void;
 }
 
@@ -44,6 +49,9 @@ export function crearBotonDeSonido(padre: HTMLElement): BotonDeSonido {
   return {
     mostrar(seVe) {
       boton.classList.toggle('bocina-escondida', !seVe);
+    },
+    soltarElFoco() {
+      if (document.activeElement === boton) boton.blur();
     },
     destruir() {
       cierre.abort();
