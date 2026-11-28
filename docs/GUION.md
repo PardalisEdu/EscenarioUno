@@ -25,7 +25,8 @@ Todos son animales, la mayoría de México, dibujados con el estilo del logo de 
 
 ## 1. La casa (`niveles/casa`) — cinemática
 
-1. Pardi ve sus caricaturas sentado en su cojín; en la tele, un conejito brinca y sale una estrellita.
+1. Pardi ve sus caricaturas sentado en su cojín; en la tele, un conejito brinca y sale una estrellita. Ya está
+   sentado desde antes de tocar ▶ (la pose inicial `anima` del mapa), así que la primera toma no da un brinco.
 2. Entra mamá y, detrás de ella, Bobby: «Es tu primo Bobby. Viene de Estados Unidos a conocer México.»
    Bobby saluda: *Hello! I'm Bobby!*
 3. Tres dudas de Pardi, pensadas en un globo de nube (con cara de sorpresa y de duda):
@@ -88,17 +89,33 @@ la hermanita y los tíos de USA.
    primos.
 2. Bobby: *Pozole! Yummy!* Pardi: «¡Y nosotros trajimos todo del mercado!». Mamá: «¡Bien hecho, mis niños! ¡Sin
    ustedes no hay pozole!».
-3. Lo que pasó en el mercado se recuerda (son las variables compartidas `flor`, `premio` y `cancion`):
+3. Lo que pasó en el mercado se recuerda (son las variables compartidas `estrellas`, `flor`, `premio` y `cancion`):
+   - Mamá cuenta las estrellas que juntaron: «¡Y además juntaron {estrellas} estrellas! ¡Qué orgullo!» (con una
+     sola: «¡Y además juntaron una estrella!»). El número cambia, así que esa línea se deja a la voz sintetizada o
+     se graba un audio por cada caso.
    - Si Coli les regaló la flor, Pardi camina hasta mamá con la flor en la mano: «Mamá, ¡una flor para ti! Nos la
      regaló Coli.». Mamá se la pone en la oreja («¡Ay, qué bonita! Me la pongo para cenar.») y la lleva puesta
      hasta el final.
-   - Si ganaron un premio en las rascaditas: «¡Y me gané un premio en la rascadita!».
+   - Si ganaron un premio en la rascadita, Pardi dice **cuál** (`premio` guarda el nombre), Bobby lo nombra en
+     inglés como en el puesto, y mamá contesta:
+
+     | `premio` | Pardi | Bobby | Mamá |
+     | --- | --- | --- | --- |
+     | `pizarron` | «¡Y en la rascadita me saqué el premio mayor: un pizarrón!» | *Blackboard!* | «¡El premio mayor! ¡Qué suerte tienes, mijo!» |
+     | `trompo` | «¡Y en la rascadita me gané un trompo!» | *Spinning top!* | «¡Luego me enseñas a bailarlo!» |
+     | `canica` | «¡Y en la rascadita me gané una canica!» | *Marble!* | «¡Qué bonita! Brilla como una estrellita.» |
+     | `dulce` | «¡Y en la rascadita me gané un dulce!» | *Candy!* | «¡Mmm! Pero ese va después del pozole, ¿eh?» |
+     | `globo` | «¡Y en la rascadita me gané un globo! ¡Lo inflé yo solito!» | *Balloon!* | «¡Qué fuerte soplas, mijo!» |
    - Si oyeron la canción de don Xolo: «¡Y don Xolo nos cantó una canción!», y Bobby: *Music!*
 4. Bobby: *I love my family!* Pardi: «Bobby no me trajo regalo... ¡pero me enseñó un montón de palabras!». Bobby:
    *Cousins!* y, a mamá, *Thank you, Aunt!*
 5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!*
+6. **La foto de la familia.** Mamá: «¡Antes de comer, una foto de la familia! ¡Todos juntos!». Pardi, Bobby y
+   mamá se juntan frente a la mesa (puntos `foto_pardi`, `foto_bobby`, `foto_mama`) y la cámara los encuadra con
+   toda la familia detrás (`plano_foto`). Bobby: *Smile!* (¡Sonrían!); Pardi, ya sonriendo: «¡Todos digan...
+   pozoleee!». Destello de cámara con su obturador (`sfx_camara`), un momento quietos y se oscurece.
 
-Termina con la pantalla del final: las estrellas ganadas y las palabras aprendidas.
+Termina con la pantalla del final: la foto de la familia, las estrellas ganadas y las palabras aprendidas.
 
 ## El inglés
 
@@ -122,7 +139,7 @@ y se guarda en el cuaderno «Abc» de la pantalla, donde se puede volver a oír.
 | Paseo por el mercado | colors · smells good · music · yummy |
 | Parque | park · ball · bubbles · birds · water · balloons |
 | Al completar la lista | home |
-| Comedor | yummy · family · cousin · thank you (y, si oyeron a don Xolo, music) |
+| Comedor | yummy · family · cousin · thank you · smile (y, si oyeron a don Xolo, music; si ganaron un premio, su nombre otra vez) |
 
 *Lucky* (rascaditas) y *luck* (vidente) son dos tarjetas distintas: falta que el equipo decida si se deja solo una.
 
@@ -133,3 +150,22 @@ Además, al pagar, el total se dice en español y Bobby lo repite en inglés (*f
 Cada línea lleva su clave de `audio` (por ejemplo `vo_pardi_caricaturas`). Mientras el archivo no exista, el motor
 usa la voz del navegador y el validador lo avisa como advertencia. Para grabar una voz basta poner el archivo
 (`.mp3`, `.ogg`, `.wav` o `.m4a`) con ese nombre en la carpeta `voz/` del nivel y correr `bun run assets`.
+
+Mientras tanto, cada personaje suena distinto con la voz sintetizada: `meta.personajes.<id>.voz` le da su tono y su
+velocidad, los mismos en todos los niveles (y en lo que el sitio dice con `juego.decir`). Bobby habla un poco más
+despacio para que su inglés se oiga claro.
+
+| Personaje | Tono | Velocidad |
+| --- | --- | --- |
+| Pardi | 1.35 | 1 |
+| Bobby | 1.25 | 0.92 |
+| Mamá | 1.05 | 0.95 |
+| Doña Tepo | 1.15 | 1 |
+| Axo | 1.1 | 1.05 |
+| Don Armando | 0.8 | 0.92 |
+| Don Tlacua | 0.85 | 1 |
+| Don Guajo | 0.75 | 0.95 |
+| Don Xolo | 0.9 | 1 |
+| Madame Lula | 0.95 | 0.85 |
+| Doña Igu | 1 | 0.95 |
+| Coli | 1.4 | 1.1 |
