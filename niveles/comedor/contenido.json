@@ -334,8 +334,8 @@
           "dice": "bobby",
           "texto": "Cousins!",
           "trad": "¡Primos!",
-          "en": "cousin",
-          "es": "primo",
+          "en": "cousins",
+          "es": "primos",
           "audio": "vo_bobby_cousins",
           "con": "bobby_feliz",
           "reacciona": { "pardi": "pardi_feliz" }

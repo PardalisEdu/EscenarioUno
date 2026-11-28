@@ -139,8 +139,9 @@
 }
 .verduleria-pieza-billete { width: clamp(110px, 22vh, 160px); aspect-ratio: 2; border-radius: 12px; }
 .verduleria-pieza-dibujo { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.5)); }
-/* Las monedas tienen canto, como las de pagar: una orilla dorada y debajo su raya de tinta. Los billetes no. */
-.verduleria-pieza:not(.verduleria-pieza-billete) .verduleria-pieza-dibujo { filter: drop-shadow(0 5px 0 #c58f1c) drop-shadow(0 3px 0 var(--mj-tinta)); }
+/* Las monedas tienen canto, como las de pagar: una orilla del color de la moneda por fuera (`--mj-canto`, que
+   ponen las clases `mj-moneda-dorada` y `mj-moneda-plateada`) y debajo su raya de tinta. Los billetes no. */
+.verduleria-pieza:not(.verduleria-pieza-billete) .verduleria-pieza-dibujo { filter: drop-shadow(0 5px 0 var(--mj-canto, #c58f1c)) drop-shadow(0 3px 0 var(--mj-tinta)); }
 /* Una pieza ya contada se levanta y se rodea de blanco. */
 .verduleria-pieza-contada { transform: translateY(-6px); box-shadow: 0 0 0 6px #fff6e0, 0 0 0 10px var(--mj-tinta); }
 /* La que falta por contar late, para que se note sin leer que hay que tocarla. Usa `scale` (no `transform`)

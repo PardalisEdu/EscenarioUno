@@ -261,6 +261,12 @@
     "ancho": 100,
     "alto": 100
   },
+  "item_pelota": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/item_pelota.svg",
+    "ancho": 100,
+    "alto": 100
+  },
   "item_pozole": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_pozole.svg",
@@ -294,6 +300,12 @@
   "item_tostadas": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_tostadas.svg",
+    "ancho": 100,
+    "alto": 100
+  },
+  "item_trofeo": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/item_trofeo.svg",
     "ancho": 100,
     "alto": 100
   },
@@ -484,6 +496,18 @@
     "archivo": "img/cosas/premio_trompo.svg",
     "ancho": 100,
     "alto": 100
+  },
+  "retrato_familia": {
+    "tipo": "imagen",
+    "archivo": "img/personajes/retrato_familia.svg",
+    "ancho": 130,
+    "alto": 90
+  },
+  "retrato_primos": {
+    "tipo": "imagen",
+    "archivo": "img/personajes/retrato_primos.svg",
+    "ancho": 122,
+    "alto": 72
   },
   "sfx_achu": {
     "tipo": "audio",

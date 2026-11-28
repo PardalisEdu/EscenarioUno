@@ -5,6 +5,7 @@
 // faltan por contar laten despacito: así se sabe, sin leer, que hay que tocarlas. Cuando ya se contaron todas,
 // `alContarTodas` avisa para que aparezcan las dos respuestas.
 
+import { claseDelCantoDeLaMoneda } from '../comun/cobro.ts';
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
 import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
@@ -97,7 +98,8 @@ export function crearCharola(marco: Marco, voz: VozEnDosIdiomas, padre: HTMLElem
       const boton = crear('button', `verduleria-pieza verduleria-llega ${CLASE_POR_CONTAR}`, lugarDeLasPiezas);
       boton.type = 'button';
       boton.setAttribute('aria-label', `Contar ${numeroEnEspanol(valor)} pesos`);
-      boton.classList.toggle('verduleria-pieza-billete', esBillete(valor));
+      // Los billetes no tienen canto; cada moneda, el de su color por fuera.
+      boton.classList.add(esBillete(valor) ? 'verduleria-pieza-billete' : claseDelCantoDeLaMoneda(valor));
       crearImagen(marco.contexto, claveDelDibujoDeLaPieza(valor), 'verduleria-pieza-dibujo', boton);
 
       const pieza: PiezaEnLaCharola = { valor, boton };

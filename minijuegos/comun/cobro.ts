@@ -28,8 +28,11 @@ const MONEDA_PARA_COMPLETAR = 10;
 const MONEDAS_MAXIMAS_PARA_COMPLETAR = 40;
 /** Un respiro después de las voces, para ver la charola pagada antes de seguir. */
 const PAUSA_AL_PAGAR_EN_MILISEGUNDOS = 600;
-/** Desde este valor las monedas son doradas por fuera; las más chicas, plateadas. De eso depende el color de su canto. */
-const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 5;
+/**
+ * Desde este valor las monedas son doradas por fuera, como la de 10 de verdad; las más chicas (también la de 5)
+ * son plateadas por fuera. De eso depende el color de su canto.
+ */
+const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 10;
 /** El vuelo de una moneda entre el monedero y la charola. */
 const DURACION_DEL_VUELO_EN_MILISEGUNDOS = 420;
 const ALTURA_DEL_VUELO_EN_PIXELES = 70;
@@ -144,7 +147,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       const moneda = crear('button', 'mj-moneda', hueco);
       moneda.type = 'button';
       moneda.setAttribute('aria-label', `Moneda de ${numeroEnEspanol(valor)}`);
-      moneda.classList.add(valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA ? 'mj-moneda-dorada' : 'mj-moneda-plateada');
+      moneda.classList.add(claseDelCantoDeLaMoneda(valor));
       const dibujo = crearImagen(contexto, `item_moneda${valor}`, 'mj-moneda-dibujo', moneda);
 
       /** Pasa la moneda a otro lugar y la hace llegar volando desde donde estaba. */
@@ -217,4 +220,13 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       terminar(!marco.senal.aborted);
     }
   });
+}
+
+/**
+ * La clase que pinta el canto de una moneda (minijuegos.css): dorado si es dorada por fuera, plateado si no.
+ * También la usa la charola del cambio de la verdulería, para que las monedas se vean igual en todos lados.
+ */
+export function claseDelCantoDeLaMoneda(valor: number): string {
+  if (valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA) return 'mj-moneda-dorada';
+  return 'mj-moneda-plateada';
 }
