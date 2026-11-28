@@ -71,6 +71,12 @@ interface LugaresDeLaPagina {
 async function empezarElJuego(lugares: LugaresDeLaPagina): Promise<void> {
   if (direccion.has('nueva')) {
     olvidarLaAventura();
+    // Se quita de la dirección: si la página se recarga (al volver con «atrás» en una tableta), no debe
+    // borrar otra vez la partida que se juegue desde aquí.
+    direccion.delete('nueva');
+    let nuevaDireccion = location.pathname;
+    if (direccion.size > 0) nuevaDireccion += `?${direccion.toString()}`;
+    history.replaceState(history.state, '', nuevaDireccion + location.hash);
   }
   const nivelPedido = leerNivelDeLaDireccion();
   // Si la dirección pide un nivel, se entra a ese sin la partida guardada (que podría nombrar otro).
