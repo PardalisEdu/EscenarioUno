@@ -105,7 +105,7 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
     if (marco.senal.aborted) return false;
   }
   const respuestas = ponerLasRespuestas(marco, acciones);
-  const preguntar = (): Promise<void> => nombrarLasRespuestas(marco, puesto, respuestas);
+  const preguntar = prepararLaPregunta(marco, puesto, respuestas);
   const pregunta = `${PREGUNTA_SI_ESTA_COMPLETO} ${PREGUNTA_SI_FALTA_DINERO}`;
   if (piezasDelPrincipio.length > 0) {
     // La pregunta queda como la indicación: tocar a Doña Tepo o la franja la repite, no lo de contar, que ya se hizo.
@@ -243,21 +243,29 @@ function ponerLasRespuestas(marco: Marco, acciones: HTMLElement): Respuestas {
 }
 
 /**
- * Doña Tepo hace la pregunta en dos partes y, con cada una, brinca el botón que la contesta. Se calla en cuanto
- * se toca un botón (ya están apagados).
+ * Prepara la pregunta en dos partes: con cada una, Doña Tepo la dice y brinca el botón que la contesta. Se calla
+ * en cuanto se toca un botón (ya están apagados). Si se vuelve a preguntar a media pregunta (porque tocaron a
+ * Doña Tepo o llegó un recordatorio), la vez anterior se deja: si siguiera, las dos se encimarían.
  */
-async function nombrarLasRespuestas(marco: Marco, puesto: Puesto, { estaCompleto, faltaDinero }: Respuestas): Promise<void> {
+function prepararLaPregunta(marco: Marco, puesto: Puesto, { estaCompleto, faltaDinero }: Respuestas): () => Promise<void> {
   const partes = [
     { boton: estaCompleto, frase: PREGUNTA_SI_ESTA_COMPLETO },
     { boton: faltaDinero, frase: PREGUNTA_SI_FALTA_DINERO },
   ];
-  for (const { boton, frase } of partes) {
-    if (marco.senal.aborted || boton.disabled) return;
-    const voz = puesto.hablarConTepo(frase);
-    void resaltarRespuesta(marco, boton);
-    await Promise.all([voz, esperar(TIEMPO_MINIMO_DE_CADA_RESPUESTA_EN_MILISEGUNDOS, marco.senal)]);
-    boton.classList.remove(CLASE_DE_LA_RESPUESTA_QUE_SE_NOMBRA);
-  }
+  let vecesQueSePregunto = 0;
+  return async () => {
+    vecesQueSePregunto += 1;
+    const estaVez = vecesQueSePregunto;
+    for (const { boton } of partes) boton.classList.remove(CLASE_DE_LA_RESPUESTA_QUE_SE_NOMBRA);
+    for (const { boton, frase } of partes) {
+      if (marco.senal.aborted || boton.disabled || estaVez !== vecesQueSePregunto) return;
+      const voz = puesto.hablarConTepo(frase);
+      void resaltarRespuesta(marco, boton);
+      await Promise.all([voz, esperar(TIEMPO_MINIMO_DE_CADA_RESPUESTA_EN_MILISEGUNDOS, marco.senal)]);
+      if (estaVez !== vecesQueSePregunto) return; // la vez nueva ya resalta lo suyo
+      boton.classList.remove(CLASE_DE_LA_RESPUESTA_QUE_SE_NOMBRA);
+    }
+  };
 }
 
 /**
