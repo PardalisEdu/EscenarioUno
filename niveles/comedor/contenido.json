@@ -18,7 +18,7 @@
       "plano_primos": { "mira": "centro_primos", "distancia": 11, "altura": 4.6, "giro": 0 },
       "plano_final": { "mira": "centro_comedor", "distancia": 12, "altura": 4, "giro": 0 },
       "plano_foto": { "mira": "centro_comedor", "distancia": 11.6, "altura": 3.6, "giro": 0 },
-      "plano_flor": { "mira": "centro_flor", "distancia": 10.4, "altura": 5.0, "giro": 8 }
+      "plano_flor": { "mira": "centro_flor", "distancia": 10.4, "altura": 5.0, "giro": 0 }
     },
     "fondo": "#3a2410"
   },
