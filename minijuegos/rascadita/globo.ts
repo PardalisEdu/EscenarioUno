@@ -2,7 +2,9 @@
 // tocándolo tres veces. Cada soplido lo hace crecer con un tono más agudo; al tercero se vuelve un globote
 // redondo que flota.
 //
-// Si nadie lo toca en un rato, se infla solo: nadie se queda atorado sin entender qué hacer.
+// Mientras espera el soplido se bambolea tantito, para que se note que se puede tocar.
+// Si nadie lo toca en un rato (contado desde que Don Tlacua termina de explicar), se infla solo: nadie se
+// queda atorado sin entender qué hacer.
 
 import type { Marco } from '../comun/marco.ts';
 import { crear, esperar } from '../comun/piezas.ts';
@@ -20,6 +22,7 @@ const TONOS_DE_CADA_SOPLIDO_EN_HERTZ = [523, 659, 784];
 const DURACION_DEL_TONO_DEL_SOPLIDO_EN_SEGUNDOS = 0.14;
 const TIEMPO_PARA_INFLARSE_SOLO_EN_MILISEGUNDOS = 6000;
 const CLASE_DEL_GLOBO_INFLADO = 'rascadita-globo-inflado';
+const CLASE_DE_LA_VENTANA_QUE_ESPERA_EL_SOPLIDO = 'rascadita-globo-esperando';
 
 /** Deja inflar el globo del boleto. Termina cuando ya está inflado (o si el minijuego se cerró). */
 export async function inflarElGlobo(marco: Marco, pantalla: PantallaDelBoleto, premio: Premio): Promise<void> {
@@ -28,27 +31,36 @@ export async function inflarElGlobo(marco: Marco, pantalla: PantallaDelBoleto, p
   boton.type = 'button';
   boton.setAttribute('aria-label', 'Inflar el globo');
   boton.focus({ preventScroll: true });
-  void pantalla.tlacua.hablarMientras(marco.decir(premio.anuncio, 'es', premio.claveDelAnuncio));
+  pantalla.ventana.classList.add(CLASE_DE_LA_VENTANA_QUE_ESPERA_EL_SOPLIDO);
+  const explicacion = pantalla.tlacua.hablarMientras(marco.decir(premio.anuncio, 'es', premio.claveDelAnuncio));
 
   for (let soplido = 0; soplido < SOPLIDOS_PARA_INFLAR; soplido++) {
-    const loTocaron = await esperarUnSoplido(marco, boton);
+    // El primer rato se cuenta desde que acaba la explicación: si no, con la voz larga casi no habría tiempo.
+    const antesDeContar = soplido === 0 ? explicacion : Promise.resolve();
+    const loTocaron = await esperarUnSoplido(marco, boton, antesDeContar);
     if (marco.senal.aborted) return;
     if (!loTocaron) break; // se tardó: el globo se infla solo
     soplar(marco, pantalla.premio, soplido);
   }
   boton.remove();
+  pantalla.ventana.classList.remove(CLASE_DE_LA_VENTANA_QUE_ESPERA_EL_SOPLIDO);
   inflar(marco, pantalla.premio);
 }
 
-/** Termina con `true` si tocaron el globo, o con `false` si pasó el rato sin tocarlo. */
-async function esperarUnSoplido(marco: Marco, boton: HTMLButtonElement): Promise<boolean> {
+/**
+ * Termina con `true` si tocaron el globo, o con `false` si pasó el rato sin tocarlo.
+ * El rato empieza a contar cuando se cumple `antesDeContar`; tocarlo antes también cuenta.
+ */
+async function esperarUnSoplido(marco: Marco, boton: HTMLButtonElement, antesDeContar: Promise<unknown>): Promise<boolean> {
   // Esta señal apaga el oyente y la espera de este soplido, pase lo que pase primero.
   const soplido = new AbortController();
   const senal = AbortSignal.any([marco.senal, soplido.signal]);
   const toque = new Promise<boolean>((cumplir) => {
     boton.addEventListener('click', () => cumplir(true), { once: true, signal: senal });
   });
-  const seTardo = esperar(TIEMPO_PARA_INFLARSE_SOLO_EN_MILISEGUNDOS, senal).then(() => false);
+  const seTardo = antesDeContar
+    .then(() => esperar(TIEMPO_PARA_INFLARSE_SOLO_EN_MILISEGUNDOS, senal))
+    .then(() => false);
   const loTocaron = await Promise.race([toque, seTardo]);
   soplido.abort();
   return loTocaron;
