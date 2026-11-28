@@ -6,33 +6,37 @@
 
 .rascadita-escena {
   position: absolute; inset: 0; container-type: size; overflow: hidden;
-  display: flex; align-items: center; justify-content: center; gap: 3cqw; padding: 2cqh 2cqw 4cqh;
+  display: flex; align-items: center; justify-content: center; gap: 2.5cqw; padding: 2cqh 2cqw 4cqh;
   perspective: 1100px;
 }
 
 /* Don Tlacua y Bobby respiran en su «lugar»; la imagen de adentro es la que brinca y se mece al hablar. */
 /* Bobby y Don Tlacua, lado a lado sobre el mismo piso. Bobby va primero, a la izquierda, mirando hacia el boleto. */
-.rascadita-personajes { display: flex; align-items: flex-end; align-self: flex-end; flex: none; }
+/* Los dos miden casi lo mismo (comun/minijuegos.css), así que se les quita tantito alto a los dos para que quepan
+   junto al boleto y la tabla. */
+.rascadita-personajes {
+  --rascadita-alto-de-tlacua: min(56cqh, 20cqw);
+  display: flex; align-items: flex-end; align-self: flex-end; flex: none; gap: 0.5cqw;
+}
 .rascadita-tlacua-lugar { transform-origin: 50% 100%; animation: rascadita-respira 3.4s ease-in-out infinite; }
-.rascadita-tlacua { display: block; height: min(60cqh, 26cqw); width: auto; transform-origin: 50% 100%; }
+.rascadita-tlacua { display: block; height: var(--rascadita-alto-de-tlacua); width: auto; transform-origin: 50% 100%; }
 .rascadita-tlacua-festeja { animation: rascadita-festeja 0.6s 2; }
 .rascadita-tlacua-festeja-mucho { animation: rascadita-festeja 0.6s 4; }
 
-/* Bobby, de papel, del tamaño que tiene en los demás minijuegos (comun/minijuegos.css). Se acerca tantito a Don
-   Tlacua y queda delante de la punta de su cola, nunca de su cara ni de sus patas. Solo habla para decir el premio
-   en inglés. */
+/* Bobby, de papel, casi del alto de Don Tlacua, como en el Balero (comun/minijuegos.css). Va a su lado, sin
+   taparle nada (ni la cola). Solo habla para decir el premio en inglés. */
 .rascadita-bobby-lugar {
-  position: relative; z-index: 2; margin-right: -3cqw; pointer-events: none;
+  position: relative; z-index: 2; pointer-events: none;
   transform-origin: 50% 100%; animation: rascadita-respira 3s 0.8s ease-in-out infinite;
 }
-.rascadita-bobby { display: block; height: min(var(--mj-altura-del-primo), 15cqw); width: auto; transform-origin: 50% 100%; }
+.rascadita-bobby { display: block; height: calc(var(--rascadita-alto-de-tlacua) * var(--mj-primo-junto-al-vendedor)); width: auto; transform-origin: 50% 100%; }
 .rascadita-bobby-brinca { animation: rascadita-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* --- El boleto --- */
 /* Se ladea hacia donde está el dedo: rascadita/inclinacion.ts pone las dos variables de giro. Sin dedo encima
    se queda en su postura de descanso (los valores de aquí). */
 .rascadita-boleto {
-  --rascadita-ancho: min(42cqw, 104cqh); /* deja lugar a Bobby junto a Don Tlacua */
+  --rascadita-ancho: min(34cqw, 104cqh); /* deja lugar a Bobby junto a Don Tlacua */
   --rascadita-giro-a-los-lados: -7deg;
   --rascadita-giro-hacia-arriba: 6deg;
   position: relative;
@@ -110,7 +114,7 @@
 /* --- La tabla de premios --- */
 /* Un letrero parado, volteado tantito hacia el boleto. Las sombras de la derecha son su canto. */
 .rascadita-tabla {
-  --rascadita-celda: min(11cqw, 22cqh);
+  --rascadita-celda: min(10cqw, 22cqh);
   display: grid; grid-template-columns: repeat(2, var(--rascadita-celda)); gap: 8px; padding: 12px;
   background: var(--mj-papel); border: 5px solid var(--mj-tinta); border-radius: 24px;
   box-shadow: 8px 6px 0 #d8c9a8, 13px 9px 0 var(--mj-tinta);
