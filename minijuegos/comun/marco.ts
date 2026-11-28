@@ -107,6 +107,18 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   salir.setAttribute('aria-label', 'Salir');
   salir.addEventListener('click', () => terminar({ exito: false }), { signal: contexto.senal });
 
+  // Enter y Espacio sobre un botón del minijuego son para ese botón. Sin esto, los controles del motor (que
+  // escuchan en `window` para seguir diálogos y hablar con quien está cerca) le quitan la tecla con
+  // `preventDefault` y el botón nunca se activa: con teclado no se podría pagar ni tocar la palomita.
+  elemento.addEventListener(
+    'keydown',
+    (evento) => {
+      const esTeclaDeActivar = evento.key === 'Enter' || evento.key === ' ';
+      if (esTeclaDeActivar && evento.target instanceof HTMLButtonElement) evento.stopPropagation();
+    },
+    { signal: contexto.senal },
+  );
+
   // Si el motor cierra el minijuego (por ejemplo, al destruir el juego), se termina sin premio.
   contexto.senal.addEventListener('abort', () => terminar({ exito: false }), { once: true });
 

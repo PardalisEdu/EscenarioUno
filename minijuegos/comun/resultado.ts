@@ -8,6 +8,9 @@
 //
 // Si el minijuego pasa `palabras`, después de la frase cada cosa brinca y el primo la nombra en inglés.
 // La palomita para seguir funciona desde el principio: nadie tiene que esperar a que se diga todo.
+//
+// Para quien juega con teclado o con lector de pantalla, la tarjeta es un diálogo: la palomita recibe el foco
+// (Enter sigue sin buscarla) y lo que quedó detrás del velo no se puede alcanzar con Tab mientras se ve.
 
 import type { CambiosDeEstado, ValorDeEstado } from '../../motor.ts';
 import type { Marco } from './marco.ts';
@@ -54,6 +57,10 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
   const velo = crear('div', 'mj-velo', marco.contexto.elemento);
   const tarjeta = crear('div', 'mj-tarjeta', velo);
   tarjeta.classList.toggle('mj-tarjeta-premio', esPremio);
+  // El nombre del diálogo solo lo oye un lector de pantalla; en pantalla no se escribe nada.
+  tarjeta.setAttribute('role', 'dialog');
+  tarjeta.setAttribute('aria-modal', 'true');
+  tarjeta.setAttribute('aria-label', 'Lo que sacamos');
 
   // Pardi se asoma por la esquina, contento, para que la tarjeta se sienta una felicitación de alguien.
   const ventanita = crear('div', 'mj-tarjeta-pardi', tarjeta);
@@ -66,6 +73,10 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
   seguir.type = 'button';
   seguir.setAttribute('aria-label', 'Seguir');
   crearImagen(marco.contexto, 'item_palomita', 'mj-boton-dibujo', seguir);
+  const devolverLoDeAtras = apagarLoDeAtras(marco.contexto.elemento, velo);
+  // Con el foco en la palomita, Enter o Espacio siguen de inmediato; sin esto el foco se queda en el cuerpo de la
+  // página y hay que pasar con Tab por los botones que el velo tapa. Con dedo o ratón no se nota.
+  seguir.focus({ preventScroll: true });
 
   let yaSiguio = false;
   const tocoSeguir = new Promise<void>((seguirAdelante) => {
@@ -84,6 +95,7 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
 
   void celebrar();
   await tocoSeguir;
+  devolverLoDeAtras();
 
   async function celebrar(): Promise<void> {
     const voz = marco.decir(sacamos.frase);
@@ -96,6 +108,22 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
     // Ya se dijo todo: la palomita late para invitar a seguir.
     seguir.classList.add('mj-latir');
   }
+}
+
+/**
+ * Vuelve inertes (ni Tab ni lector de pantalla los alcanzan) los hermanos del velo: la franja, el área del juego y
+ * la equis de salir. Devuelve la función que los deja como estaban.
+ */
+function apagarLoDeAtras(contenedor: HTMLElement, velo: HTMLElement): () => void {
+  const apagados: HTMLElement[] = [];
+  for (const hijo of contenedor.children) {
+    if (hijo === velo || !(hijo instanceof HTMLElement) || hijo.inert) continue;
+    hijo.inert = true;
+    apagados.push(hijo);
+  }
+  return () => {
+    for (const elemento of apagados) elemento.inert = false;
+  };
 }
 
 /** Las tres estrellas, todavía vacías y un poco apagadas: se encienden las que se ganaron. */
