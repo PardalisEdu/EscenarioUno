@@ -1,7 +1,10 @@
 // Fase 3 de la verdulería: pagar y revisar el cambio.
 // El jugador entrega su billete y Doña Tepo pone el cambio en la charola, pero a propósito le falta
-// una moneda (la más chica del cambio correcto). El jugador cuenta las monedas tocándolas y contesta con
-// uno de dos botones con dibujo: «sí está completo» o «falta dinero».
+// una moneda (la más chica del cambio correcto). El jugador cuenta las monedas tocándolas y, cuando ya las contó
+// todas, contesta con uno de dos botones con dibujo: «sí está completo» o «falta dinero».
+//
+// Contar es lo importante: las respuestas no aparecen hasta que se tocaron todas las monedas. Si pasa un rato
+// sin que se toque nada, Doña Tepo lo vuelve a pedir con una frase corta (pocas veces, para no regañar).
 //
 // Nunca se regaña: si dice que está completo, la propia Doña Tepo se da cuenta y pone la moneda que faltaba.
 
@@ -11,7 +14,7 @@ import { crear, crearBotonConDibujo, crearImagen, esperar } from '../comun/pieza
 import { crearAviso } from './aviso.ts';
 import type { Charola } from './charola-del-cambio.ts';
 import { crearCharola } from './charola-del-cambio.ts';
-import { conMayusculaInicial } from './mayuscula-inicial.ts';
+import { conMayusculaInicial } from '../comun/mayuscula-inicial.ts';
 import { repartirEnPiezas } from './piezas-del-cambio.ts';
 import type { Puesto } from './puesto.ts';
 import { volar } from './volar.ts';
@@ -31,12 +34,22 @@ export interface PuestoParaCobrar {
 }
 
 const PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS = 600;
-const PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS = 2600;
+/** Lo menos que se espera a que Doña Tepo termine de hablar antes de poner la moneda que faltaba. */
+const PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS = 1200;
 const PAUSA_TRAS_PONER_LO_QUE_FALTABA_EN_MILISEGUNDOS = 900;
 const PAUSA_AL_COMPLETAR_EL_CAMBIO_EN_MILISEGUNDOS = 3800;
+/** Lo que se espera después de contar la última moneda para que se alcance a oír su número. */
+const PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS = 900;
+/** Tanto tiempo sin que se toque nada y Doña Tepo vuelve a pedir lo que falta. */
+const ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS = 6000;
+/** Cuántas veces lo recuerda, como mucho, en cada espera: más sonaría a regaño. */
+const RECORDATORIOS_MAXIMOS = 2;
 
-/** El dibujo que significa «el cambio» en el ticket y en la franja (no dice cuánto es: eso lo cuenta el jugador). */
-const DIBUJO_DE_LAS_MONEDAS = 'item_moneda10';
+/**
+ * El dibujo que significa «el cambio» en el ticket y en la franja: monedas apiladas sin número, porque
+ * cuánto es lo cuenta el jugador (una moneda de diez junto a «$15» diría que diez es quince).
+ */
+const DIBUJO_DE_LAS_MONEDAS = 'item_cambio';
 /** El dibujo del botón de «falta dinero»: una moneda con un signo de más. */
 const DIBUJO_DE_FALTA_DINERO = `
   <svg class="mj-boton-dibujo" viewBox="0 0 100 100" aria-hidden="true">
@@ -61,21 +74,28 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
   await entregarElBillete(marco, { puesto, voz, cuenta }, acciones);
   if (marco.senal.aborted) return false;
   ticket.classList.add('verduleria-ticket-pagado');
+  charola.mostrar();
   for (const valor of piezasDelPrincipio) {
     await esperar(PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS, marco.senal);
     charola.ponerPieza(valor);
     marco.sonar('sfx_moneda');
   }
 
-  puesto.indicar(
-    `Pagaste con ${numeroEnEspanol(cuenta.pagaCon)} y eran ${numeroEnEspanol(cuenta.precio)}. ` +
-      `Te deben dar ${numeroEnEspanol(cambio)} de cambio. Cuenta las monedas: ¿está completo?`,
-    [DIBUJO_DE_LAS_MONEDAS, 'item_palomita'],
-  );
-  const notoQueFaltaba = await preguntarSiEstaCompleto(marco, acciones);
+  const pideContar = '¡Toca las monedas para contarlas!';
+  puesto.indicar(`Te deben dar ${numeroEnEspanol(cambio)} de cambio. ${pideContar}`, [DIBUJO_DE_LAS_MONEDAS]);
+  await esperarRecordando(marco, { puesto, charola }, charola.alContarTodas(), pideContar);
   if (marco.senal.aborted) return false;
 
-  await completarElCambio(marco, { puesto, voz, charola }, { piezaQueFalta, notoQueFaltaba });
+  // Un respiro para que se oiga el último número antes de que Doña Tepo pregunte.
+  await esperar(PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS, marco.senal);
+  if (marco.senal.aborted) return false;
+  const pregunta = '¿Está completo?';
+  const respuesta = preguntarSiEstaCompleto(marco, acciones);
+  void puesto.hablarConTepo(pregunta);
+  const notoQueFaltaba = await esperarRecordando(marco, { puesto, charola }, respuesta, pregunta);
+  if (marco.senal.aborted) return false;
+
+  await completarElCambio(marco, { puesto, charola }, { piezaQueFalta, notoQueFaltaba });
   if (marco.senal.aborted) return notoQueFaltaba;
   charola.marcarComoCompleta();
   marco.sonar('sfx_bien');
@@ -130,6 +150,41 @@ async function entregarElBillete(marco: Marco, { puesto, cuenta }: PuestoParaCob
   billete.remove();
 }
 
+/**
+ * Espera a que termine `promesa`. Si mientras tanto pasa un rato sin que se toque ninguna moneda, Doña Tepo dice
+ * otra vez `recordatorio` (a lo más unas pocas veces). Termina también si el motor cierra el minijuego.
+ */
+async function esperarRecordando<Valor>(
+  marco: Marco,
+  { puesto, charola }: { puesto: Puesto; charola: Charola },
+  promesa: Promise<Valor>,
+  recordatorio: string,
+): Promise<Valor> {
+  const fin = new AbortController();
+  const senal = AbortSignal.any([marco.senal, fin.signal]);
+  let recordatoriosDichos = 0;
+  let momentoDelUltimoToque = performance.now();
+  charola.alTocar(() => (momentoDelUltimoToque = performance.now()), senal);
+
+  const recordar = async (): Promise<void> => {
+    while (!senal.aborted && recordatoriosDichos < RECORDATORIOS_MAXIMOS) {
+      await esperar(ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS, senal);
+      if (senal.aborted) return;
+      const sinTocarDesde = performance.now() - momentoDelUltimoToque;
+      if (sinTocarDesde < ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS) continue;
+      recordatoriosDichos += 1;
+      momentoDelUltimoToque = performance.now();
+      void puesto.hablarConTepo(recordatorio);
+    }
+  };
+  void recordar();
+  try {
+    return await promesa;
+  } finally {
+    fin.abort();
+  }
+}
+
 /** Pone los dos botones de respuesta y espera a que se toque uno. Devuelve `true` si fue el de «falta dinero». */
 async function preguntarSiEstaCompleto(marco: Marco, acciones: HTMLElement): Promise<boolean> {
   const respuesta = crearAviso<boolean>(marco.senal, false);
@@ -154,17 +209,16 @@ async function preguntarSiEstaCompleto(marco: Marco, acciones: HTMLElement): Pro
 /** Doña Tepo contesta, pone la pieza que faltaba y se cuenta todo el cambio en voz alta. */
 async function completarElCambio(
   marco: Marco,
-  { puesto, voz, charola }: { puesto: Puesto; voz: VozEnDosIdiomas; charola: Charola },
+  { puesto, charola }: { puesto: Puesto; charola: Charola },
   { piezaQueFalta, notoQueFaltaba }: { piezaQueFalta: number; notoQueFaltaba: boolean },
 ): Promise<void> {
-  puesto.brincarConTepo();
+  let frase = '¡Ay, mis orejas! Me faltó una moneda.';
   if (notoQueFaltaba) {
     marco.sonar('sfx_bien');
-    voz.decir(`¡Qué buen ojo! Me faltaban ${decirPesos(piezaQueFalta)}.`);
-  } else {
-    voz.decir('¡Ay, espera! Me faltó una moneda.');
+    frase = `¡Qué buen ojo! Me faltaban ${decirPesos(piezaQueFalta)}.`;
   }
-  await esperar(PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS, marco.senal);
+  // Se espera a que termine de decirlo, pero sin quedarse colgado si la voz no avisa: lo que tarde más.
+  await Promise.all([puesto.hablarConTepo(frase), esperar(PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS, marco.senal)]);
   if (marco.senal.aborted) return;
 
   charola.ponerPieza(piezaQueFalta);
