@@ -216,14 +216,17 @@ function registrar<Funcion>(
   senales: readonly (AbortSignal | undefined)[],
 ): () => void {
   const registro = { funcion };
+  // Al quitarse, también se dejan de escuchar las señales: si no, cada espera dejaría un oyente en `cierre`.
+  const baja = new AbortController();
   const quitar = (): void => {
+    baja.abort();
     const lugar = lista.indexOf(registro);
     if (lugar >= 0) lista.splice(lugar, 1);
   };
   if (senales.some((senal) => senal?.aborted)) return quitar;
   lista.push(registro);
   for (const senal of senales) {
-    senal?.addEventListener('abort', quitar, { once: true });
+    senal?.addEventListener('abort', quitar, { once: true, signal: baja.signal });
   }
   return quitar;
 }

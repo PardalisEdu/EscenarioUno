@@ -10,7 +10,7 @@ const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 /**
  * Llama a `alAvanzar` en cada cuadro con el avance (de 0 a 1) y termina cuando llega a 1.
- * Si `senal` (si no se da, la del reloj) se dispara antes, deja de pedir cuadros y termina de inmediato.
+ * Si `senal` o la señal del reloj se disparan antes, deja de pedir cuadros y termina de inmediato.
  */
 export function animarDurante(
   reloj: RelojDelJuego,
@@ -30,7 +30,9 @@ export function animarDurante(
       fin.abort();
       terminar();
     };
+    // También se escucha la del reloj: al cerrarse el minijuego ya no llegan cuadros, y la promesa quedaría colgada.
     senal.addEventListener('abort', terminarYa, { once: true, signal: fin.signal });
+    reloj.senal.addEventListener('abort', terminarYa, { once: true, signal: fin.signal });
     reloj.enCadaCuadro((segundos) => {
       milisegundosQuePasaron += segundos * MILISEGUNDOS_POR_SEGUNDO;
       const avance = Math.min(1, milisegundosQuePasaron / duracionEnMilisegundos);

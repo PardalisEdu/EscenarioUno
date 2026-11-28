@@ -14,7 +14,7 @@ export type RelojDelJuego = Pick<ContextoDeMinijuego, 'senal' | 'enCadaCuadro'>;
 
 /**
  * Termina cuando pasan `milisegundos` de tiempo de juego (los de la pausa no cuentan), o en cuanto se dispara
- * `senal` (si no se da, la del reloj). Nunca rechaza.
+ * `senal` o la señal del reloj (al cerrarse el minijuego). Nunca rechaza.
  */
 export function esperarEnElJuego(reloj: RelojDelJuego, milisegundos: number, senal: AbortSignal = reloj.senal): Promise<void> {
   return new Promise((terminar) => {
@@ -23,13 +23,15 @@ export function esperarEnElJuego(reloj: RelojDelJuego, milisegundos: number, sen
       return;
     }
     let segundosQueFaltan = milisegundos / MILISEGUNDOS_POR_SEGUNDO;
-    // Al terminar (por tiempo o por la señal) se dejan de pedir cuadros y de escuchar la señal.
+    // Al terminar (por tiempo o por una señal) se dejan de pedir cuadros y de escuchar las señales.
     const fin = new AbortController();
     const terminarYa = (): void => {
       fin.abort();
       terminar();
     };
+    // También se escucha la del reloj: al cerrarse el minijuego ya no llegan cuadros, y la espera quedaría colgada.
     senal.addEventListener('abort', terminarYa, { once: true, signal: fin.signal });
+    reloj.senal.addEventListener('abort', terminarYa, { once: true, signal: fin.signal });
     reloj.enCadaCuadro((segundos) => {
       segundosQueFaltan -= segundos;
       if (segundosQueFaltan <= 0) terminarYa();
