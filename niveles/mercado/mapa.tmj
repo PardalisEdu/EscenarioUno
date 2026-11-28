@@ -891,7 +891,7 @@
      "name": "Maceta 1",
      "type": "parado",
      "x": 4180,
-     "y": 2335,
+     "y": 2525,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -909,7 +909,7 @@
      "name": "Cajas 1",
      "type": "parado",
      "x": 2990,
-     "y": 2320,
+     "y": 2440,
      "width": 200,
      "height": 40,
      "rotation": 0,
@@ -926,8 +926,8 @@
      "id": 70,
      "name": "Maceta 2",
      "type": "parado",
-     "x": 3600,
-     "y": 2360,
+     "x": 3330,
+     "y": 2450,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -945,7 +945,7 @@
      "name": "Cajas 2",
      "type": "parado",
      "x": 3060,
-     "y": 2240,
+     "y": 2400,
      "width": 200,
      "height": 40,
      "rotation": 0,
@@ -963,7 +963,7 @@
      "name": "Maceta 3",
      "type": "parado",
      "x": 120,
-     "y": 2335,
+     "y": 2525,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -1003,7 +1003,7 @@
      "visible": true,
      "width": 80,
      "x": 2900,
-     "y": 2310,
+     "y": 2425,
      "properties": [
       {
        "name": "asset",
@@ -1074,7 +1074,7 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 4115,
+     "x": 4105,
      "y": 332,
      "properties": [
       {
@@ -1152,7 +1152,7 @@
      "visible": true,
      "width": 280,
      "x": 1420,
-     "y": 2280,
+     "y": 2420,
      "properties": [
       {
        "name": "asset",
@@ -1193,7 +1193,7 @@
      "visible": true,
      "width": 240,
      "x": 2640,
-     "y": 2300,
+     "y": 2420,
      "properties": [
       {
        "name": "asset",
@@ -1211,7 +1211,7 @@
      "visible": true,
      "width": 90,
      "x": 1305,
-     "y": 2290,
+     "y": 2425,
      "properties": [
       {
        "name": "asset",
@@ -1228,8 +1228,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3560,
-     "y": 2240,
+     "x": 4115,
+     "y": 2450,
      "properties": [
       {
        "name": "asset",
@@ -1246,8 +1246,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3420,
-     "y": 2250,
+     "x": 4115,
+     "y": 2330,
      "properties": [
       {
        "name": "asset",
@@ -1264,8 +1264,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 3270,
-     "y": 2260,
+     "x": 4120,
+     "y": 2210,
      "properties": [
       {
        "name": "asset",
@@ -1282,8 +1282,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 2030,
-     "y": 2330,
+     "x": 170,
+     "y": 2270,
      "properties": [
       {
        "name": "asset",
@@ -1318,8 +1318,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 1180,
-     "y": 2300,
+     "x": 165,
+     "y": 2400,
      "properties": [
       {
        "name": "asset",
@@ -1337,7 +1337,7 @@
      "visible": true,
      "width": 110,
      "x": 470,
-     "y": 2280,
+     "y": 2420,
      "properties": [
       {
        "name": "asset",
@@ -1359,8 +1359,8 @@
      "type": "parado",
      "visible": true,
      "width": 440,
-     "x": 3700,
-     "y": 2330,
+     "x": 3480,
+     "y": 2440,
      "properties": [
       {
        "name": "asset",
@@ -1377,8 +1377,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 2555,
-     "y": 2280,
+     "x": 2540,
+     "y": 2420,
      "properties": [
       {
        "name": "asset",
@@ -1509,7 +1509,7 @@
      "visible": true,
      "width": 40,
      "x": 40,
-     "y": 2335,
+     "y": 2525,
      "properties": [
       {
        "name": "asset",
@@ -1527,7 +1527,7 @@
      "visible": true,
      "width": 40,
      "x": 4320,
-     "y": 2335,
+     "y": 2525,
      "properties": [
       {
        "name": "asset",
@@ -1599,7 +1599,7 @@
      "visible": true,
      "width": 150,
      "x": 230,
-     "y": 2330,
+     "y": 2520,
      "properties": [
       {
        "name": "asset",
@@ -1617,7 +1617,7 @@
      "visible": true,
      "width": 150,
      "x": 4025,
-     "y": 2330,
+     "y": 2520,
      "properties": [
       {
        "name": "asset",
@@ -1827,6 +1827,42 @@
        "name": "visibleCuando",
        "type": "string",
        "value": "tengo chiles"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 147,
+     "name": "Arbusto del camino a la izquierda",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 270,
+     "y": 1555,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 148,
+     "name": "Arbusto del camino a la derecha",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 3980,
+     "y": 1555,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
       }
      ]
     }
@@ -2769,7 +2805,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 147,
+ "nextobjectid": 149,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",

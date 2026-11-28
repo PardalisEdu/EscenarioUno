@@ -101,10 +101,13 @@ Con esta cámara, una figura de 2.5 m se ve enorme y cortada por abajo cuando Pa
   empieza el piso (y < 352): Pardi siempre pasa por delante de ellos.
 - **Arriba del parque** (entre el pasillo y el camino de en medio) solo hay cosas bajitas: arbustos, una banca vacía,
   la fuente y los jardines. Así la orilla de abajo del pasillo queda limpia.
-- **La gente del parque** está en la fila de hasta abajo, junto a la orilla del piso. Sus puntos de diálogo van
-  delante de ella, para que se vea detrás de los primos.
+- **La gente del parque** está en la fila de hasta abajo, fuera del piso (y ≥ 2400), para que desde el camino de
+  en medio ni siquiera asome. Sus puntos de diálogo van en la orilla del piso, a un lado de cada quien, y así se
+  ven los tres. Más arriba (y < 2400) la gente alta sí asoma enorme por abajo de la pantalla al caminar por el
+  camino. No se puede bajar la orilla del piso: con Pardi más abajo de y≈2390, la cámara ve más allá del suelo.
 - **A los lados del parque** el piso es más angosto (3 m menos de cada lado) para que Pardi no llegue junto a los
-  árboles; unos arbustos marcan dónde termina.
+  árboles; unos arbustos marcan dónde termina, también en las puntas del camino de en medio. En esas franjas
+  de pasto, lejos de donde se camina, está la gente que no cupo en la fila (la familia del día de campo y dos niñas).
 
 ## Figuras con volumen (en los minijuegos)
 
