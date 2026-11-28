@@ -139,15 +139,18 @@
 /* --- El confeti --- */
 .rascadita-confeti { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .rascadita-papelito {
-  position: absolute; top: -6cqh; width: 16px; height: 24px; border: 3px solid var(--mj-tinta); border-radius: 5px;
-  animation: rascadita-cae-confeti 2.2s ease-in forwards;
+  position: absolute; top: 14px; width: 16px; height: 24px; border: 3px solid var(--mj-tinta); border-radius: 5px;
+  animation: rascadita-cae-confeti 2.2s ease-in both; /* `both`: invisible mientras espera su turno */
 }
 .rascadita-papelito:nth-child(3n) { width: 20px; height: 20px; border-radius: 50%; }
 
+/* La escena recorta lo que se sale por arriba (ahí empieza la franja de indicaciones): por eso cada papelito
+   nace adentro y transparente, y se aparece mientras baja, en vez de verse cortado por una orilla invisible. */
 @keyframes rascadita-cae-confeti {
-  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  0% { transform: translateY(0) rotate(var(--rascadita-giro-inicial, 0deg)); opacity: 0; }
+  8% { opacity: 1; }
   85% { opacity: 1; }
-  100% { transform: translateY(115cqh) rotate(540deg); opacity: 0; }
+  100% { transform: translateY(115cqh) rotate(calc(var(--rascadita-giro-inicial, 0deg) + 540deg)); opacity: 0; }
 }
 /* La viruta brinca hacia donde le tocó y luego cae. Las tres variables las pone virutas.ts. */
 @keyframes rascadita-salta-viruta {

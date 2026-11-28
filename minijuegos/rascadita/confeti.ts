@@ -22,7 +22,9 @@ export function lanzarConfeti(marco: Marco, padre: HTMLElement, papelitos = PAPE
     papelito.style.background = color;
     papelito.style.left = `${enteroAlAzar(0, 100)}%`;
     papelito.style.animationDelay = `${enteroAlAzar(0, RETRASO_MAXIMO_EN_MILISEGUNDOS)}ms`;
-    papelito.style.rotate = `${enteroAlAzar(0, GIRO_MAXIMO_EN_GRADOS)}deg`;
+    // El giro va en una variable que usa la animación DESPUÉS de bajar: con `rotate` el papelito giraría antes y
+    // «bajar» apuntaría a cualquier lado (algunos subían y se cortaban en la orilla de arriba).
+    papelito.style.setProperty('--rascadita-giro-inicial', `${enteroAlAzar(0, GIRO_MAXIMO_EN_GRADOS)}deg`);
     papelito.addEventListener(
       'animationend',
       () => {
