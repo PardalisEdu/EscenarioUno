@@ -613,7 +613,7 @@
      "id": 53,
      "name": "Letrero de casa",
      "type": "parado",
-     "x": 170,
+     "x": 230,
      "y": 300,
      "width": 30,
      "height": 30,
@@ -624,24 +624,6 @@
        "name": "asset",
        "type": "string",
        "value": "letrero_casa"
-      }
-     ]
-    },
-    {
-     "id": 54,
-     "name": "Flecha a casa",
-     "type": "plano",
-     "x": 150,
-     "y": 560,
-     "width": 200,
-     "height": 120,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "asset",
-       "type": "string",
-       "value": "flecha_piso"
       }
      ]
     },
@@ -926,7 +908,7 @@
      "id": 69,
      "name": "Cajas 1",
      "type": "parado",
-     "x": 1560,
+     "x": 1070,
      "y": 1030,
      "width": 200,
      "height": 40,
@@ -944,7 +926,7 @@
      "id": 70,
      "name": "Maceta 2",
      "type": "parado",
-     "x": 2420,
+     "x": 2680,
      "y": 1030,
      "width": 110,
      "height": 40,
@@ -962,7 +944,7 @@
      "id": 71,
      "name": "Cajas 2",
      "type": "parado",
-     "x": 3180,
+     "x": 3390,
      "y": 1030,
      "width": 200,
      "height": 40,
@@ -980,7 +962,7 @@
      "id": 72,
      "name": "Maceta 3",
      "type": "parado",
-     "x": 4040,
+     "x": 4150,
      "y": 1030,
      "width": 110,
      "height": 40,
@@ -1092,7 +1074,7 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3960,
+     "x": 4060,
      "y": 370,
      "properties": [
       {
@@ -1110,7 +1092,7 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 4065,
+     "x": 4160,
      "y": 385,
      "properties": [
       {
@@ -1413,7 +1395,7 @@
     {
      "height": 30,
      "id": 108,
-     "name": "Árbol izquierdo 1",
+     "name": "Arbusto de la orilla izquierda",
      "rotation": 0,
      "type": "parado",
      "visible": true,
@@ -1424,14 +1406,14 @@
       {
        "name": "asset",
        "type": "string",
-       "value": "arbol"
+       "value": "arbusto"
       }
      ]
     },
     {
      "height": 30,
      "id": 109,
-     "name": "Árbol derecho 1",
+     "name": "Arbusto de la orilla derecha",
      "rotation": 0,
      "type": "parado",
      "visible": true,
@@ -1442,7 +1424,7 @@
       {
        "name": "asset",
        "type": "string",
-       "value": "arbol"
+       "value": "arbusto"
       }
      ]
     },
@@ -1562,7 +1544,7 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 325,
+     "x": 150,
      "y": 1010,
      "properties": [
       {
@@ -1580,7 +1562,7 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 2725,
+     "x": 3020,
      "y": 1010,
      "properties": [
       {
@@ -1598,7 +1580,7 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 3725,
+     "x": 3880,
      "y": 1010,
      "properties": [
       {
@@ -1641,6 +1623,98 @@
        "name": "asset",
        "type": "string",
        "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "name": "Letrero de verduras",
+     "type": "colgado",
+     "x": 580,
+     "y": 205,
+     "width": 120,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 230
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "letrero_verduras"
+      }
+     ]
+    },
+    {
+     "id": 132,
+     "name": "Letrero de tostadas",
+     "type": "colgado",
+     "x": 1380,
+     "y": 205,
+     "width": 120,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 230
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "letrero_tostadas"
+      }
+     ]
+    },
+    {
+     "id": 133,
+     "name": "Letrero de maiz",
+     "type": "colgado",
+     "x": 2140,
+     "y": 205,
+     "width": 120,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 230
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "letrero_maiz"
+      }
+     ]
+    },
+    {
+     "id": 134,
+     "name": "Letrero de chiles",
+     "type": "colgado",
+     "x": 3300,
+     "y": 205,
+     "width": 120,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 230
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "letrero_chiles"
       }
      ]
     }
@@ -1912,8 +1986,8 @@
      "id": 9,
      "name": "frente_verduras",
      "type": "punto",
-     "x": 570,
-     "y": 390,
+     "x": 525,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1924,8 +1998,8 @@
      "id": 10,
      "name": "primo_verduras",
      "type": "punto",
-     "x": 720,
-     "y": 410,
+     "x": 765,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1936,8 +2010,8 @@
      "id": 14,
      "name": "frente_aguas",
      "type": "punto",
-     "x": 970,
-     "y": 390,
+     "x": 925,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1948,8 +2022,8 @@
      "id": 15,
      "name": "primo_aguas",
      "type": "punto",
-     "x": 1120,
-     "y": 410,
+     "x": 1165,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1960,8 +2034,8 @@
      "id": 19,
      "name": "frente_tostadas",
      "type": "punto",
-     "x": 1370,
-     "y": 390,
+     "x": 1325,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1972,8 +2046,8 @@
      "id": 20,
      "name": "primo_tostadas",
      "type": "punto",
-     "x": 1520,
-     "y": 410,
+     "x": 1565,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1984,8 +2058,8 @@
      "id": 24,
      "name": "frente_rascaditas",
      "type": "punto",
-     "x": 1750,
-     "y": 390,
+     "x": 1705,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -1996,8 +2070,8 @@
      "id": 25,
      "name": "primo_rascaditas",
      "type": "punto",
-     "x": 1900,
-     "y": 410,
+     "x": 1945,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2008,8 +2082,8 @@
      "id": 29,
      "name": "frente_maiz",
      "type": "punto",
-     "x": 2130,
-     "y": 390,
+     "x": 2085,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2020,8 +2094,8 @@
      "id": 30,
      "name": "primo_maiz",
      "type": "punto",
-     "x": 2280,
-     "y": 410,
+     "x": 2325,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2032,8 +2106,8 @@
      "id": 34,
      "name": "frente_vidente",
      "type": "punto",
-     "x": 2910,
-     "y": 390,
+     "x": 2865,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2044,8 +2118,8 @@
      "id": 35,
      "name": "primo_vidente",
      "type": "punto",
-     "x": 3060,
-     "y": 410,
+     "x": 3105,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2056,8 +2130,8 @@
      "id": 39,
      "name": "frente_chiles",
      "type": "punto",
-     "x": 3290,
-     "y": 390,
+     "x": 3245,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2068,8 +2142,8 @@
      "id": 40,
      "name": "primo_chiles",
      "type": "punto",
-     "x": 3440,
-     "y": 410,
+     "x": 3485,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2081,7 +2155,7 @@
      "name": "frente_flores",
      "type": "punto",
      "x": 3690,
-     "y": 390,
+     "y": 430,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2092,8 +2166,8 @@
      "id": 44,
      "name": "primo_flores",
      "type": "punto",
-     "x": 3840,
-     "y": 410,
+     "x": 4000,
+     "y": 442,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2471,7 +2545,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 131,
+ "nextobjectid": 135,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",
