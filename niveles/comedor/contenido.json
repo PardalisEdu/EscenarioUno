@@ -3,19 +3,21 @@
     "id": "comedor",
     "titulo": "El pozole en familia",
     "personajes": {
-      "pardi": { "idioma": "es", "sprite": "spr_pardi" },
-      "mama": { "idioma": "es", "sprite": "mama_olla" },
-      "bobby": { "idioma": "en", "sprite": "spr_bobby" }
+      "pardi": { "idioma": "es", "sprite": "spr_pardi", "voz": { "tono": 1.35, "velocidad": 1 } },
+      "mama": { "idioma": "es", "sprite": "mama_olla", "voz": { "tono": 1.05, "velocidad": 0.95 } },
+      "bobby": { "idioma": "en", "sprite": "spr_bobby", "voz": { "tono": 1.25, "velocidad": 0.92 } }
     }
   },
   "mundo": {
     "camara": { "distancia": 11, "altura": 3.8, "giro": 0 },
+    "franjas": "delgadas",
     "sonidos": { "musica": "mus_fiesta" },
     "planos": {
       "plano_mesa": { "mira": "centro_comedor", "distancia": 10.5, "altura": 3.4, "giro": 0 },
       "plano_entrada": { "mira": "mama_llega", "distancia": 9.5, "altura": 2.6, "giro": 10 },
       "plano_primos": { "mira": "centro_primos", "distancia": 12.5, "altura": 2.0, "giro": -6 },
       "plano_final": { "mira": "centro_comedor", "distancia": 13.5, "altura": 3.0, "giro": 0 },
+      "plano_foto": { "mira": "ver_foto", "distancia": 13.5, "altura": 2.8, "giro": 0 },
       "plano_flor": { "mira": "frente_mama", "distancia": 10, "altura": 1.4, "giro": 12 }
     },
     "fondo": "#3a2410"
@@ -67,6 +69,34 @@
           "reacciona": { "pardi": "pardi_feliz", "bobby": "bobby_feliz" }
         },
         {
+          "cuando": "estrellas >= 2",
+          "dice": [
+            {
+              "dice": "mama",
+              "texto": "¡Y además juntaron {estrellas} estrellas! ¡Qué orgullo!",
+              "audio": "vo_mama_estrellas",
+              "reacciona": {
+                "pardi": "pardi_feliz",
+                "bobby": "bobby_feliz"
+              }
+            }
+          ]
+        },
+        {
+          "cuando": "estrellas = 1",
+          "dice": [
+            {
+              "dice": "mama",
+              "texto": "¡Y además juntaron una estrella! ¡Qué orgullo!",
+              "audio": "vo_mama_una_estrella",
+              "reacciona": {
+                "pardi": "pardi_feliz",
+                "bobby": "bobby_feliz"
+              }
+            }
+          ]
+        },
+        {
           "cuando": "tengo flor",
           "dice": [
             { "anima": "pardi", "con": "pardi_flor", "repite": true },
@@ -95,14 +125,172 @@
           ]
         },
         {
-          "cuando": "tengo premio",
+          "cuando": "premio = pizarron",
           "dice": [
             {
               "dice": "pardi",
-              "texto": "¡Y me gané un premio en la rascadita!",
-              "audio": "vo_pardi_premio",
+              "texto": "¡Y en la rascadita me saqué el premio mayor: un pizarrón!",
+              "audio": "vo_pardi_premio_pizarron",
               "con": "pardi_feliz",
-              "reacciona": { "bobby": "bobby_feliz" }
+              "reacciona": {
+                "bobby": "bobby_feliz"
+              }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Blackboard!",
+              "trad": "¡Pizarrón!",
+              "en": "blackboard",
+              "es": "pizarrón",
+              "audio": "vo_bobby_blackboard",
+              "con": "bobby_feliz",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            },
+            {
+              "dice": "mama",
+              "texto": "¡El premio mayor! ¡Qué suerte tienes, mijo!",
+              "audio": "vo_mama_premio_mayor",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            }
+          ]
+        },
+        {
+          "cuando": "premio = trompo",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y en la rascadita me gané un trompo!",
+              "audio": "vo_pardi_premio_trompo",
+              "con": "pardi_feliz",
+              "reacciona": {
+                "bobby": "bobby_feliz"
+              }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Spinning top!",
+              "trad": "¡Trompo!",
+              "en": "spinning top",
+              "es": "trompo",
+              "audio": "vo_bobby_spinning_top",
+              "con": "bobby_feliz",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            },
+            {
+              "dice": "mama",
+              "texto": "¡Luego me enseñas a bailarlo!",
+              "audio": "vo_mama_premio_trompo",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            }
+          ]
+        },
+        {
+          "cuando": "premio = canica",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y en la rascadita me gané una canica!",
+              "audio": "vo_pardi_premio_canica",
+              "con": "pardi_feliz",
+              "reacciona": {
+                "bobby": "bobby_feliz"
+              }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Marble!",
+              "trad": "¡Canica!",
+              "en": "marble",
+              "es": "canica",
+              "audio": "vo_bobby_marble",
+              "con": "bobby_feliz",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            },
+            {
+              "dice": "mama",
+              "texto": "¡Qué bonita! Brilla como una estrellita.",
+              "audio": "vo_mama_premio_canica",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            }
+          ]
+        },
+        {
+          "cuando": "premio = dulce",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y en la rascadita me gané un dulce!",
+              "audio": "vo_pardi_premio_dulce",
+              "con": "pardi_feliz",
+              "reacciona": {
+                "bobby": "bobby_feliz"
+              }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Candy!",
+              "trad": "¡Dulce!",
+              "en": "candy",
+              "es": "dulce",
+              "audio": "vo_bobby_candy",
+              "con": "bobby_feliz",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            },
+            {
+              "dice": "mama",
+              "texto": "¡Mmm! Pero ese va después del pozole, ¿eh?",
+              "audio": "vo_mama_premio_dulce",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            }
+          ]
+        },
+        {
+          "cuando": "premio = globo",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y en la rascadita me gané un globo! ¡Lo inflé yo solito!",
+              "audio": "vo_pardi_premio_globo",
+              "con": "pardi_feliz",
+              "reacciona": {
+                "bobby": "bobby_feliz"
+              }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Balloon!",
+              "trad": "¡Globo!",
+              "en": "balloon",
+              "es": "globo",
+              "audio": "vo_bobby_balloon",
+              "con": "bobby_feliz",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
+            },
+            {
+              "dice": "mama",
+              "texto": "¡Qué fuerte soplas, mijo!",
+              "audio": "vo_mama_premio_globo",
+              "reacciona": {
+                "pardi": "pardi_feliz"
+              }
             }
           ]
         },
@@ -184,7 +372,42 @@
         { "dice": "pardi", "texto": "¡Provechooo!", "audio": "vo_pardi_provecho", "con": "pardi_feliz" },
         { "dice": "bobby", "texto": "Yummy!", "audio": "vo_bobby_yummy2", "con": "bobby_feliz" },
         { "juntos": [{ "efecto": "confeti" }, { "sonido": "sfx_bien" }] },
-        { "espera": 2 },
+        { "espera": 1 },
+        { "anima": "pardi", "con": "spr_pardi", "repite": true },
+        { "anima": "bobby", "con": "spr_bobby", "repite": true },
+        { "mira": "mama", "hacia": "pardi" },
+        {
+          "dice": "mama",
+          "texto": "¡Antes de comer, una foto de la familia! ¡Todos juntos!",
+          "audio": "vo_mama_foto"
+        },
+        {
+          "juntos": [
+            { "camina": "foto_pardi", "quien": "pardi" },
+            { "camina": "foto_bobby", "quien": "bobby" },
+            { "camina": "foto_mama", "quien": "mama" },
+            { "camara": "plano_foto", "duracion": 1.6 }
+          ]
+        },
+        { "mira": "pardi", "hacia": "ver_foto" },
+        { "mira": "bobby", "hacia": "ver_foto" },
+        { "mira": "mama", "hacia": "ver_foto" },
+        {
+          "dice": "bobby",
+          "texto": "Smile!",
+          "trad": "¡Sonrían!",
+          "en": "smile",
+          "es": "sonríe",
+          "audio": "vo_bobby_smile",
+          "con": "bobby_feliz",
+          "reacciona": { "pardi": "pardi_feliz" }
+        },
+        { "anima": "pardi", "con": "pardi_feliz", "repite": true },
+        { "anima": "bobby", "con": "bobby_feliz", "repite": true },
+        { "dice": "pardi", "texto": "¡Todos digan... pozoleee!", "audio": "vo_pardi_digan_pozole" },
+        { "espera": 0.4 },
+        { "efecto": "destello", "sonido": "sfx_camara" },
+        { "espera": 1.6 },
         { "fundido": "cerrar", "duracion": 1.8 },
         { "sale": "Fin" }
       ]
