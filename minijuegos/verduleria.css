@@ -144,6 +144,10 @@
 .verduleria-pieza:not(.verduleria-pieza-billete) .verduleria-pieza-dibujo { filter: drop-shadow(0 5px 0 var(--mj-canto, #c58f1c)) drop-shadow(0 3px 0 var(--mj-tinta)); }
 /* Una pieza ya contada se levanta y se rodea de blanco. */
 .verduleria-pieza-contada { transform: translateY(-6px); box-shadow: 0 0 0 6px #fff6e0, 0 0 0 10px var(--mj-tinta); }
+/* Contada y con el foco: su anillo y, por fuera, el del foco (comun/minijuegos.css), para no perder ninguno. */
+.mj .verduleria-pieza-contada:focus-visible {
+  outline: none; box-shadow: 0 0 0 6px #fff6e0, 0 0 0 10px var(--mj-tinta), 0 0 0 15px #fff, 0 0 0 20px var(--mj-tinta);
+}
 /* La que falta por contar late, para que se note sin leer que hay que tocarla. Usa `scale` (no `transform`)
    para no pelearse con la animación de llegar ni con la de brincar. */
 .verduleria-latir { animation: verduleria-latir 1.1s ease-in-out infinite; }
@@ -176,6 +180,9 @@
   .verduleria-latir, .verduleria-pieza.verduleria-llega.verduleria-latir { animation: none; }
   /* Sin latir, la pieza por contar se distingue con un anillo amarillo quieto. */
   .verduleria-latir { box-shadow: 0 0 0 6px var(--mj-acento), 0 0 0 10px var(--mj-tinta); }
+  .mj .verduleria-latir:focus-visible {
+    outline: none; box-shadow: 0 0 0 6px var(--mj-acento), 0 0 0 10px var(--mj-tinta), 0 0 0 15px #fff, 0 0 0 20px var(--mj-tinta);
+  }
 }
 
 /* Pantallas bajitas (un teléfono acostado): la hojita se hace más chica para no tapar los huacales. */

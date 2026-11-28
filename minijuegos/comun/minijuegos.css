@@ -35,7 +35,11 @@
 .mj * { box-sizing: border-box; }
 .mj img { display: block; pointer-events: none; }
 .mj button { font: inherit; color: inherit; cursor: pointer; padding: 0; }
-.mj button:focus-visible { outline: 5px solid #fff; outline-offset: 3px; }
+/* El anillo del foco es de dos tonos, blanco entre dos rayas del café de los contornos: se ve igual sobre el mantel
+   claro de la verdulería que sobre un fondo morado. El café de adentro se junta con la orilla del botón y el de
+   afuera lo cierra (la sombra de 11px cubre también la sombra de abajo de los botones redondos, que queda adentro).
+   Un minijuego cuyo botón ya lleva un anillo propio (Cartas, las monedas que se cuentan) lo junta con este. */
+.mj button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 11px var(--mj-tinta); }
 /* La palomita de la tarjeta, al aparecer, espera un momento antes de aceptar un toque (resultado.ts). */
 .mj-tarjeta-seguir { transition: opacity 0.25s; }
 .mj-tarjeta-seguir-esperando { opacity: 0.55; }
