@@ -47,6 +47,11 @@ export interface LoQueSacamos {
   readonly cosas: readonly string[];
   /** Lo que se dice al mostrar la tarjeta. */
   readonly frase: string;
+  /**
+   * La clave del audio grabado de `frase` (`vo_<quien>_…`): dice quién la dice, para que se oiga con su voz
+   * (por ejemplo, el vendedor que entrega lo que se compró). Sin ella la dice el narrador.
+   */
+  readonly claveDeLaFrase?: string;
   /** El nombre en inglés de cada cosa, en el mismo orden que `cosas`. Se dicen, no se escriben. */
   readonly palabras?: readonly string[];
 }
@@ -98,7 +103,7 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
   devolverLoDeAtras();
 
   async function celebrar(): Promise<void> {
-    const voz = marco.decir(sacamos.frase);
+    const voz = marco.decir(sacamos.frase, 'es', sacamos.claveDeLaFrase);
     await llenarEstrellas(marco, estrellas, sacamos.estrellas, sigueLaCelebracion);
     if (!sigueLaCelebracion()) return;
     soltarConfeti(marco, velo);
@@ -182,9 +187,18 @@ async function nombrarEnIngles(
     if (!sigue()) return;
     animar(cosa, 'mj-cosa-nombrada');
     marco.sonar('sfx_pop', { tono: tonoDeLaRacha(indice) });
-    await marco.decir(palabra, 'en');
+    await marco.decir(palabra, 'en', claveDeBobby(palabra));
     if (!sigue()) return;
   }
+}
+
+/**
+ * La clave de la voz grabada de Bobby para una palabra: «spinning top» → `vo_bobby_spinning_top`.
+ * La clave lleva la palabra para que quien grabe sepa cuál es.
+ */
+function claveDeBobby(palabra: string): string {
+  const palabraEnLaClave = palabra.toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
+  return `vo_bobby_${palabraEnLaClave}`;
 }
 
 /** Unos papelitos de colores que caen sobre la tarjeta. Cada uno se quita solo al terminar de caer. */

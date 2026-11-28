@@ -67,7 +67,7 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
   void aparecer(gancho, marco.senal);
   const senalDelAro = crearSenalDelAro(elegida.aro);
   puesto.escena3d.mundo.add(senalDelAro);
-  marco.indicar('Toma el gancho: engancha la bolsa y bájala despacito hasta tu bolsa del mandado.', ['item_bolsa']);
+  marco.indicar('Toma el gancho: engancha la bolsa y bájala despacito hasta tu bolsa del mandado.', ['item_bolsa'], { clave: 'vo_armando_toma_el_gancho' });
 
   // Esta señal apaga lo que solo sirve mientras se usa el gancho (el dedo, las flechas, cada cuadro).
   const fin = new AbortController();
@@ -100,7 +100,7 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
         elegida.tomada = true;
         senalDelAro.removeFromParent();
         marco.sonar('sfx_pop');
-        void marco.decir('¡La tienes! Ahora bájala despacito.');
+        void marco.decir('¡La tienes! Ahora bájala despacito.', 'es', 'vo_armando_la_tienes');
         return;
       }
 

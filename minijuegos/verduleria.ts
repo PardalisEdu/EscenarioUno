@@ -49,6 +49,7 @@ export const Verduleria: Minijuego = (contexto) => {
       estrellas,
       cosas: CLAVES_DE_LA_LISTA,
       frase: '¡Ya tenemos las verduras para el pozole!',
+      claveDeLaFrase: 'vo_pardi_ya_tenemos_las_verduras',
       palabras: PALABRAS_DE_LA_LISTA,
     });
     const otorgar = armarPremio({ loPropio: { verduras: true }, precio: cuenta.precio, estrellas });

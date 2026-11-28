@@ -77,7 +77,8 @@ export function crearCharola(marco: Marco, voz: VozEnDosIdiomas, padre: HTMLElem
     // Cada moneda contada suena una nota más arriba, como la cuenta que va subiendo.
     const contadas = piezas.filter((otra) => otra.boton.classList.contains(CLASE_CONTADA)).length;
     marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(contadas - 1) });
-    voz.decir(numeroEnEspanol(totalContado));
+    // Cuenta Pardi: quien juega es quien cuenta su cambio.
+    voz.decir(numeroEnEspanol(totalContado), `vo_pardi_cuenta_${totalContado}`);
     revisarSiYaSeContaronTodas();
   }
 

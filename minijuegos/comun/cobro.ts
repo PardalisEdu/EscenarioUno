@@ -98,9 +98,18 @@ function sePuedeJuntarJusto(monedas: readonly number[], precio: number): boolean
   return alcanzables.has(precio);
 }
 
-/** La clave de la voz grabada de un vendedor: `spr_axo` → `vo_axo_<algo>`. */
-function claveDeVoz(vendedor: VendedorQueCobra, algo: string): string {
+/**
+ * La clave de la voz grabada de un vendedor: `spr_axo` → `vo_axo_<algo>`. Sin vendedor no hay clave y lo dice
+ * el narrador.
+ */
+export function claveDeVoz(vendedor: VendedorQueCobra | undefined, algo: string): string | undefined {
+  if (vendedor === undefined) return undefined;
   return `vo_${vendedor.reposo.replace(/^spr_/, '')}_${algo}`;
+}
+
+/** Las cuentas al pagar las va diciendo Pardi: quien juega es quien cuenta sus monedas. */
+function claveDeLaCuenta(total: number): string {
+  return `vo_pardi_cuenta_${total}`;
 }
 
 /**
@@ -144,7 +153,9 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
   // Las frases de «te pasas» empiezan en una al azar y luego se turnan.
   let fraseDeMonedaGrande = Math.floor(contexto.azar() * FRASES_DE_MONEDA_GRANDE.length);
   // Quien cobra es quien dice el precio: habla justo lo que dura la frase.
-  const indicacion = marco.indicar(`Son ${numeroEnEspanol(porCobrar.precio)} pesos. Toca tus monedas para pagar.`, [porCobrar.compra, 'item_moneda10']);
+  const indicacion = marco.indicar(`Son ${numeroEnEspanol(porCobrar.precio)} pesos. Toca tus monedas para pagar.`, [porCobrar.compra, 'item_moneda10'], {
+    clave: claveDeVoz(porCobrar.vendedor, `son_${porCobrar.precio}_pesos`),
+  });
   if (vendedor !== undefined) void vendedor.hablarMientras(indicacion);
 
   return new Promise<boolean>((terminar) => {
@@ -197,7 +208,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
             marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(monedasEnLaCharola.childElementCount - 1), volumen: VOLUMEN_AL_REGRESAR_UNA_MONEDA });
           } else if (total + valor > porCobrar.precio) {
             animar(moneda, 'mj-no-cabe');
-            void marco.decir(FRASES_DE_MONEDA_GRANDE[fraseDeMonedaGrande] ?? '');
+            void marco.decir(FRASES_DE_MONEDA_GRANDE[fraseDeMonedaGrande] ?? '', 'es', claveDeVoz(porCobrar.vendedor, `moneda_grande_${fraseDeMonedaGrande + 1}`));
             fraseDeMonedaGrande = (fraseDeMonedaGrande + 1) % FRASES_DE_MONEDA_GRANDE.length;
             return;
           } else {
@@ -211,7 +222,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
           if (total === porCobrar.precio) {
             void celebrarElPago();
           } else if (total > 0) {
-            void marco.decir(numeroEnEspanol(total));
+            void marco.decir(numeroEnEspanol(total), 'es', claveDeLaCuenta(total));
           }
         },
         { signal: marco.senal },
@@ -236,7 +247,10 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       marco.sonar('sfx_bien');
       if (vendedor !== undefined) animar(vendedor.elemento, 'mj-brinco');
       // El primo repite el total en inglés: así se oye el número en los dos idiomas.
-      await marco.decirEnDosIdiomas(conMayusculaInicial(`${numeroEnEspanol(total)} pesos. ¡Justo!`), `${numeroEnIngles(total)}!`);
+      await marco.decirEnDosIdiomas(conMayusculaInicial(`${numeroEnEspanol(total)} pesos. ¡Justo!`), `${numeroEnIngles(total)}!`, {
+        claveEs: claveDeVoz(porCobrar.vendedor, `justo_${total}`),
+        claveEn: `vo_bobby_${numeroEnIngles(total).replace(/[^a-z]+/g, '_')}`,
+      });
       if (vendedor !== undefined && porCobrar.vendedor !== undefined && !marco.senal.aborted) {
         await vendedor.hablarMientras(marco.decir('¡Gracias!', 'es', claveDeVoz(porCobrar.vendedor, 'gracias')));
       }

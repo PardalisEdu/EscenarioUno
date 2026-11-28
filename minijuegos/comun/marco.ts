@@ -46,8 +46,10 @@ export interface Marco {
    * cuando acaba de decirlo (sirve, por ejemplo, para que un personaje hable mientras tanto).
    * Con `{ enVozAlta: false }` solo cambia la franja: es para quien dice la indicación a su manera (por ejemplo,
    * en partes, enseñando un botón con cada parte). Tocar la franja la dice completa.
+   * `clave` es la del audio grabado (`vo_<quien>_…`): dice quién da la indicación, para que se oiga con su voz
+   * también al repetirla. Sin ella la dice el narrador.
    */
-  indicar(frase: string, dibujos?: readonly string[], opciones?: { readonly enVozAlta?: boolean }): Promise<void>;
+  indicar(frase: string, dibujos?: readonly string[], opciones?: { readonly enVozAlta?: boolean; readonly clave?: string }): Promise<void>;
   /** Toca un sonido corto de los assets del nivel; `opciones` lo hace más agudo o más bajito. */
   sonar(clave: string, opciones?: OpcionesDeSonido): void;
   /**
@@ -88,6 +90,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   dibujosDeLaFranja.type = 'button';
   dibujosDeLaFranja.setAttribute('aria-label', 'Repetir la indicación');
   let ultimaIndicacion = '';
+  let claveDeLaUltimaIndicacion: string | undefined;
   const area = crear('div', 'mj-area', elemento);
 
   let avisarAlMotor: (resultado: ResultadoDeMinijuego) => void = () => {};
@@ -147,7 +150,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
     () => {
       if (ultimaIndicacion === '') return;
       animar(dibujosDeLaFranja, 'mj-brinco');
-      void decir(ultimaIndicacion);
+      void decir(ultimaIndicacion, 'es', claveDeLaUltimaIndicacion);
     },
     { signal: contexto.senal },
   );
@@ -168,6 +171,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
     },
     indicar(frase, dibujos = [], opciones = {}) {
       ultimaIndicacion = frase;
+      claveDeLaUltimaIndicacion = opciones.clave;
       dibujosDeLaFranja.replaceChildren();
       for (const clave of dibujos) {
         crearImagen(contexto, clave, 'mj-franja-dibujo', dibujosDeLaFranja);
@@ -175,7 +179,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       crearImagen(contexto, 'item_bocina', 'mj-franja-bocina', dibujosDeLaFranja);
       franja.classList.toggle('mj-franja-vacia', dibujos.length === 0);
       if (opciones.enVozAlta === false) return Promise.resolve();
-      return decir(frase);
+      return decir(frase, 'es', opciones.clave);
     },
     sonar(clave, opciones) {
       contexto.audio.tocar(clave, opciones);
