@@ -3,17 +3,17 @@
     "id": "mercado",
     "titulo": "El mercado",
     "personajes": {
-      "pardi": { "idioma": "es", "sprite": "spr_pardi" },
-      "bobby": { "idioma": "en", "sprite": "spr_bobby" },
-      "tepo": { "idioma": "es", "sprite": "spr_tepo" },
-      "axo": { "idioma": "es", "sprite": "spr_axo" },
-      "armando": { "idioma": "es", "sprite": "spr_armando" },
-      "tlacua": { "idioma": "es", "sprite": "spr_tlacua" },
-      "guajo": { "idioma": "es", "sprite": "spr_guajo" },
-      "xolo": { "idioma": "es", "sprite": "spr_xolo" },
-      "lula": { "idioma": "es", "sprite": "spr_lula" },
-      "igu": { "idioma": "es", "sprite": "spr_igu" },
-      "coli": { "idioma": "es", "sprite": "spr_coli" }
+      "pardi": { "idioma": "es", "sprite": "spr_pardi", "voz": { "tono": 1.35, "velocidad": 1 } },
+      "bobby": { "idioma": "en", "sprite": "spr_bobby", "voz": { "tono": 1.25, "velocidad": 0.92 } },
+      "tepo": { "idioma": "es", "sprite": "spr_tepo", "voz": { "tono": 1.15, "velocidad": 1 } },
+      "axo": { "idioma": "es", "sprite": "spr_axo", "voz": { "tono": 1.1, "velocidad": 1.05 } },
+      "armando": { "idioma": "es", "sprite": "spr_armando", "voz": { "tono": 0.8, "velocidad": 0.92 } },
+      "tlacua": { "idioma": "es", "sprite": "spr_tlacua", "voz": { "tono": 0.85, "velocidad": 1 } },
+      "guajo": { "idioma": "es", "sprite": "spr_guajo", "voz": { "tono": 0.75, "velocidad": 0.95 } },
+      "xolo": { "idioma": "es", "sprite": "spr_xolo", "voz": { "tono": 0.9, "velocidad": 1 } },
+      "lula": { "idioma": "es", "sprite": "spr_lula", "voz": { "tono": 0.95, "velocidad": 0.85 } },
+      "igu": { "idioma": "es", "sprite": "spr_igu", "voz": { "tono": 1, "velocidad": 0.95 } },
+      "coli": { "idioma": "es", "sprite": "spr_coli", "voz": { "tono": 1.4, "velocidad": 1.1 } }
     }
   },
   "jugador": { "personaje": "pardi", "velocidad": 3, "acompanante": "bobby" },
