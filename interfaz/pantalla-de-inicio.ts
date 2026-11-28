@@ -60,6 +60,11 @@ const CUADROS_DE_BOBBY: readonly Cuadro[] = [
 const PAUSA_TRAS_ELEGIR_EN_MILISEGUNDOS = 260;
 /** Cuánto espera el botón de empezar de nuevo el segundo toque. Alcanza para oír la pregunta de Pardi y decidir. */
 const ESPERA_PARA_CONFIRMAR_EN_MILISEGUNDOS = 8000;
+/**
+ * El segundo toque cuenta solo después de este tiempo. Un doble toque rápido, un Enter oprimido dos veces o
+ * una tecla que se queda oprimida no deben borrar la partida sin que se alcance a oír la pregunta de Pardi.
+ */
+const ESPERA_MINIMA_PARA_CONFIRMAR_EN_MILISEGUNDOS = 1200;
 const VOLUMEN_DEL_TOQUE = 0.8;
 
 /** Pone la pantalla de inicio dentro de `pantalla` (el `#cargando` de la página) y espera la elección. */
@@ -122,9 +127,13 @@ export function mostrarPantallaDeInicio(pantalla: HTMLElement, opciones: Opcione
 /**
  * El botón de empezar de nuevo pide dos toques. Con el primero se pone «preguntando» (crece y se menea) y Pardi
  * pregunta; con el segundo, mientras sigue preguntando, llama a `confirmar`. Si pasa el tiempo, se calma.
+ * Un segundo toque que llega demasiado pronto (antes de `ESPERA_MINIMA_PARA_CONFIRMAR_EN_MILISEGUNDOS`) no
+ * cuenta: el botón sigue preguntando y espera otro.
  */
 function pedirConfirmacion(boton: HTMLButtonElement, pardi: HTMLButtonElement, confirmar: () => void, senal: AbortSignal): void {
   let temporizador: ReturnType<typeof setTimeout> | undefined;
+  /** Cuándo empezó a preguntar (con `performance.now()`), para saber si el segundo toque llegó muy pronto. */
+  let preguntoEn = 0;
   const calmar = (): void => {
     clearTimeout(temporizador);
     boton.classList.remove('titulo-nueva-pregunta');
@@ -134,11 +143,14 @@ function pedirConfirmacion(boton: HTMLButtonElement, pardi: HTMLButtonElement, c
     'click',
     () => {
       if (boton.classList.contains('titulo-nueva-pregunta')) {
+        const llegoMuyPronto = performance.now() - preguntoEn < ESPERA_MINIMA_PARA_CONFIRMAR_EN_MILISEGUNDOS;
+        if (llegoMuyPronto) return;
         calmar();
         confirmar();
         return;
       }
       tocarSonido('sfx_pop', VOLUMEN_DEL_TOQUE);
+      preguntoEn = performance.now();
       boton.classList.add('titulo-nueva-pregunta');
       boton.setAttribute('aria-label', 'Empezar de nuevo: toca otra vez para borrar la partida');
       reiniciarAnimacion(pardi, 'titulo-personaje-brinca');
@@ -149,6 +161,14 @@ function pedirConfirmacion(boton: HTMLButtonElement, pardi: HTMLButtonElement, c
         clave: 'vo_pardi_otra_vez_inicio',
       });
       temporizador = setTimeout(calmar, ESPERA_PARA_CONFIRMAR_EN_MILISEGUNDOS);
+    },
+    { signal: senal },
+  );
+  // Una tecla que se queda oprimida repite su Enter, y cada repetición sería otro toque: esas no cuentan.
+  boton.addEventListener(
+    'keydown',
+    (evento) => {
+      if (evento.repeat) evento.preventDefault();
     },
     { signal: senal },
   );
