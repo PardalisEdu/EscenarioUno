@@ -2,14 +2,25 @@
 // se muestra qué hay que hacer (con dibujos) y la voz que lo dice.
 //
 // Reglas de Pardalis que el marco cuida por todos:
-// - Nada requiere leer: cada indicación se dice en voz alta y se acompaña con dibujos.
+// - Nada requiere leer: cada indicación se dice en voz alta y se acompaña con dibujos. Tocar la franja de los
+//   dibujos la repite, para quien no la oyó o se distrajo.
 // - Nunca castigar: salir con la X no es perder; el nivel responde con un diálogo amable.
 
 import type { ContextoDeMinijuego, ResultadoDeMinijuego } from '../../motor.ts';
-import { crear, crearImagen } from './piezas.ts';
+import { animar, crear, crearImagen } from './piezas.ts';
 
 /** Los colores de fondo disponibles; cada puesto usa el suyo. */
 export type Tema = 'verde' | 'naranja' | 'rojo' | 'guinda' | 'amarillo' | 'morado' | 'turquesa';
+
+/** Lo que se puede pedir además al decir una frase en dos idiomas. */
+export interface OpcionesDeDosIdiomas {
+  /** Se llama justo antes de que empiece el inglés (por ejemplo, para que el primo ponga cara de hablar). */
+  readonly alDecirIngles?: () => void;
+  /** Clave del audio grabado de la frase en español (`vo_…`); sin ella se usa voz sintetizada. */
+  readonly claveEs?: string;
+  /** Clave del audio grabado de la frase en inglés. */
+  readonly claveEn?: string;
+}
 
 export interface Marco {
   readonly contexto: ContextoDeMinijuego;
@@ -19,17 +30,18 @@ export interface Marco {
   readonly senal: AbortSignal;
   /**
    * Dice una frase en voz alta (en español, salvo que se pida inglés). La promesa termina cuando acaba de
-   * hablar. Solo suena una voz a la vez: una frase nueva corta a la anterior.
+   * hablar. Solo suena una voz a la vez: una frase nueva corta a la anterior. `clave` es la del audio grabado
+   * (`vo_…`); si no existe, el motor usa la voz sintetizada.
    */
-  decir(texto: string, idioma?: 'es' | 'en'): Promise<void>;
+  decir(texto: string, idioma?: 'es' | 'en', clave?: string): Promise<void>;
   /**
    * Dice la frase en español y, cuando termina, el primo la repite en inglés. Si mientras tanto se dijo
    * otra cosa, el inglés ya no se dice: cortaría la frase nueva a la mitad.
    */
-  decirEnDosIdiomas(enEspanol: string, enIngles: string): Promise<void>;
+  decirEnDosIdiomas(enEspanol: string, enIngles: string, opciones?: OpcionesDeDosIdiomas): Promise<void>;
   /**
    * Muestra en la franja de arriba qué hay que hacer: unos dibujos (claves de assets) y lo dice en voz alta.
-   * El texto no se escribe en pantalla: solo se oye.
+   * El texto no se escribe en pantalla: solo se oye. Tocar la franja lo vuelve a decir.
    */
   indicar(frase: string, dibujos?: readonly string[]): void;
   /** Toca un sonido corto de los assets del nivel. */
@@ -47,7 +59,11 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   elemento.classList.add('mj', `mj-tema-${tema}`);
 
   const franja = crear('div', 'mj-franja', elemento);
-  const dibujosDeLaFranja = crear('div', 'mj-franja-dibujos', franja);
+  // La franja es un botón: quien no oyó la indicación la toca y se repite. La bocina del final lo sugiere sin texto.
+  const dibujosDeLaFranja = crear('button', 'mj-franja-dibujos', franja);
+  dibujosDeLaFranja.type = 'button';
+  dibujosDeLaFranja.setAttribute('aria-label', 'Repetir la indicación');
+  let ultimaIndicacion = '';
   const area = crear('div', 'mj-area', elemento);
 
   let avisarAlMotor: (resultado: ResultadoDeMinijuego) => void = () => {};
@@ -73,36 +89,49 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
 
   // Cada frase toma un turno: sirve para saber si alguien más habló mientras se esperaba el final de una voz.
   let turnoDeVoz = 0;
-  const decir = async (texto: string, idioma: 'es' | 'en' = 'es'): Promise<void> => {
+  const decir = async (texto: string, idioma: 'es' | 'en' = 'es', clave?: string): Promise<void> => {
     // Después de que el motor cerró el minijuego ya no se dice nada.
     if (contexto.senal.aborted) return;
     turnoDeVoz += 1;
     try {
-      await contexto.audio.decir(texto, idioma);
+      await contexto.audio.decir(texto, idioma, clave);
     } catch (error) {
       // Una voz que falla no debe detener el minijuego: nada depende de que se haya oído.
       console.warn('[escenario-uno] no se pudo decir una frase:', error);
     }
   };
 
+  dibujosDeLaFranja.addEventListener(
+    'click',
+    () => {
+      if (ultimaIndicacion === '') return;
+      animar(dibujosDeLaFranja, 'mj-brinco');
+      void decir(ultimaIndicacion);
+    },
+    { signal: contexto.senal },
+  );
+
   const marco: Marco = {
     contexto,
     area,
     senal: contexto.senal,
     decir,
-    async decirEnDosIdiomas(enEspanol, enIngles) {
-      const vozEnEspanol = decir(enEspanol);
+    async decirEnDosIdiomas(enEspanol, enIngles, opciones = {}) {
+      const vozEnEspanol = decir(enEspanol, 'es', opciones.claveEs);
       const miTurno = turnoDeVoz;
       await vozEnEspanol;
       const yaHabloAlguienMas = miTurno !== turnoDeVoz;
       if (contexto.senal.aborted || yaHabloAlguienMas) return;
-      await decir(enIngles, 'en');
+      opciones.alDecirIngles?.();
+      await decir(enIngles, 'en', opciones.claveEn);
     },
     indicar(frase, dibujos = []) {
+      ultimaIndicacion = frase;
       dibujosDeLaFranja.replaceChildren();
       for (const clave of dibujos) {
         crearImagen(contexto, clave, 'mj-franja-dibujo', dibujosDeLaFranja);
       }
+      crearImagen(contexto, 'item_bocina', 'mj-franja-bocina', dibujosDeLaFranja);
       franja.classList.toggle('mj-franja-vacia', dibujos.length === 0);
       void decir(frase);
     },
