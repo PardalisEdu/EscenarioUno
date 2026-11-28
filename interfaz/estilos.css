@@ -291,12 +291,15 @@ body {
 .titulo-nueva {
   width: var(--tamano-de-nueva);
   height: var(--tamano-de-nueva);
-  background: var(--amarillo);
+  /* Rosa y no amarillo: las fachadas de atrás son amarillas y el botón se perdía entre ellas. */
+  background: var(--rosa);
   animation-delay: 1s;
 }
+/* La flecha se gira para que su punta quede arriba a la izquierda: la casita va arriba a la derecha y la tapaba. */
 .titulo-nueva > svg {
   width: 72%;
   height: 72%;
+  transform: rotate(-90deg);
 }
 /* Un circulito de papel pegado en la orilla del botón, con la listita o la casita. */
 .titulo-insignia {

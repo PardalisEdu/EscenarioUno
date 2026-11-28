@@ -7,6 +7,7 @@
 // `iniciarCon: 'host'` después de esta pantalla. Pardi y Bobby se pueden tocar: saludan con su voz.
 
 import {
+  callarVoz,
   crear,
   crearBoton,
   crearDibujo,
@@ -74,8 +75,13 @@ export function mostrarPantallaDeInicio(pantalla: HTMLElement, opciones: Opcione
   const pardi = crearPersonajeQueSaluda(escena, 'titulo-pardi', 'Pardi', CUADROS_DE_PARDI, opciones.senal);
   const botones = crear('div', 'titulo-botones', escena);
   const bobby = crearPersonajeQueSaluda(escena, 'titulo-bobby', 'Bobby', CUADROS_DE_BOBBY, opciones.senal);
-  pardi.addEventListener('click', () => decirConVoz('¡Hola! Vamos al mercado.', 'es'), { signal: opciones.senal });
-  bobby.addEventListener('click', () => decirConVoz('Hello!', 'en'), { signal: opciones.senal });
+  // Cada toque calla el saludo anterior: muchos toques seguidos no dejan una fila larga de saludos.
+  const saludar = (frase: string, idioma: 'es' | 'en'): void => {
+    callarVoz();
+    decirConVoz(frase, idioma);
+  };
+  pardi.addEventListener('click', () => saludar('¡Hola! Vamos al mercado.', 'es'), { signal: opciones.senal });
+  bobby.addEventListener('click', () => saludar('Hello!', 'en'), { signal: opciones.senal });
 
   // La barra de carga va al final, debajo de los botones; se ve hasta que ya se eligió.
   const barra = pantalla.querySelector('.cargando-barra');
