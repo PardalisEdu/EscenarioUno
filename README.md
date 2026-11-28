@@ -104,9 +104,13 @@ Para escribir uno nuevo, copia [`minijuegos/cobro.ts`](minijuegos/cobro.ts), que
 
 ### El dinero
 
-Mamá da 100 pesos. El mandado cuesta 70 (verduras 35, tostadas 15, chiles 20; el maíz se gana al balero) y los
+Mamá da 100 pesos. El mandado cuesta 65 (verduras 35, tostadas 15, chiles 15; el maíz se gana al balero) y los
 tres antojos opcionales cuestan 20 (botana 10, rascadita 5, cartas 5), así que **nunca falta dinero** para
-terminar. Quien no gasta en antojos regresa con 30 pesos.
+terminar. Quien no gasta en antojos regresa con 35 pesos.
+
+En la verdulería se paga con un billete de 50. Por eso todo lo demás junto (tostadas, chiles y los tres antojos)
+cuesta a lo más 50: aunque las verduras se compren al último, el billete de 50 sigue en la cartera. Una prueba de
+`niveles.test.ts` lo revisa.
 
 ## El motor
 

@@ -47,8 +47,9 @@ servir esa copia.
    excepción es el cuaderno de palabras (`interfaz/cuaderno-de-palabras.ts`), pensado para repasar con una persona adulta.
 3. **El inglés nunca es requisito para avanzar.** Entra por Bobby, que nombra lo que ve con una o dos palabras;
    Pardi lo repite a su manera. Nada de frases largas ni de traducir como en un salón.
-4. **El dinero nunca falta.** Mamá da 100 pesos; el mandado cuesta 70 y los antojos opcionales 20. Si cambias un
-   precio, comprueba que siga alcanzando para terminar.
+4. **El dinero nunca falta.** Mamá da 100 pesos; el mandado cuesta 65 y los antojos opcionales 20. Si cambias un
+   precio, comprueba que siga alcanzando para terminar, y que en la verdulería siga habiendo un billete de 50
+   aunque se compre al último (una prueba lo revisa).
 
 ## Arquitectura
 

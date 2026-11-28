@@ -7,7 +7,7 @@
 // Final:  la tarjeta de estrellas, según cuántos chiles buenos se fueron al piso (siempre al menos una).
 //
 // Configuración que le pasa el nivel:
-//   { "precio": 20 }
+//   { "precio": 15 }
 
 import type { Minijuego } from '../motor.ts';
 import { atraparLosChiles } from './chiles/atrapar.ts';
@@ -16,7 +16,7 @@ import { abrirMarco } from './comun/marco.ts';
 import { leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
-const PRECIO_POR_DEFECTO = 20;
+const PRECIO_POR_DEFECTO = 15;
 
 /** Con estos chiles caídos (o menos) todavía se ganan tres estrellas: la medida es generosa a propósito. */
 const CAIDOS_PARA_TRES_ESTRELLAS = 4;

@@ -507,7 +507,7 @@
               "audio": "vo_igu_achu",
               "con": "igu_habla"
             },
-            { "juego": "Chiles", "config": {"precio": 20} }
+            { "juego": "Chiles", "config": {"precio": 15} }
           ]
         }
       ],
