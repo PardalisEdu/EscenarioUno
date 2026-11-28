@@ -1056,4 +1056,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01s !important;
   }
+  /* Las nubes no cruzan el cielo: se quedan quietas, cada una en su lugar (sin animación se juntarían a la izquierda). */
+  #cargando .titulo-nube { animation: none !important; }
+  #cargando .titulo-nube-1 { left: 10vw; }
+  #cargando .titulo-nube-2 { left: 62vw; }
+  #cargando .titulo-nube-3 { left: 82vw; }
 }
