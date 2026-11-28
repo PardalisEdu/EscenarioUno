@@ -8,6 +8,7 @@
 // Medidas en unidades del mundo: la mesa está en y = 0, «x» crece a la derecha y «z» hacia quien juega.
 
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
+import type { CuadrosDeAsset } from '../../motor.ts';
 import { crearEscena3D } from '../comun/escena3d/escena.ts';
 import type { Escena3D } from '../comun/escena3d/escena.ts';
 import { ponerEncima } from '../comun/escena3d/encima.ts';
@@ -78,7 +79,7 @@ export interface Puesto {
   readonly capa: HTMLElement;
   readonly bolsas: readonly BolsaEnElPuesto[];
   readonly bolsaDelMandado: Group;
-  /** Don Armando pone su cara de hablar y se mece un momento, mientras dice algo. */
+  /** Don Armando mueve la boca y se mece un momento, mientras dice algo. */
   hablarConDonArmando(milisegundos?: number): void;
 }
 
@@ -92,7 +93,7 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
 
   const donArmando = crearDonArmando(
     escena3d,
-    { reposo: marco.contexto.assets.url('spr_armando'), habla: marco.contexto.assets.url('armando_habla') },
+    { reposo: marco.contexto.assets.cuadros('spr_armando'), habla: marco.contexto.assets.cuadros('armando_habla') },
     senal,
   );
   escena3d.mundo.add(crearMesa(), crearPalo(), crearHuacal(), donArmando.figura);
@@ -160,20 +161,26 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
 /** Don Armando dentro de la escena: su figura y cómo hacerlo hablar. */
 interface DonArmandoDePapel {
   readonly figura: Mesh;
-  /** Pone su cara de hablar durante `milisegundos` (si no se dice, lo que dura una frase corta). */
+  /** Mueve la boca durante `milisegundos` (si no se dice, lo que dura una frase corta). */
   hablar(milisegundos?: number): void;
+}
+
+/** Las dos animaciones de Don Armando, con sus cuadros y su ritmo (de `assets.cuadros`). */
+interface AnimacionesDeDonArmando {
+  readonly reposo: CuadrosDeAsset;
+  readonly habla: CuadrosDeAsset;
 }
 
 /**
  * Don Armando, de papel como todos los personajes del juego: su dibujo puesto en un rectángulo, parado detrás
  * de la mesa a la izquierda. Está en la escena (y no encima, en HTML) para que las bolsas pasen por delante de él.
  *
- * Tiene dos dibujos: el normal y el de hablar. Al hablar se pone el de hablar y se mece tantito (sin mecerse con
- * «menos movimiento»). No se turnan los dos dibujos: el de hablar también levanta la mano, y turnarlos rápido
- * la haría parpadear.
+ * Está vivo como en el mercado: cada cuadro de la escena se pone el dibujo que toca de su animación, con el
+ * ritmo de `assets.config.json`. En reposo respira y parpadea (`spr_armando`); al hablar mueve la boca y la mano
+ * (`armando_habla`) y se mece tantito (sin mecerse con «menos movimiento»).
  * `senal` suelta los dibujos de la tarjeta de video cuando el puesto se apaga.
  */
-function crearDonArmando(escena3d: Escena3D, direcciones: { reposo: string; habla: string }, senal: AbortSignal): DonArmandoDePapel {
+function crearDonArmando(escena3d: Escena3D, animaciones: AnimacionesDeDonArmando, senal: AbortSignal): DonArmandoDePapel {
   const ALTO_DE_DON_ARMANDO = 2.5;
   // `alphaTest` recorta lo transparente del dibujo: sin él se vería un rectángulo alrededor.
   const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.1 });
@@ -181,41 +188,49 @@ function crearDonArmando(escena3d: Escena3D, direcciones: { reposo: string; habl
   donArmando.scale.set(ALTO_DE_DON_ARMANDO, ALTO_DE_DON_ARMANDO, 1);
   donArmando.position.set(-3.05, ALTO_DE_DON_ARMANDO / 2 - 0.35, -1.0);
 
-  let dibujoNormal: CanvasTexture | undefined;
-  let dibujoHablando: CanvasTexture | undefined;
-  // Un dibujo que termina de cargar cuando el puesto ya se apagó no se sube a la tarjeta de video: nadie lo soltaría.
-  cargarDibujo(direcciones.reposo, (imagen) => {
-    if (senal.aborted) return;
-    dibujoNormal = dibujoNitido(imagen);
-    // El rectángulo toma la forma del dibujo, para que no se vea estirado.
-    donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
-  });
-  cargarDibujo(direcciones.habla, (imagen) => {
-    if (senal.aborted) return;
-    dibujoHablando = dibujoNitido(imagen);
-  });
+  // Cada dibujo distinto se carga una sola vez, aunque la secuencia lo repita.
+  const dibujos = new Map<string, CanvasTexture>();
+  const primerDibujo = animaciones.reposo.urls[0];
+  const todas = new Set([...animaciones.reposo.urls, ...animaciones.habla.urls]);
+  for (const direccion of todas) {
+    // Un dibujo que termina de cargar cuando el puesto ya se apagó no se sube a la tarjeta de video: nadie lo soltaría.
+    cargarDibujo(direccion, (imagen) => {
+      if (senal.aborted) return;
+      dibujos.set(direccion, dibujoNitido(imagen));
+      // El rectángulo toma la forma del dibujo, para que no se vea estirado.
+      if (direccion === primerDibujo) donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
+    });
+  }
   senal.addEventListener(
     'abort',
     () => {
-      dibujoNormal?.dispose();
-      dibujoHablando?.dispose();
+      for (const dibujo of dibujos.values()) dibujo.dispose();
     },
     { once: true },
   );
 
-  function ponerDibujo(dibujo: CanvasTexture | undefined): void {
+  function ponerDibujo(direccion: string | undefined): void {
+    const dibujo = direccion === undefined ? undefined : dibujos.get(direccion);
+    // Mientras un cuadro no ha cargado se queda el que ya estaba: mejor eso que un instante vacío.
     if (dibujo === undefined || material.map === dibujo) return;
     material.map = dibujo;
     material.needsUpdate = true;
   }
 
-  // Mientras habla tiene puesto su dibujo de hablar (boca abierta y la mano arriba) y se mece tantito, cada cuadro.
   const alturaNormal = donArmando.position.y;
   const conVaiven = !pideMenosMovimiento();
   let hablaHasta = 0;
+  // Cada animación empieza desde su primer cuadro: se guarda cuándo empezó la que está puesta.
+  let estabaHablando = false;
+  let inicioDeLaAnimacion = 0;
   escena3d.enCadaCuadro((momento) => {
     const estaHablando = performance.now() < hablaHasta;
-    ponerDibujo(estaHablando ? dibujoHablando : dibujoNormal);
+    if (estaHablando !== estabaHablando) {
+      estabaHablando = estaHablando;
+      inicioDeLaAnimacion = momento.segundos;
+    }
+    const animacion = estaHablando ? animaciones.habla : animaciones.reposo;
+    ponerDibujo(cuadroQueToca(animacion, momento.segundos - inicioDeLaAnimacion));
     const vaiven = estaHablando && conVaiven ? VAIVEN_AL_HABLAR * Math.abs(Math.sin(momento.segundos * RAPIDEZ_DEL_VAIVEN_AL_HABLAR)) : 0;
     donArmando.position.y = alturaNormal + vaiven;
   });
@@ -226,6 +241,14 @@ function crearDonArmando(escena3d: Escena3D, direcciones: { reposo: string; habl
       hablaHasta = Math.max(hablaHasta, performance.now() + milisegundos);
     },
   };
+}
+
+/** La dirección del cuadro de una animación que toca ver cuando lleva `segundos` andando. */
+function cuadroQueToca(animacion: CuadrosDeAsset, segundos: number): string | undefined {
+  const { urls, cuadrosPorSegundo } = animacion;
+  if (urls.length === 0) return undefined;
+  if (cuadrosPorSegundo <= 0) return urls[0];
+  return urls[Math.floor(segundos * cuadrosPorSegundo) % urls.length];
 }
 
 /** Carga un dibujo y avisa cuando ya se puede pintar. */

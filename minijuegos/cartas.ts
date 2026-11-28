@@ -23,7 +23,7 @@ import { crearVidente } from './cartas/vidente.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
 import type { Marco } from './comun/marco.ts';
-import { crearPersonaje } from './comun/personaje.ts';
+import { crearPersonaje, precargarCuadros } from './comun/personaje.ts';
 import { crear, crearBotonConDibujo, leerNumero, revolver } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
@@ -104,6 +104,8 @@ function ponerLaMesa(marco: Marco): Mesa {
   // Cada personaje respira en su «lugar»; la imagen de adentro es la que se mece al hablar o al ver.
   const lugarDeLula = crear('div', 'cartas-lula-lugar', escena);
   const lula = crearPersonaje(marco.contexto, { reposo: 'spr_lula', gesto: 'lula_habla' }, 'cartas-lula', lugarDeLula);
+  // Su pose de ver el futuro se pone después, en vidente.ts: se pide desde ya para que no parpadee.
+  precargarCuadros(marco.contexto, ['lula_ve']);
   const mantel = crear('div', 'cartas-mantel', escena);
   const seguir = crearBotonConDibujo(marco.contexto, 'item_palomita', 'Seguir', escena);
   seguir.classList.add('mj-boton-grande', 'cartas-seguir');
