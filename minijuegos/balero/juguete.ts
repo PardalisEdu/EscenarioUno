@@ -65,7 +65,7 @@ const ENSANCHE_AL_APLASTARSE = 0.2;
  * Arriba se deja aire de más: el contador de aciertos va encima de la escena, y el barrilito, en lo más alto
  * de su vuelo, debe pasar por debajo de él sin cortarse.
  */
-const ENCUADRE = { mira: new Vector3(0, -0.25, 0), desde: new Vector3(0, 0.25, 1), ancho: 4.8, alto: 6.3 };
+const ENCUADRE = { mira: new Vector3(0, 0.05, 0), desde: new Vector3(0, 0.25, 1), ancho: 4.8, alto: 6.95 };
 /**
  * En una pantalla bajita (un teléfono acostado) el contador se va a un lado (balero.css): ya no hace falta
  * ese aire de arriba, y sin él el balero se ve más grande en tan poco alto.
