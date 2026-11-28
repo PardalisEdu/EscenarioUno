@@ -163,6 +163,12 @@
 @keyframes verduleria-llamar { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) scale(1.08); } }
 /* Con `.mj-boton` en el selector: con una sola clase el fondo de `.mj-boton` gana si al empaquetar queda después. */
 .mj-boton.verduleria-boton-completo { background: #8fd97c; }
+/* Mientras Doña Tepo dice la parte de la pregunta que contesta un botón, ese botón brinca y lleva un halo blanco. */
+.mj-boton.verduleria-se-nombra {
+  box-shadow: 0 6px 0 var(--mj-tinta), 0 0 0 9px #fff, 0 0 0 14px var(--mj-tinta);
+  animation: verduleria-se-nombra 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes verduleria-se-nombra { 0%, 100% { scale: 1; } 40% { scale: 1.2; } }
 .mj-boton.verduleria-boton-falta { background: var(--mj-acento); }
 
 @media (prefers-reduced-motion: reduce) {

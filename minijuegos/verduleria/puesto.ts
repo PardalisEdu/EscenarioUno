@@ -62,8 +62,12 @@ export interface Puesto {
   readonly tepo: HTMLElement;
   /** La escena con volumen de la mesa. El piso (y = 0) es el mantel. */
   readonly mesa3d: Escena3D;
-  /** Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo. */
-  indicar(frase: string, dibujos: readonly string[]): void;
+  /**
+   * Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo.
+   * Si viene `decirloAsi`, Doña Tepo lo dice con esa función (ahora y al tocarla) en vez de decir `frase` de un
+   * jalón; `frase` sigue siendo lo que repite la franja.
+   */
+  indicar(frase: string, dibujos: readonly string[], decirloAsi?: () => Promise<void>): void;
   /** Doña Tepo da un brinquito (cuando se alegra o recibe algo). */
   brincarConTepo(): void;
   /**
@@ -99,6 +103,7 @@ export function armarPuesto(marco: Marco): Puesto {
   mesa3d.mundo.add(crearMantel());
 
   let ultimaIndicacion = '';
+  let decirLaUltimaIndicacion: (() => Promise<void>) | undefined;
   let sobreLaMesa: SobreLaMesa | undefined;
 
   function brincarConTepo(): void {
@@ -133,6 +138,10 @@ export function armarPuesto(marco: Marco): Puesto {
   tepo.addEventListener(
     'click',
     () => {
+      if (decirLaUltimaIndicacion !== undefined) {
+        void decirLaUltimaIndicacion();
+        return;
+      }
       if (ultimaIndicacion === '') return;
       void hablarConTepo(ultimaIndicacion);
     },
@@ -146,9 +155,15 @@ export function armarPuesto(marco: Marco): Puesto {
     brincarConTepo,
     hablarConTepo,
     hablarConTepoEnDosIdiomas,
-    indicar(frase, dibujos) {
+    indicar(frase, dibujos, decirloAsi) {
       if (marco.senal.aborted) return;
       ultimaIndicacion = frase;
+      decirLaUltimaIndicacion = decirloAsi;
+      if (decirloAsi !== undefined) {
+        void marco.indicar(frase, dibujos, { enVozAlta: false });
+        void decirloAsi();
+        return;
+      }
       // Las indicaciones las da Doña Tepo: habla mientras la voz las dice.
       moverLaBocaMientras(marco.indicar(frase, dibujos), frase);
     },
