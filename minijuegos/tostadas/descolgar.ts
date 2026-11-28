@@ -4,6 +4,7 @@
 // la bolsa cuelga del gancho y se columpia como un péndulo: si el gancho se mueve rápido, se columpia más. Hay que
 // llevarla hasta la bolsa del mandado sin que choque con las otras bolsas colgadas. Si está en medio, conviene
 // bajarla primero y luego llevarla de lado.
+// Las bolsas son sólidas (topar.ts): la enganchada se topa con las colgadas y nunca pasa a través de ellas.
 //
 // Un choque cuartea una tostada (crujidos.ts), pero la bolsa sigue: siempre se puede terminar.
 
@@ -13,7 +14,7 @@ import { COLORES, colorPlano, contornoDeTinta } from '../comun/escena3d/material
 import { aparecer, brinquito, irse } from '../comun/escena3d/movimientos.ts';
 import { formaDeTubo, pieza } from '../comun/escena3d/piezas3d.ts';
 import type { Marco } from '../comun/marco.ts';
-import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, ANCHO_DE_LA_BOLSA, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
+import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
 import { crearCrujidos } from './crujidos.ts';
 import {
   ALTURA_DE_LA_BOCA_DEL_MANDADO,
@@ -24,6 +25,8 @@ import {
   RADIO_DE_LA_BOCA_DEL_MANDADO,
 } from './puesto.ts';
 import type { BolsaEnElPuesto, Puesto } from './puesto.ts';
+import { apartarLaPunta, toparConLasVecinas } from './topar.ts';
+import type { Antes } from './topar.ts';
 
 /** Dónde espera el gancho al principio: en el aire, entre el palo y el huacal. */
 const LUGAR_INICIAL_DEL_GANCHO = new Vector3(1.4, 3.4, 0);
@@ -44,15 +47,14 @@ const COLUMPIO_QUE_SE_AZOTA = 1.05;
 const COLUMPIO_MAXIMO = 1.15;
 /**
  * Enganchada, la bolsa (y el gancho) se adelantan tanto hacia quien juega, en unidades del mundo: así pasa
- * siempre por delante del palo, las pinzas y las otras bolsas, y nunca parece que las atraviesa.
+ * siempre por delante del palo y las pinzas, y nunca parece que los atraviesa. Con las otras bolsas, se topa
+ * (topar.ts).
  */
 const ADELANTO_DE_LA_BOLSA_ENGANCHADA = 0.35;
 /** Qué tan rápido se adelanta al engancharla (como RAPIDEZ_PARA_ALCANZAR_AL_DEDO): en un ratito, sin brincar. */
 const RAPIDEZ_DEL_ADELANTO = 6;
 /** Entrando a la bolsa del mandado más chueca que esto, también se azota. */
 const COLUMPIO_MAXIMO_AL_ENTRAR = 0.5;
-/** El empujón que se dan dos bolsas al chocar (en radianes por segundo). */
-const EMPUJON_AL_CHOCAR = 1.6;
 /** La bolsa nunca baja más que esto sobre la mesa. */
 const ESPACIO_SOBRE_LA_MESA = 0.08;
 const DURACION_AL_GUARDARLA_EN_MILISEGUNDOS = 650;
@@ -88,7 +90,12 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
     const dejarDeMover = puesto.escena3d.enCadaCuadro((momento) => {
       if (senal.aborted || entregando) return;
       const paso = Math.min(momento.segundosDesdeElCuadroAnterior, PASO_MAXIMO_EN_SEGUNDOS);
-      const aceleracion = moverLaPunta(punta, velocidadDeLaPunta, objetivo, paso, enganchada);
+      // Dónde iba antes de este cuadro: si al moverse se encima con una vecina, se regresa hacia ese lado.
+      const antes: Antes = { punta: punta.clone(), angulo: elegida.angulo };
+      const noEncimarse = (puntaNueva: Vector3): void => {
+        if (enganchada) apartarLaPunta(elegida, vecinas, { punta: puntaNueva, antes }, crujidos);
+      };
+      const aceleracion = moverLaPunta(punta, velocidadDeLaPunta, { objetivo, paso, enganchada, noEncimarse });
       if (enganchada) adelanto += (ADELANTO_DE_LA_BOLSA_ENGANCHADA - adelanto) * (1 - Math.exp(-RAPIDEZ_DEL_ADELANTO * paso));
       gancho.position.copy(punta);
       gancho.position.z += adelanto;
@@ -105,9 +112,12 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
       }
 
       columpiar(elegida, aceleracion, paso);
+      toparConLasVecinas(elegida, vecinas, { punta, velocidadDeLaPunta, antes }, crujidos);
+      gancho.position.copy(punta);
+      gancho.position.z += adelanto;
       elegida.bolsa.figura.position.copy(gancho.position);
       elegida.bolsa.figura.rotation.z = elegida.angulo;
-      revisarChoques(elegida, vecinas, punta, crujidos);
+      if (Math.abs(elegida.angulo) > COLUMPIO_QUE_SE_AZOTA) crujidos.crujir();
       if (Math.abs(elegida.angulo) > COLUMPIO_PARA_AVISAR) crujidos.avisar();
       if (!estaSobreLaBolsaDelMandado(elegida, punta)) return;
 
@@ -120,18 +130,30 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
   });
 }
 
+/** A dónde va la punta del gancho en este cuadro. */
+interface MovimientoDeLaPunta {
+  /** El lugar del dedo. */
+  readonly objetivo: Vector3;
+  readonly paso: number;
+  readonly enganchada: boolean;
+  /** Regresa la punta si metió la bolsa en una vecina (topar.ts), antes de medir cuánto se movió. */
+  readonly noEncimarse: (punta: Vector3) => void;
+}
+
 /**
  * Acerca la punta del gancho al lugar del dedo, con suavidad, y devuelve su aceleración: es lo que empuja el péndulo.
  * Ya enganchada, la punta no baja tanto que la bolsa atraviese la mesa, ni sube más que los aros de las colgadas:
  * más arriba, la bolsa se dibujaría encima del palo.
  */
-function moverLaPunta(punta: Vector3, velocidad: Vector3, objetivo: Vector3, paso: number, enganchada: boolean): Vector3 {
+function moverLaPunta(punta: Vector3, velocidad: Vector3, movimiento: MovimientoDeLaPunta): Vector3 {
+  const { objetivo, paso, enganchada } = movimiento;
   const destino = objetivo.clone();
   if (enganchada) destino.y = Math.min(ALTURA_DE_LOS_AROS_COLGADOS, Math.max(destino.y, ALTO_DE_LA_BOLSA + ESPACIO_SOBRE_LA_MESA));
   // Cada cuadro avanza una parte de lo que le falta: rápido cuando está lejos y despacio al llegar.
   const parteQueAvanza = 1 - Math.exp(-RAPIDEZ_PARA_ALCANZAR_AL_DEDO * paso);
   const antes = punta.clone();
   punta.lerp(destino, parteQueAvanza);
+  movimiento.noEncimarse(punta);
   if (paso <= 0) return new Vector3();
   const velocidadNueva = punta.clone().sub(antes).divideScalar(paso);
   const aceleracion = velocidadNueva.clone().sub(velocidad).divideScalar(paso);
@@ -154,22 +176,6 @@ function columpiar(bolsa: BolsaEnElPuesto, aceleracionDeLaPunta: Vector3, paso: 
   bolsa.velocidadAngular += aceleracion * paso;
   bolsa.angulo += bolsa.velocidadAngular * paso;
   detenerEnLaOrilla(bolsa, COLUMPIO_MAXIMO);
-}
-
-/** Si la bolsa elegida se encima con una vecina, las dos se empujan y una tostada truena. */
-function revisarChoques(elegida: BolsaEnElPuesto, vecinas: readonly BolsaEnElPuesto[], punta: Vector3, crujidos: ReturnType<typeof crearCrujidos>): void {
-  const centro = centroDelCuerpo(punta, elegida.angulo);
-  if (Math.abs(elegida.angulo) > COLUMPIO_QUE_SE_AZOTA) crujidos.crujir();
-  for (const vecina of vecinas) {
-    const centroDeLaVecina = centroDelCuerpo(vecina.aro, vecina.angulo);
-    const seEnciman = Math.abs(centro.x - centroDeLaVecina.x) < ANCHO_DE_LA_BOLSA * 0.9 && Math.abs(centro.y - centroDeLaVecina.y) < ALTO_DEL_CUERPO * 0.85;
-    if (!seEnciman) continue;
-    // Cada una sale empujada hacia su lado: la de la derecha, a la derecha.
-    const lado = centro.x >= centroDeLaVecina.x ? 1 : -1;
-    vecina.velocidadAngular -= lado * EMPUJON_AL_CHOCAR;
-    elegida.velocidadAngular += lado * EMPUJON_AL_CHOCAR;
-    crujidos.crujir();
-  }
 }
 
 /** Dónde queda el centro del celofán de una bolsa que cuelga de `aro` con ese ángulo. */
