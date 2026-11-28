@@ -116,8 +116,9 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   // escuchan en `window` para hablar con quien está cerca) le quitan la tecla con `preventDefault` y el botón
   // nunca se activa: con teclado no se podría pagar ni tocar la palomita.
   // Se detiene en `document` y no en el minijuego: así la tecla todavía llega a los minijuegos que la escuchan
-  // en `document` con un botón enfocado (subir la bolsa del huacal con Espacio, lanzar el balero), y solo deja de
-  // llegar a `window`, que está después.
+  // en `document` con un botón enfocado (subir la bolsa del huacal con Espacio), y solo deja de llegar a
+  // `window`, que está después. Quien la escuche en `document` y le ponga `preventDefault` debe ignorarla cuando
+  // el foco está en un botón (como el balero): si no, le quita la tecla a ese botón.
   document.addEventListener(
     'keydown',
     (evento) => {

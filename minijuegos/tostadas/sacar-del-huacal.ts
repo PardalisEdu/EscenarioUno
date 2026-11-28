@@ -97,6 +97,8 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
     'keydown',
     (evento) => {
       if (!TECLAS_QUE_SUBEN.includes(evento.key)) return;
+      // Con el foco en otro botón (la ✕, «repetir»), la tecla es para ese botón: así se puede salir con teclado.
+      if (evento.target instanceof HTMLButtonElement && evento.target !== elegida.boton) return;
       evento.preventDefault(); // para que la barra espaciadora no vuelva a «tocar» el botón enfocado
       subirA(subida + SUBIDA_POR_TECLA, evento.timeStamp, false);
     },

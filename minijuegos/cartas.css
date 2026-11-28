@@ -8,18 +8,19 @@
 
 /* Madame Lula respira en su «lugar»; la imagen de adentro es la que se mece al hablar o al ver el futuro. */
 .cartas-lula-lugar { align-self: end; transform-origin: 50% 100%; animation: cartas-respira 3.4s ease-in-out infinite; }
-.cartas-lula { display: block; height: min(66cqh, 27cqw); width: auto; transform-origin: 50% 100%; }
+.cartas-escena { --cartas-alto-de-lula: min(62cqh, 24cqw); }
+.cartas-lula { display: block; height: var(--cartas-alto-de-lula); width: auto; transform-origin: 50% 100%; }
 /* Mientras ve el futuro (cartas/vidente.ts), con los ojos cerrados, se mece despacito de lado a lado. */
 .cartas-lula-viendo { animation: cartas-adivina 1.6s ease-in-out infinite; }
 
-/* Bobby, de papel, a la derecha y parado en el mismo piso que Madame Lula, debajo de la palomita (comparten la
-   tercera columna). Se voltea para mirar las cartas: los dibujos miran a la derecha. Solo habla para decir el
+/* Bobby, de papel, casi del alto de Madame Lula, como en el Balero (comun/minijuegos.css): a la derecha, parado
+   en el mismo piso que ella y debajo de la palomita (comparten la tercera columna). Se voltea para mirar las cartas: los dibujos miran a la derecha. Solo habla para decir el
    símbolo en inglés, y brinca al decirlo. */
 .cartas-bobby-lugar {
   grid-column: 3; grid-row: 1; align-self: end; justify-self: center; pointer-events: none;
   transform: scaleX(-1); transform-origin: 50% 100%; animation: cartas-respira 3s 0.8s ease-in-out infinite;
 }
-.cartas-bobby { display: block; height: min(var(--mj-altura-del-primo), 15cqw); width: auto; transform-origin: 50% 100%; }
+.cartas-bobby { display: block; height: calc(var(--cartas-alto-de-lula) * var(--mj-primo-junto-al-vendedor)); width: auto; transform-origin: 50% 100%; }
 .cartas-bobby-brinca { animation: cartas-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* La mesa, mirada un poco desde arriba: el mantel está acostado (`rotate: x`) y `perspective`, en la escena,
@@ -41,7 +42,7 @@
 }
 
 /* --- El lugar de una carta en el mantel: ahí se queda su sombra cuando la carta se levanta --- */
-.cartas-lugar { position: relative; width: min(14.5cqw, 44cqh); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
+.cartas-lugar { position: relative; width: min(13cqw, 44cqh); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
 .cartas-lugar::before {
   content: ''; position: absolute; inset: 0; border-radius: 13% / 9.5%; background: rgb(43 16 60 / 0.55);
   translate: 4px 6px; transition: translate 0.35s, scale 0.35s, opacity 0.35s;
@@ -80,7 +81,7 @@
    perspectiva, su `outline` quedaría chueco y corrido. Se dibuja con `box-shadow` en las caras (que no aplana el
    giro 3D, a diferencia de `filter`), blanco y con el contorno café de los dibujos para verse sobre cualquier fondo. */
 /* `.mj` delante, para ganarle a la regla general del foco de comun/minijuegos.css. */
-.mj .cartas-carta:focus-visible { outline: none; }
+.mj .cartas-carta:focus-visible { outline: none; box-shadow: none; }
 .mj .cartas-carta:focus-visible .cartas-cara { border-radius: 13% / 9.5%; box-shadow: 0 0 0 5px #fff, 0 0 0 10px var(--mj-tinta); }
 /* La carta elegida sube y se para de frente: gira hacia atrás lo mismo que el mantel está inclinado. */
 .cartas-carta-volteada { transform: translateZ(74px) rotateX(calc(var(--cartas-inclinacion) * -1)); }
@@ -115,8 +116,13 @@
 }
 
 /* La palomita para seguir: guarda su lugar desde el principio y aparece al voltear la primera carta.
-   Va a media altura de la tercera columna, encima de la cabeza de Bobby. */
-.cartas-seguir { grid-column: 3; grid-row: 1; align-self: center; justify-self: center; z-index: 1; transition: opacity 0.3s, scale 0.3s; }
+   Va arriba en la tercera columna, encima de la cabeza de Bobby y nunca sobre su cara. El margen de arriba la
+   separa de la ✕ de salir, que queda justo encima en un teléfono acostado: un dedo que busca la palomita no debe
+   caer en la ✕. */
+.cartas-seguir {
+  grid-column: 3; grid-row: 1; align-self: start; justify-self: center; margin-top: 16px; z-index: 1;
+  transition: opacity 0.3s, scale 0.3s;
+}
 .cartas-seguir:disabled { opacity: 0; scale: 0.4; pointer-events: none; }
 
 @keyframes cartas-adivina { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
@@ -141,7 +147,8 @@
   .cartas-mantel { border-radius: 26px; outline-offset: -10px; outline-width: 3px; }
   .cartas-mantel::before { inset: 16px; background-size: 48px 48px; }
   .cartas-frente { outline-offset: -8px; }
-  .cartas-seguir { width: 76px; height: 76px; }
+  /* Con `.mj-boton` en el selector, para ganarle a `.mj-boton-grande`. */
+  .mj-boton.cartas-seguir { width: 76px; height: 76px; }
   /* En un teléfono acostado la carta que habla se acerca menos: si no, llegaría hasta la franja de arriba. */
   .cartas-carta.cartas-carta-hablando { transform: translateZ(100px) rotateX(calc(var(--cartas-inclinacion) * -1)) scale(1.1); }
 }

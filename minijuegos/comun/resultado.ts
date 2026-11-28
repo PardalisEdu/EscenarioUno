@@ -7,7 +7,9 @@
 //   giran detrás. Así se ve igual de festiva sin enseñar estrellas que el contador del mercado no va a sumar.
 //
 // Si el minijuego pasa `palabras`, después de la frase cada cosa brinca y el primo la nombra en inglés.
-// La palomita para seguir funciona desde el principio: nadie tiene que esperar a que se diga todo.
+// La palomita para seguir funciona casi desde el principio: nadie tiene que esperar a que se diga todo. Solo al
+// aparecer la tarjeta (y mientras siguen llegando Enter o Espacio) se queda un momento sin responder, tantito
+// apagada: quien venía rascando o lanzando a puro Espacio no se la salta sin verla ni oír su premio.
 //
 // Para quien juega con teclado o con lector de pantalla, la tarjeta es un diálogo: la palomita recibe el foco
 // (Enter sigue sin buscarla) y lo que quedó detrás del velo no se puede alcanzar con Tab mientras se ve.
@@ -36,6 +38,12 @@ const VUELTAS_MAXIMAS_DEL_CONFETI_EN_GRADOS = 540;
 /** Los colores del confeti: los de la paleta del juego (docs/ARTE.md). */
 const COLORES_DEL_CONFETI = ['#fed449', '#e8338b', '#3aa655', '#17b5b0', '#f58220', '#fff6e0'];
 const PORCENTAJE_COMPLETO = 100;
+/**
+ * Cuánto tarda la palomita en aceptar un toque después de aparecer, o después de la última vez que se apretó Enter
+ * o Espacio sin que respondiera. Parecido al medio segundo con que el motor protege cada línea de un diálogo.
+ */
+const MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA = 700;
+const TECLAS_QUE_TOCAN_UN_BOTON = ['Enter', ' '];
 
 export interface LoQueSacamos {
   /**
@@ -79,19 +87,21 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
   seguir.setAttribute('aria-label', 'Seguir');
   crearImagen(marco.contexto, 'item_palomita', 'mj-boton-dibujo', seguir);
   const devolverLoDeAtras = apagarLoDeAtras(marco.contexto.elemento, velo);
-  // Con el foco en la palomita, Enter o Espacio siguen de inmediato; sin esto el foco se queda en el cuerpo de la
+  // Con el foco en la palomita, Enter o Espacio siguen (pasado el momento de espera); sin esto el foco se queda en el cuerpo de la
   // página y hay que pasar con Tab por los botones que el velo tapa. Con dedo o ratón no se nota.
   seguir.focus({ preventScroll: true });
 
   let yaSiguio = false;
+  const esperaLaPalomita = esperarAntesDeAceptar(marco, seguir);
   const tocoSeguir = new Promise<void>((seguirAdelante) => {
     seguir.addEventListener(
       'click',
       () => {
+        if (!esperaLaPalomita.yaAcepta()) return;
         yaSiguio = true;
         seguirAdelante();
       },
-      { once: true, signal: marco.senal },
+      { signal: esperaLaPalomita.senal },
     );
     marco.senal.addEventListener('abort', () => seguirAdelante(), { once: true });
   });
@@ -100,6 +110,7 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
 
   void celebrar();
   await tocoSeguir;
+  esperaLaPalomita.soltar();
   devolverLoDeAtras();
 
   async function celebrar(): Promise<void> {
@@ -113,6 +124,48 @@ export async function mostrarResultado(marco: Marco, sacamos: LoQueSacamos): Pro
     // Ya se dijo todo: la palomita late para invitar a seguir.
     seguir.classList.add('mj-latir');
   }
+}
+
+/** Lo que lleva la cuenta de cuándo la palomita ya acepta un toque. */
+interface EsperaDeLaPalomita {
+  yaAcepta(): boolean;
+  /** Se dispara al cerrar la tarjeta (o el minijuego): para colgarle los oyentes de la palomita. */
+  readonly senal: AbortSignal;
+  soltar(): void;
+}
+
+/**
+ * La palomita no acepta toques durante MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA. Cada Enter o Espacio que llega
+ * en ese rato vuelve a empezar la espera y no llega al botón: una tecla machacada no la toca nunca, y un toque
+ * con calma, sí. Mientras espera se ve tantito apagada, para que no parezca descompuesta.
+ */
+function esperarAntesDeAceptar(marco: Marco, seguir: HTMLButtonElement): EsperaDeLaPalomita {
+  const fin = new AbortController();
+  const senal = AbortSignal.any([marco.senal, fin.signal]);
+  let aceptaDesde = performance.now() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
+  const yaAcepta = (): boolean => performance.now() >= aceptaDesde;
+
+  // En la fase de captura, para que llegue antes que el botón y que los oyentes del minijuego.
+  document.addEventListener(
+    'keydown',
+    (evento) => {
+      if (!TECLAS_QUE_TOCAN_UN_BOTON.includes(evento.key) || yaAcepta()) return;
+      evento.preventDefault();
+      aceptaDesde = performance.now() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
+    },
+    { capture: true, signal: senal },
+  );
+
+  seguir.classList.add('mj-tarjeta-seguir-esperando');
+  void (async () => {
+    while (!yaAcepta()) {
+      await esperar(aceptaDesde - performance.now(), senal);
+      if (senal.aborted) return;
+    }
+    seguir.classList.remove('mj-tarjeta-seguir-esperando');
+  })();
+
+  return { yaAcepta, senal, soltar: () => fin.abort() };
 }
 
 /**

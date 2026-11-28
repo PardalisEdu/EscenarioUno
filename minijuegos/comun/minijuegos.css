@@ -35,14 +35,21 @@
 .mj * { box-sizing: border-box; }
 .mj img { display: block; pointer-events: none; }
 .mj button { font: inherit; color: inherit; cursor: pointer; padding: 0; }
-.mj button:focus-visible { outline: 5px solid #fff; outline-offset: 3px; }
+/* El anillo del foco es de dos tonos, blanco entre dos rayas del café de los contornos: se ve igual sobre el mantel
+   claro de la verdulería que sobre un fondo morado. El café de adentro se junta con la orilla del botón y el de
+   afuera lo cierra (la sombra de 11px cubre también la sombra de abajo de los botones redondos, que queda adentro).
+   Un minijuego cuyo botón ya lleva un anillo propio (Cartas, las monedas que se cuentan) lo junta con este. */
+.mj button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 11px var(--mj-tinta); }
+/* La palomita de la tarjeta, al aparecer, espera un momento antes de aceptar un toque (resultado.ts). */
+.mj-tarjeta-seguir { transition: opacity 0.25s; }
+.mj-tarjeta-seguir-esperando { opacity: 0.55; }
 /* Un texto que no se ve pero sí lee un lector de pantalla (por ejemplo, el nombre de una carta con su palabra en
    inglés marcada con `lang="en"`, que un `aria-label` no puede llevar). */
 .mj-solo-para-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Bobby, el primo, mide lo mismo en los minijuegos donde acompaña al vendedor: es un niño junto a una persona
-   grande, no un muñequito en la esquina. Cada minijuego lo topa además por el ancho, si le falta espacio. */
-.mj { --mj-altura-del-primo: 36cqh; }
+/* Bobby, el primo, junto al vendedor se ve como en el Balero: casi de su mismo alto, no un muñequito en la esquina.
+   Cada minijuego multiplica por esto el alto de su vendedor (y les hace lugar a los dos sin encimarlos). */
+.mj { --mj-primo-junto-al-vendedor: 0.95; }
 
 /* --- La franja de arriba: qué hay que hacer, con dibujos --- */
 .mj-franja { display: flex; justify-content: center; padding: 12px 96px 0; min-height: 76px; }

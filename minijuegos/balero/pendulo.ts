@@ -1,5 +1,5 @@
 // El vaivén del barrilito: se mece como péndulo bajo el palito hasta que el jugador toca la pantalla
-// (o aprieta espacio o Enter). En ese momento se detiene y avisa en qué ángulo iba.
+// (o aprieta espacio o Enter, si no tiene un botón enfocado). En ese momento se detiene y avisa en qué ángulo iba.
 
 import { AMPLITUD_EN_GRADOS, TOLERANCIA_EN_GRADOS } from './juguete.ts';
 import type { Juguete } from './juguete.ts';
@@ -59,6 +59,9 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
       (evento) => {
         // `repeat` es verdadero cuando la tecla se deja apretada: eso no cuenta como otro intento.
         if (!TECLAS_QUE_LANZAN.includes(evento.key) || evento.repeat) return;
+        // Enter y Espacio sobre la ✕ o sobre «repetir» son para ese botón: si aquí se lanzara el barrilito (y se
+        // quitara la tecla con `preventDefault`), con teclado no se podría salir del balero.
+        if (evento.target instanceof HTMLButtonElement) return;
         evento.preventDefault();
         detener();
       },
