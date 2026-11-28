@@ -219,8 +219,8 @@
      "id": 8,
      "name": "Mesita",
      "type": "parado",
-     "x": 880,
-     "y": 560,
+     "x": 950,
+     "y": 640,
      "width": 200,
      "height": 60,
      "rotation": 0,
@@ -230,6 +230,24 @@
        "name": "asset",
        "type": "string",
        "value": "mesita"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Cojín",
+     "type": "parado",
+     "x": 400,
+     "y": 420,
+     "width": 140,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "cojin"
       }
      ]
     }
@@ -333,8 +351,8 @@
      "id": 14,
      "name": "bobby_entra",
      "type": "punto",
-     "x": 980,
-     "y": 360,
+     "x": 1000,
+     "y": 300,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -359,6 +377,30 @@
      "type": "punto",
      "x": 520,
      "y": 500,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 19,
+     "name": "bobby_ve_lista",
+     "type": "punto",
+     "x": 960,
+     "y": 450,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 20,
+     "name": "ver_lista",
+     "type": "punto",
+     "x": 800,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -410,7 +452,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 18,
+ "nextobjectid": 21,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",

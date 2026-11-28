@@ -13,10 +13,11 @@
     "planos": {
       "plano_tele": { "mira": "frente_tele", "distancia": 6, "altura": 2.4, "giro": 14 },
       "plano_sala": { "mira": "centro_sala", "distancia": 9.5, "altura": 3.4, "giro": 0 },
-      "plano_puerta": { "mira": "bobby_entra", "distancia": 7, "altura": 2.6, "giro": -10 },
-      "plano_pardi": { "mira": "pardi", "distancia": 4.6, "altura": 2, "giro": 8 },
-      "plano_bobby": { "mira": "bobby", "distancia": 5, "altura": 2.1, "giro": -8 },
-      "plano_mama": { "mira": "mama", "distancia": 5.4, "altura": 2.4, "giro": -6 }
+      "plano_puerta": { "mira": "bobby_entra", "distancia": 7.5, "altura": 3.0, "giro": -10 },
+      "plano_pardi": { "mira": "pardi", "distancia": 6, "altura": 2.0, "giro": -8 },
+      "plano_bobby": { "mira": "bobby", "distancia": 7, "altura": 2.2, "giro": -8 },
+      "plano_mama": { "mira": "mama", "distancia": 7.2, "altura": 2.4, "giro": -4 },
+      "plano_lista": { "mira": "ver_lista", "distancia": 5.4, "altura": 2.6, "giro": -4 }
     },
     "fondo": "#3a2410"
   },
@@ -26,18 +27,20 @@
       "pasos": [
         { "camara": "plano_tele" },
         { "anima": "pardi", "con": "pardi_tele", "repite": true },
-        { "fundido": "abrir", "duracion": 1.2 },
+        { "juntos": [{ "fundido": "abrir", "duracion": 1.2 }, { "sonido": "sfx_caricatura" }] },
         { "espera": 1.5 },
         { "dice": "pardi", "texto": "¡Ja, ja, ja! ¡Ya empezaron mis caricaturas!", "audio": "vo_pardi_caricaturas" },
         {
-          "juntos": [{"aparece": "mama", "en": "puerta"}, {"sonido": "sfx_puerta"}, {"camara": "plano_sala", "duracion": 1.5}]
+          "juntos": [
+            { "aparece": "mama", "en": "puerta" },
+            { "sonido": "sfx_puerta" },
+            { "camara": "plano_sala", "duracion": 1.5 }
+          ]
         },
         { "camina": "mama_sala", "quien": "mama" },
         { "mira": "mama", "hacia": "pardi" },
         { "dice": "mama", "texto": "¡Pardi! Mira quién llegó.", "audio": "vo_mama_mira", "con": "mama_habla" },
-        {
-          "juntos": [{"aparece": "bobby", "en": "puerta"}, {"camara": "plano_puerta", "duracion": 1.2}]
-        },
+        { "juntos": [{ "aparece": "bobby", "en": "puerta" }, { "camara": "plano_puerta", "duracion": 1.2 }] },
         { "camina": "bobby_entra", "quien": "bobby" },
         { "mira": "bobby", "hacia": "pardi" },
         {
@@ -61,13 +64,6 @@
         { "anima": "pardi", "con": "spr_pardi", "repite": true },
         {
           "dice": "pardi",
-          "texto": "¿Qué? ¿Ahorita? ¡Si están pasando las caricaturas buenas!",
-          "audio": "vo_pardi_duda_1",
-          "con": "pardi_sorpresa",
-          "piensa": true
-        },
-        {
-          "dice": "pardi",
           "texto": "¿Tengo un primo de Estados Unidos? ¡Nadie me había dicho!",
           "audio": "vo_pardi_duda_2",
           "con": "pardi_duda",
@@ -82,7 +78,7 @@
         },
         {
           "dice": "pardi",
-          "texto": "¿Y cómo le voy a hablar? ¡¿Yo sé inglés?!",
+          "texto": "¿Y cómo le hablo? ¡¿Yo sé inglés?!",
           "audio": "vo_pardi_duda_4",
           "con": "pardi_sorpresa",
           "piensa": true
@@ -97,26 +93,47 @@
         },
         { "mira": "pardi", "hacia": "bobby" },
         { "mira": "bobby", "hacia": "pardi" },
-        { "dice": "pardi", "texto": "Eh... ¡hola, Bobby!", "audio": "vo_pardi_hola", "con": "pardi_habla" },
+        {
+          "dice": "pardi",
+          "texto": "Eh... ¡Jelou, Bobby!",
+          "audio": "vo_pardi_jelou",
+          "con": "pardi_habla",
+          "reacciona": { "bobby": "bobby_feliz" }
+        },
         { "camara": "plano_mama", "duracion": 0.8 },
         { "anima": "mama", "con": "mama_lista", "repite": true },
+        { "dice": "mama", "texto": "Hoy vamos a hacer pozole. ¡Vayan los dos al mercado!", "audio": "vo_mama_mandado" },
+        { "camara": "plano_pardi", "duracion": 0.6 },
         {
-          "dice": "mama",
-          "texto": "Hoy vamos a hacer pozole. Vayan los dos al mercado por el mandado.",
-          "audio": "vo_mama_mandado"
+          "dice": "pardi",
+          "texto": "¿Ahorita? ¡Si están pasando las caricaturas buenas!",
+          "audio": "vo_pardi_duda_1",
+          "piensa": true,
+          "con": "pardi_duda"
         },
-        { "dice": "mama", "texto": "Así Bobby conoce el barrio. Aquí está la lista:", "audio": "vo_mama_lista" },
-        {
-          "dice": "mama",
-          "texto": "Maíz, cebolla, chiles, lechuga, rábanos, orégano, limón y tostadas.",
-          "audio": "vo_mama_lista_2"
-        },
+        { "juntos": [{ "camina": "bobby_ve_lista", "quien": "bobby" }, { "camara": "plano_lista", "duracion": 1.2 }] },
+        { "mira": "bobby", "hacia": "mama" },
+        { "mira": "mama", "hacia": "bobby" },
+        { "anima": "mama", "con": "mama_muestra_lista", "repite": true },
+        { "dice": "mama", "texto": "Esta es la lista: lechuga, rábanos, cebolla...", "audio": "vo_mama_lista" },
+        { "dice": "mama", "texto": "orégano, limón... ¡tostadas, maíz y chiles!", "audio": "vo_mama_lista_2" },
         { "camara": "plano_pardi", "duracion": 0.8 },
         {
           "dice": "pardi",
-          "texto": "¡Esa lista es interminable!",
-          "audio": "vo_pardi_interminable",
-          "con": "pardi_sorpresa"
+          "texto": "¡Uy! ¡Son un montononón de cosas!",
+          "audio": "vo_pardi_monton",
+          "con": "pardi_sorpresa",
+          "reacciona": { "bobby": "bobby_feliz" }
+        },
+        { "anima": "mama", "con": "spr_mama", "repite": true },
+        { "camara": "plano_mama", "duracion": 0.6 },
+        { "sonido": "sfx_moneda" },
+        {
+          "dice": "mama",
+          "texto": "Aquí tienen cien pesos. ¡Alcanza para todo!",
+          "audio": "vo_mama_cien",
+          "con": "mama_habla",
+          "reacciona": { "pardi": "pardi_feliz", "bobby": "bobby_feliz" }
         },
         { "camara": "plano_bobby", "duracion": 0.8 },
         {
@@ -135,11 +152,18 @@
           "juntos": [
             { "camina": "puerta", "quien": "pardi" },
             { "camina": "bobby_entra", "quien": "bobby" },
-            { "fundido": "cerrar", "duracion": 1.4 }
+            {
+              "dice": "mama",
+              "texto": "¡Con cuidado, mijos! ¡Los quiero!",
+              "audio": "vo_mama_cuidado",
+              "con": "mama_habla"
+            },
+            { "secuencia": "cerrar_al_salir" }
           ]
         },
         { "sale": "mercado" }
       ]
     }
-  }
+  },
+  "secuencias": { "cerrar_al_salir": [{ "espera": 1.6 }, { "fundido": "cerrar", "duracion": 1.2 }] }
 }
