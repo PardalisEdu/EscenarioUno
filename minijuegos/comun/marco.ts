@@ -41,9 +41,10 @@ export interface Marco {
   decirEnDosIdiomas(enEspanol: string, enIngles: string, opciones?: OpcionesDeDosIdiomas): Promise<void>;
   /**
    * Muestra en la franja de arriba qué hay que hacer: unos dibujos (claves de assets) y lo dice en voz alta.
-   * El texto no se escribe en pantalla: solo se oye. Tocar la franja lo vuelve a decir.
+   * El texto no se escribe en pantalla: solo se oye. Tocar la franja lo vuelve a decir. La promesa termina
+   * cuando acaba de decirlo (sirve, por ejemplo, para que un personaje hable mientras tanto).
    */
-  indicar(frase: string, dibujos?: readonly string[]): void;
+  indicar(frase: string, dibujos?: readonly string[]): Promise<void>;
   /** Toca un sonido corto de los assets del nivel. */
   sonar(clave: string): void;
   /** Termina el minijuego con un resultado. Solo cuenta la primera vez que se llama. */
@@ -80,7 +81,8 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   // Salir sin terminar: una X, que no necesita texto.
   const salir = crear('button', 'mj-salir', elemento);
   salir.type = 'button';
-  salir.textContent = '✕';
+  // La equis se dibuja con CSS (dos rayas gruesas de tinta): el carácter ✕ sale delgado o chiquito según la
+  // fuente de cada dispositivo, y este botón se tiene que ver igual de claro en todos.
   salir.setAttribute('aria-label', 'Salir');
   salir.addEventListener('click', () => terminar({ exito: false }), { signal: contexto.senal });
 
@@ -133,7 +135,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       }
       crearImagen(contexto, 'item_bocina', 'mj-franja-bocina', dibujosDeLaFranja);
       franja.classList.toggle('mj-franja-vacia', dibujos.length === 0);
-      void decir(frase);
+      return decir(frase);
     },
     sonar(clave) {
       contexto.audio.tocar(clave);

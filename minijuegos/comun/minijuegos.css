@@ -61,6 +61,12 @@
   border: 5px solid var(--mj-tinta); border-radius: 50%; background: var(--mj-papel); box-shadow: 0 5px 0 var(--mj-tinta);
   font-size: 34px; font-weight: 900; line-height: 1;
 }
+/* La equis: dos rayas redondeadas cruzadas, del mismo café y grosor que los contornos de los dibujos. */
+.mj-salir::before, .mj-salir::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 7px; border-radius: 999px; background: var(--mj-tinta);
+  translate: -50% -50%; rotate: 45deg;
+}
+.mj-salir::after { rotate: -45deg; }
 .mj-salir:active, .mj-boton:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--mj-tinta); }
 
 /* --- Botones redondos con dibujo --- */
@@ -95,8 +101,9 @@
 .mj-cosas { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .mj-cosa { position: relative; width: 76px; height: 76px; object-fit: contain; }
 .mj-cosas-una .mj-cosa { width: 128px; height: 128px; }
-/* Cuando el primo nombra una cosa en inglés, brinca y se ladea. */
-.mj-cosa-nombrada { animation: mj-cosa-nombrada 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+/* Cuando el primo nombra una cosa en inglés, brinca y se ladea. Lleva tres clases para ganarle a la entrada
+   de la tarjeta de premio (`.mj-tarjeta-premio .mj-cosa`), que si no le quitaría la animación. */
+.mj-cosas .mj-cosa.mj-cosa-nombrada { animation: mj-cosa-nombrada 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes mj-cosa-nombrada { 0%, 100% { scale: 1; rotate: 0deg; } 40% { scale: 1.25; rotate: -8deg; } 70% { rotate: 5deg; } }
 
 /* Pardi se asoma contento por la esquina de arriba de la tarjeta, dentro de una ventanita redonda. */
