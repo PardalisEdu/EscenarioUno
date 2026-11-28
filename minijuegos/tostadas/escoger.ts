@@ -26,8 +26,12 @@ const PAUSA_DE_CERCA_EN_MILISEGUNDOS = 350;
 const ESPACIO_ALREDEDOR_DE_CERCA = 1.35;
 /** Qué tan arriba de una bolsa del huacal va la palomita, en unidades del mundo. */
 const ESPACIO_PARA_LA_PALOMITA = 0.42;
-/** En una bolsa colgada, la palomita va tanto de su alto abajo del centro del celofán (en su tercio de abajo)… */
-const PARTE_DEL_CUERPO_BAJO_EL_CENTRO_PARA_LA_PALOMITA = 0.25;
+/**
+ * En una bolsa colgada, la palomita va tanto de su alto abajo del centro del celofán. Más abajo (en su tercio de
+ * abajo) se encimaba en el sombrero de Don Armando en las pantallas bajitas: la palomita mide lo mismo en
+ * pixeles y la escena se achica.
+ */
+const PARTE_DEL_CUERPO_BAJO_EL_CENTRO_PARA_LA_PALOMITA = 0.05;
 /** …y tantito hacia quien juega, para que quede delante de la bolsa. */
 const ADELANTO_DE_LA_PALOMITA = 0.3;
 /** Más o menos lo que tarda la voz en decir cada letra, y lo más que Don Armando mueve la boca de una vez. */
@@ -165,7 +169,7 @@ function duracionAlDecir(frase: string): number {
 /**
  * Pone la palomita donde no tape ninguna otra bolsa (si tapara una, al querer revisarla se escogería la anterior)
  * ni a Don Armando:
- * - en una bolsa colgada, encima de su tercio de abajo y tantito hacia quien juega: debajo de la bolsa estaría
+ * - en una bolsa colgada, encima del centro de su celofán y tantito hacia quien juega: debajo de la bolsa estaría
  *   sobre la cara de Don Armando, que está parado detrás de la mesa;
  * - en una del huacal, arriba de ella, donde ya no hay nada.
  */

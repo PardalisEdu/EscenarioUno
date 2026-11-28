@@ -183,12 +183,15 @@ function crearDonArmando(escena3d: Escena3D, direcciones: { reposo: string; habl
 
   let dibujoNormal: CanvasTexture | undefined;
   let dibujoHablando: CanvasTexture | undefined;
+  // Un dibujo que termina de cargar cuando el puesto ya se apagó no se sube a la tarjeta de video: nadie lo soltaría.
   cargarDibujo(direcciones.reposo, (imagen) => {
+    if (senal.aborted) return;
     dibujoNormal = dibujoNitido(imagen);
     // El rectángulo toma la forma del dibujo, para que no se vea estirado.
     donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
   });
   cargarDibujo(direcciones.habla, (imagen) => {
+    if (senal.aborted) return;
     dibujoHablando = dibujoNitido(imagen);
   });
   senal.addEventListener(

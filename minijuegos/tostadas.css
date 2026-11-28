@@ -32,7 +32,9 @@
 .tostadas-flecha svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.35)); }
 @keyframes tostadas-flecha-sube { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
 
-/* Pantallas bajitas (un teléfono acostado): la palomita, más chica. */
+/* Pantallas bajitas (un teléfono acostado): la palomita, más chica, para que no tape la bolsa ni el sombrero de
+   Don Armando. Lleva también `.mj-boton` en el selector: con una sola clase pierde contra el tamaño de `.mj-boton`,
+   que al empaquetar puede quedar después de este archivo. */
 @media (max-height: 520px) {
-  .tostadas-palomita { width: 56px; height: 56px; }
+  .mj-boton.tostadas-palomita { width: 56px; height: 56px; }
 }
