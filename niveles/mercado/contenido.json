@@ -51,7 +51,11 @@
       { "dice": "pardi", "texto": "Ahorita volvemos. ¡Gracias!", "audio": "vo_pardi_ahorita", "con": "pardi_habla" }
     ],
     "revisa_la_lista": [
-      { "pon": { "compras": { "suma": 1 } } },
+      { "pon": { "compras": 0 } },
+      { "cuando": "tengo verduras", "dice": [{ "pon": { "compras": { "suma": 1 } } }] },
+      { "cuando": "tengo tostadas", "dice": [{ "pon": { "compras": { "suma": 1 } } }] },
+      { "cuando": "tengo maiz", "dice": [{ "pon": { "compras": { "suma": 1 } } }] },
+      { "cuando": "tengo chiles", "dice": [{ "pon": { "compras": { "suma": 1 } } }] },
       {
         "cuando": "objetivosCompletos",
         "dice": [
@@ -96,7 +100,7 @@
         ]
       },
       {
-        "cuando": ["no objetivosCompletos", "compras >= 3"],
+        "cuando": ["no objetivosCompletos", "compras = 3"],
         "dice": [
           { "sonido": "sfx_bien" },
           { "dice": "bobby", "texto": "Three!", "trad": "¡Tres!", "audio": "vo_bobby_three", "con": "bobby_feliz" },
