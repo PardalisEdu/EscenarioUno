@@ -19,7 +19,10 @@ const A_LA_DERECHA: DireccionDeUnaTecla = { x: 1, y: 0 };
 const HACIA_ARRIBA: DireccionDeUnaTecla = { x: 0, y: 1 };
 const HACIA_ABAJO: DireccionDeUnaTecla = { x: 0, y: -1 };
 
-/** Qué dirección da cada tecla, por su `code`. Es la misma tabla con que camina Pardi en el motor. */
+/**
+ * Qué dirección da cada tecla, por su `code`. Son las mismas teclas con que camina Pardi en el motor, pero aquí
+ * `y` positivo es hacia arriba, como en el mundo 3D de los minijuegos (en el motor es hacia abajo, como la pantalla).
+ */
 const DIRECCION_DE_CADA_TECLA: Readonly<Record<string, DireccionDeUnaTecla>> = {
   KeyA: A_LA_IZQUIERDA,
   ArrowLeft: A_LA_IZQUIERDA,
