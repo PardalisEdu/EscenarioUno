@@ -39,6 +39,12 @@
     "ancho": 174,
     "alto": 208
   },
+  "globo_inflado": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/globo_inflado.svg",
+    "ancho": 100,
+    "alto": 100
+  },
   "item_agua_horchata": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_agua_horchata.svg",
@@ -87,6 +93,12 @@
     "ancho": 160,
     "alto": 80
   },
+  "item_bocina": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/item_bocina.svg",
+    "ancho": 100,
+    "alto": 100
+  },
   "item_boleto": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_boleto.svg",
@@ -96,6 +108,12 @@
   "item_bolsa": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_bolsa.svg",
+    "ancho": 100,
+    "alto": 100
+  },
+  "item_cambio": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/item_cambio.svg",
     "ancho": 100,
     "alto": 100
   },
@@ -126,6 +144,12 @@
   "item_chiles": {
     "tipo": "imagen",
     "archivo": "img/cosas/item_chiles.svg",
+    "ancho": 100,
+    "alto": 100
+  },
+  "item_cuaderno": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/item_cuaderno.svg",
     "ancho": 100,
     "alto": 100
   },
@@ -279,6 +303,16 @@
     "ancho": 100,
     "alto": 100
   },
+  "mama_da_dinero": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_da_dinero_1.svg",
+      "img/personajes/mama_da_dinero_2.svg"
+    ],
+    "fps": 2,
+    "ancho": 182,
+    "alto": 250
+  },
   "mama_habla": {
     "tipo": "animacion",
     "cuadros": [
@@ -299,11 +333,31 @@
     "ancho": 182,
     "alto": 250
   },
+  "mama_muestra_lista": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_muestra_lista_1.svg",
+      "img/personajes/mama_muestra_lista_2.svg"
+    ],
+    "fps": 2,
+    "ancho": 486,
+    "alto": 250
+  },
   "mama_olla": {
     "tipo": "animacion",
     "cuadros": [
       "img/personajes/mama_olla_1.svg",
       "img/personajes/mama_olla_2.svg"
+    ],
+    "fps": 3,
+    "ancho": 170,
+    "alto": 250
+  },
+  "mama_olla_flor": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/mama_olla_flor_1.svg",
+      "img/personajes/mama_olla_flor_2.svg"
     ],
     "fps": 3,
     "ancho": 170,
@@ -365,6 +419,16 @@
     "ancho": 150,
     "alto": 196
   },
+  "pardi_flor": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/pardi_flor_1.svg",
+      "img/personajes/pardi_flor_2.svg"
+    ],
+    "fps": 3,
+    "ancho": 210,
+    "alto": 196
+  },
   "pardi_habla": {
     "tipo": "animacion",
     "cuadros": [
@@ -384,6 +448,12 @@
     "fps": 3,
     "ancho": 150,
     "alto": 196
+  },
+  "pista_mano": {
+    "tipo": "imagen",
+    "archivo": "img/cosas/pista_mano.svg",
+    "ancho": 110,
+    "alto": 120
   },
   "premio_canica": {
     "tipo": "imagen",

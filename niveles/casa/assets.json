@@ -3,7 +3,7 @@
     "tipo": "imagen",
     "archivo": "img/cojin.svg",
     "ancho": 150,
-    "alto": 110
+    "alto": 80
   },
   "mesita": {
     "tipo": "imagen",
@@ -35,6 +35,10 @@
     "ancho": 180,
     "alto": 300
   },
+  "sfx_caricatura": {
+    "tipo": "audio",
+    "archivo": "sonido/sfx_caricatura.wav"
+  },
   "sillon": {
     "tipo": "imagen",
     "archivo": "img/sillon.svg",
@@ -45,9 +49,13 @@
     "tipo": "animacion",
     "cuadros": [
       "img/tele_1.svg",
-      "img/tele_2.svg"
+      "img/tele_2.svg",
+      "img/tele_3.svg",
+      "img/tele_2.svg",
+      "img/tele_1.svg",
+      "img/tele_4.svg"
     ],
-    "fps": 2,
+    "fps": 4,
     "ancho": 260,
     "alto": 290
   },

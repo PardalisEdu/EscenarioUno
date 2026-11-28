@@ -6,14 +6,19 @@
 // el estado empieza con 100 pesos y, al terminar, el resultado se muestra en la pantalla
 // (las sumas y restas de `otorgar` se ven tal cual: aquí no hay motor que haga la cuenta).
 
-import type { ContextoDeMinijuego, Minijuego, ValorDeEstado } from '../motor.ts';
+import type { AnimacionDeImagen, ContextoDeMinijuego, CuadrosDeAsset, ImagenAnimable, Minijuego, ValorDeEstado } from '../motor.ts';
 
 /** Las carpetas de assets que usa el mercado, en el orden de su `nivel.json`. */
 const CARPETAS_DE_ASSETS = ['/niveles/mercado/', '/niveles/comun/'];
 const DINERO_DE_PRUEBA = 100;
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
+
+/** Los cuadros de cada asset de la mesa de pruebas: un asset fijo tiene uno solo y 0 cuadros por segundo. */
+type CuadrosPorClave = Map<string, CuadrosDeAsset>;
 
 export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijuego, config: unknown): Promise<void> {
-  const direcciones = await leerDireccionesDeLosAssets();
+  const cuadrosPorClave = await leerLosCuadrosDeLosAssets();
+  const direcciones = new Map([...cuadrosPorClave].map(([clave, cuadros]) => [clave, cuadros.urls[0] ?? '']));
   const estado: Record<string, ValorDeEstado> = { dinero: DINERO_DE_PRUEBA };
   const cierre = new AbortController();
 
@@ -61,6 +66,12 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
         }
         return direccion;
       },
+      cuadros(clave) {
+        return cuadrosPorClave.get(clave) ?? { urls: [], cuadrosPorSegundo: 0 };
+      },
+      animar(imagen, clave, senal) {
+        return animarEnLaMesa(imagen, clave, { cuadrosPorClave, senales: [cierre.signal, senal] });
+      },
     },
   };
 
@@ -102,29 +113,80 @@ function decirConLaVozDelNavegador(texto: string, idioma: 'es' | 'en'): Promise<
   });
 }
 
-/** Lee los manifiestos `assets.json` y arma un diccionario de clave → dirección del archivo. */
-async function leerDireccionesDeLosAssets(): Promise<Map<string, string>> {
-  const direcciones = new Map<string, string>();
+/**
+ * Anima una imagen como lo hace el motor, pero con un reloj del navegador: pasa sus cuadros al ritmo de su `fps`
+ * hasta que se cierra el minijuego, se dispara la señal propia o se llama a `detener()`.
+ */
+function animarEnLaMesa(
+  imagen: ImagenAnimable,
+  clave: string,
+  opciones: { readonly cuadrosPorClave: CuadrosPorClave; readonly senales: readonly (AbortSignal | undefined)[] },
+): AnimacionDeImagen {
+  let reloj: ReturnType<typeof setInterval> | undefined;
+  let estaDetenida = false;
+
+  const empezar = (claveNueva: string): void => {
+    const cuadros = opciones.cuadrosPorClave.get(claveNueva);
+    if (cuadros === undefined || cuadros.urls.length === 0) {
+      console.warn(`[prueba] no existe la imagen "${claveNueva}"`);
+      return;
+    }
+    clearInterval(reloj);
+    let cuadroActual = 0;
+    imagen.src = cuadros.urls[0] ?? '';
+    if (cuadros.cuadrosPorSegundo <= 0 || cuadros.urls.length < 2) return;
+    reloj = setInterval(() => {
+      cuadroActual = (cuadroActual + 1) % cuadros.urls.length;
+      imagen.src = cuadros.urls[cuadroActual] ?? '';
+    }, MILISEGUNDOS_POR_SEGUNDO / cuadros.cuadrosPorSegundo);
+  };
+  const detener = (): void => {
+    estaDetenida = true;
+    clearInterval(reloj);
+  };
+
+  for (const senal of opciones.senales) {
+    senal?.addEventListener('abort', detener, { once: true });
+  }
+  empezar(clave);
+  return {
+    cambiar: (claveNueva: string) => {
+      if (!estaDetenida) empezar(claveNueva);
+    },
+    detener,
+  };
+}
+
+/** Lee los manifiestos `assets.json` y arma un diccionario de clave → sus cuadros, con la dirección completa. */
+async function leerLosCuadrosDeLosAssets(): Promise<CuadrosPorClave> {
+  const cuadrosPorClave: CuadrosPorClave = new Map();
   for (const carpeta of CARPETAS_DE_ASSETS) {
     const respuesta = await fetch(`${carpeta}assets.json`);
     const manifiesto: unknown = await respuesta.json();
     if (typeof manifiesto !== 'object' || manifiesto === null) continue;
 
     for (const [clave, asset] of Object.entries(manifiesto)) {
-      if (direcciones.has(clave)) continue; // gana la primera carpeta, igual que en el motor
-      const archivo = leerArchivoDelAsset(asset);
-      if (archivo !== undefined) {
-        direcciones.set(clave, carpeta + archivo);
+      if (cuadrosPorClave.has(clave)) continue; // gana la primera carpeta, igual que en el motor
+      const cuadros = leerCuadrosDelAsset(asset, carpeta);
+      if (cuadros !== undefined) {
+        cuadrosPorClave.set(clave, cuadros);
       }
     }
   }
-  return direcciones;
+  return cuadrosPorClave;
 }
 
-/** El archivo de un asset del manifiesto; de una animación, su primer cuadro. */
-function leerArchivoDelAsset(asset: unknown): string | undefined {
+/** Los cuadros de un asset del manifiesto: una imagen fija trae uno; una animación, todos con su `fps`. */
+function leerCuadrosDelAsset(asset: unknown, carpeta: string): CuadrosDeAsset | undefined {
   if (typeof asset !== 'object' || asset === null) return undefined;
-  if ('archivo' in asset && typeof asset.archivo === 'string') return asset.archivo;
-  if ('cuadros' in asset && Array.isArray(asset.cuadros) && typeof asset.cuadros[0] === 'string') return asset.cuadros[0];
-  return undefined;
+  if ('archivo' in asset && typeof asset.archivo === 'string') {
+    return { urls: [carpeta + asset.archivo], cuadrosPorSegundo: 0 };
+  }
+  if (!('cuadros' in asset) || !Array.isArray(asset.cuadros)) return undefined;
+  const urls = asset.cuadros.filter((cuadro): cuadro is string => typeof cuadro === 'string').map((cuadro) => carpeta + cuadro);
+  let cuadrosPorSegundo = 0;
+  if ('fps' in asset && typeof asset.fps === 'number') {
+    cuadrosPorSegundo = asset.fps;
+  }
+  return { urls, cuadrosPorSegundo };
 }

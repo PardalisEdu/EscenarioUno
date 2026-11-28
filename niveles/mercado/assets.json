@@ -79,17 +79,21 @@
     "ancho": 100,
     "alto": 100
   },
+  "coli_habla": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/personajes/coli_habla_1.svg",
+      "img/personajes/coli_habla_2.svg"
+    ],
+    "fps": 8,
+    "ancho": 150,
+    "alto": 200
+  },
   "farol": {
     "tipo": "imagen",
     "archivo": "img/lugar/farol.svg",
     "ancho": 120,
     "alto": 430
-  },
-  "flecha_piso": {
-    "tipo": "imagen",
-    "archivo": "img/lugar/flecha_piso.svg",
-    "ancho": 200,
-    "alto": 120
   },
   "fuente": {
     "tipo": "animacion",
@@ -407,6 +411,54 @@
     "archivo": "img/lugar/letrero_casa.svg",
     "ancho": 150,
     "alto": 260
+  },
+  "letrero_chiles": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/puestos/letrero_chiles_1.svg",
+      "img/puestos/letrero_chiles_2.svg",
+      "img/puestos/letrero_chiles_1.svg",
+      "img/puestos/letrero_chiles_3.svg"
+    ],
+    "fps": 2,
+    "ancho": 150,
+    "alto": 132
+  },
+  "letrero_maiz": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/puestos/letrero_maiz_1.svg",
+      "img/puestos/letrero_maiz_2.svg",
+      "img/puestos/letrero_maiz_1.svg",
+      "img/puestos/letrero_maiz_3.svg"
+    ],
+    "fps": 2,
+    "ancho": 150,
+    "alto": 132
+  },
+  "letrero_tostadas": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/puestos/letrero_tostadas_1.svg",
+      "img/puestos/letrero_tostadas_2.svg",
+      "img/puestos/letrero_tostadas_1.svg",
+      "img/puestos/letrero_tostadas_3.svg"
+    ],
+    "fps": 2,
+    "ancho": 150,
+    "alto": 132
+  },
+  "letrero_verduras": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/puestos/letrero_verduras_1.svg",
+      "img/puestos/letrero_verduras_2.svg",
+      "img/puestos/letrero_verduras_1.svg",
+      "img/puestos/letrero_verduras_3.svg"
+    ],
+    "fps": 2,
+    "ancho": 150,
+    "alto": 132
   },
   "lula_habla": {
     "tipo": "animacion",

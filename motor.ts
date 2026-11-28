@@ -3,8 +3,13 @@
 
 export { crearEscenario, ErrorDeEscenario } from '@pardalis/escenario-engine';
 export type {
+  AnimacionDeImagen,
+  AvisoDeDialogo,
+  AvisoDeMinijuego,
   CambiosDeEstado,
   ContextoDeMinijuego,
+  CuadrosDeAsset,
+  ImagenAnimable,
   Juego,
   Minijuego,
   Partida,
