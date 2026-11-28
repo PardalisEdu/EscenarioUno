@@ -37,7 +37,7 @@
       "plano_ver_guajo": { "mira": "guajo", "distancia": 9, "altura": 4.2, "giro": 10 },
       "plano_ver_igu": { "mira": "igu", "distancia": 9, "altura": 4.2, "giro": 10 },
       "plano_pinatas": { "mira": "frente_pinatas", "distancia": 7.5, "altura": 2.8, "giro": 6 },
-      "plano_ver_pinatas": { "mira": "pinatas", "distancia": 9, "altura": 1.4, "giro": -8 },
+      "plano_ver_pinatas": { "mira": "pinatas", "distancia": 12, "altura": 3.4, "giro": -8 },
       "plano_salida": { "mira": "junto_a_la_salida", "distancia": 10, "altura": 4.5, "giro": 30 }
     }
   },
