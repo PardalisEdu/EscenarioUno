@@ -1,8 +1,9 @@
 // Minijuego «Chiles»: Doña Igu estornudó y los chiles de su puesto salieron volando.
 //
-// Fase 1: caen chiles girando y el jugador los atrapa con una canasta (dedo, ratón o flechas) hasta juntar
-//         5 guajillos y 5 anchos. Lo que cae al piso solo desaparece: nunca se pierde.
-// Fase 2: se pagan los chiles contando monedas.
+// Fase 1: Doña Igu estornuda y caen chiles girando; el jugador los atrapa con una canasta (dedo, ratón o
+//         flechas) hasta juntar 5 guajillos y 5 anchos, y se festeja. Lo que cae al piso solo desaparece:
+//         nunca se pierde. Bobby mira desde un lado y nombra en inglés lo que no va en el pozole.
+// Fase 2: se le pagan los chiles a Doña Igu contando monedas.
 // Final:  la tarjeta de estrellas, según cuántos chiles buenos se fueron al piso (siempre al menos una).
 //
 // Configuración que le pasa el nivel:
@@ -12,11 +13,10 @@ import type { Minijuego } from '../motor.ts';
 import { atraparLosChiles } from './chiles/atrapar.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
-import { esperar, leerNumero } from './comun/piezas.ts';
+import { leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
 const PRECIO_POR_DEFECTO = 20;
-const PAUSA_PARA_CELEBRAR_EN_MILISEGUNDOS = 1600;
 
 /** Con estos chiles caídos (o menos) todavía se ganan tres estrellas: la medida es generosa a propósito. */
 const CAIDOS_PARA_TRES_ESTRELLAS = 4;
@@ -33,11 +33,7 @@ export const Chiles: Minijuego = (contexto) => {
     const chilesCaidos = await atraparLosChiles(marco);
     if (chilesCaidos === null) return;
 
-    marco.sonar('sfx_bien');
-    marco.decir('¡Los atrapaste todos!');
-    await esperar(PAUSA_PARA_CELEBRAR_EN_MILISEGUNDOS, marco.senal);
-
-    const pago = await cobrar(marco, { precio, compra: 'item_chiles' });
+    const pago = await cobrar(marco, { precio, compra: 'item_chiles', vendedor: { reposo: 'spr_igu', habla: 'igu_habla' } });
     if (!pago) return;
 
     const estrellas = estrellasSegunLosCaidos(chilesCaidos);
