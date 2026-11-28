@@ -4,7 +4,8 @@
 //
 // El ancho de verdad es casi negro, pero aquí no puede serlo: con un color tan oscuro como la tinta del contorno,
 // el contorno y el lado de la sombra se pierden y el chile queda como una mancha sin forma. Por eso es un café
-// rojizo más claro que la tinta, con las arrugas claras de su dibujo (item_chile_ancho).
+// rojizo más claro que la tinta, con las arrugas claras de su dibujo. Su dibujo (item_chile_ancho.svg) usa los
+// mismos dos colores: así el contador y la tarjeta enseñan el mismo chile que cae.
 
 import { Group } from 'three';
 import type { CanvasTexture, MeshToonMaterial } from 'three';
