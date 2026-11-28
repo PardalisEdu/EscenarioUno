@@ -65,7 +65,7 @@ Para volver a casa hay que conseguir los cuatro objetivos; la salida está a la 
 una abuela con canasta, un niño con paleta, un papá y su niña con globo) y un globero. No se tocan: están para que
 el mercado se vea con vida.
 
-**El parque.** Bajando del pasillo por cualquiera de los tres caminos se llega al parque: una placita con su fuente,
+**El parque.** Bajando del pasillo por el camino de la izquierda se llega al parque: una placita con su fuente,
 bancas, un paletero, un día de campo y niñas y niños jugando (la cuerda, la pelota, el sube y baja, el arenero y
 las burbujas). No es parte del mandado: se puede pasear todo lo que se quiera. Cuatro cosas se tocan y, como las
 piñatas, solo comentan Pardi y Bobby:

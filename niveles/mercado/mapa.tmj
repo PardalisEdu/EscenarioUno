@@ -887,47 +887,11 @@
      ]
     },
     {
-     "id": 68,
-     "name": "Maceta 1",
-     "type": "parado",
-     "x": 4180,
-     "y": 2525,
-     "width": 110,
-     "height": 40,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "asset",
-       "type": "string",
-       "value": "maceta_nopal"
-      }
-     ]
-    },
-    {
-     "id": 69,
-     "name": "Cajas 1",
-     "type": "parado",
-     "x": 2990,
-     "y": 2440,
-     "width": 200,
-     "height": 40,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "asset",
-       "type": "string",
-       "value": "cajas_fruta"
-      }
-     ]
-    },
-    {
      "id": 70,
      "name": "Maceta 2",
      "type": "parado",
-     "x": 3330,
-     "y": 2450,
+     "x": 3950,
+     "y": 1810,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -937,42 +901,6 @@
        "name": "asset",
        "type": "string",
        "value": "maceta_flores"
-      }
-     ]
-    },
-    {
-     "id": 71,
-     "name": "Cajas 2",
-     "type": "parado",
-     "x": 3060,
-     "y": 2400,
-     "width": 200,
-     "height": 40,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "asset",
-       "type": "string",
-       "value": "cajas_fruta"
-      }
-     ]
-    },
-    {
-     "id": 72,
-     "name": "Maceta 3",
-     "type": "parado",
-     "x": 120,
-     "y": 2525,
-     "width": 110,
-     "height": 40,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "asset",
-       "type": "string",
-       "value": "maceta_nopal"
       }
      ]
     },
@@ -1002,8 +930,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 2900,
-     "y": 2425,
+     "x": 2740,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1151,8 +1079,8 @@
      "type": "parado",
      "visible": true,
      "width": 280,
-     "x": 1420,
-     "y": 2420,
+     "x": 1720,
+     "y": 1810,
      "properties": [
       {
        "name": "asset",
@@ -1192,8 +1120,8 @@
      "type": "parado",
      "visible": true,
      "width": 240,
-     "x": 2640,
-     "y": 2420,
+     "x": 2460,
+     "y": 1810,
      "properties": [
       {
        "name": "asset",
@@ -1210,8 +1138,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 1305,
-     "y": 2425,
+     "x": 1630,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1228,8 +1156,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 4115,
-     "y": 2450,
+     "x": 3800,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1246,8 +1174,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 4115,
-     "y": 2330,
+     "x": 3500,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1264,8 +1192,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 4120,
-     "y": 2210,
+     "x": 3630,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1282,8 +1210,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 170,
-     "y": 2270,
+     "x": 4120,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1300,8 +1228,8 @@
      "type": "parado",
      "visible": true,
      "width": 120,
-     "x": 950,
-     "y": 2240,
+     "x": 290,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1318,8 +1246,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 165,
-     "y": 2400,
+     "x": 155,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1336,8 +1264,8 @@
      "type": "parado",
      "visible": true,
      "width": 110,
-     "x": 470,
-     "y": 2420,
+     "x": 440,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1359,8 +1287,8 @@
      "type": "parado",
      "visible": true,
      "width": 440,
-     "x": 3480,
-     "y": 2440,
+     "x": 3010,
+     "y": 1810,
      "properties": [
       {
        "name": "asset",
@@ -1377,8 +1305,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 2540,
-     "y": 2420,
+     "x": 2860,
+     "y": 1820,
      "properties": [
       {
        "name": "asset",
@@ -1509,7 +1437,7 @@
      "visible": true,
      "width": 40,
      "x": 40,
-     "y": 2525,
+     "y": 2220,
      "properties": [
       {
        "name": "asset",
@@ -1527,7 +1455,7 @@
      "visible": true,
      "width": 40,
      "x": 4320,
-     "y": 2525,
+     "y": 2220,
      "properties": [
       {
        "name": "asset",
@@ -1858,6 +1786,42 @@
      "width": 150,
      "x": 3980,
      "y": 1555,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 149,
+     "name": "Arbusto del camino del centro",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 2120,
+     "y": 1010,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "arbusto"
+      }
+     ]
+    },
+    {
+     "height": 40,
+     "id": 150,
+     "name": "Arbusto del camino de la derecha",
+     "rotation": 0,
+     "type": "parado",
+     "visible": true,
+     "width": 150,
+     "x": 3455,
+     "y": 1010,
      "properties": [
       {
        "name": "asset",
@@ -2538,9 +2502,9 @@
      "name": "Salida",
      "type": "salida",
      "x": 120,
-     "y": 380,
+     "y": 352,
      "width": 110,
-     "height": 500,
+     "height": 528,
      "rotation": 0,
      "visible": true
     },
@@ -2621,8 +2585,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 700,
-     "y": 2345,
+     "x": 650,
+     "y": 1900,
      "point": true
     },
     {
@@ -2633,8 +2597,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 830,
-     "y": 2365,
+     "x": 780,
+     "y": 1920,
      "point": true
     },
     {
@@ -2645,8 +2609,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 2420,
-     "y": 2340,
+     "x": 2790,
+     "y": 1900,
      "point": true
     },
     {
@@ -2657,8 +2621,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 2290,
-     "y": 2360,
+     "x": 2660,
+     "y": 1920,
      "point": true
     },
     {
@@ -2669,8 +2633,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 1770,
-     "y": 2372,
+     "x": 2060,
+     "y": 1890,
      "point": true
     },
     {
@@ -2681,8 +2645,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 1900,
-     "y": 2388,
+     "x": 2190,
+     "y": 1910,
      "point": true
     },
     {
@@ -2780,19 +2744,51 @@
        "y": 648
       },
       {
-       "x": 3860,
+       "x": 1070,
        "y": 648
       },
       {
+       "x": 1070,
+       "y": 1498
+      },
+      {
+       "x": 1960,
+       "y": 1498
+      },
+      {
+       "x": 1960,
+       "y": 1308
+      },
+      {
+       "x": 2280,
+       "y": 1308
+      },
+      {
+       "x": 2280,
+       "y": 1498
+      },
+      {
        "x": 3860,
-       "y": 2040
+       "y": 1498
+      },
+      {
+       "x": 3860,
+       "y": 1938
       },
       {
        "x": 300,
-       "y": 2040
+       "y": 1938
       },
       {
        "x": 300,
+       "y": 1498
+      },
+      {
+       "x": 870,
+       "y": 1498
+      },
+      {
+       "x": 870,
        "y": 648
       },
       {
@@ -2805,7 +2801,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 149,
+ "nextobjectid": 151,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",
