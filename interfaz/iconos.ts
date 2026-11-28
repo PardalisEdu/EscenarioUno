@@ -10,6 +10,9 @@ export const ICONO_JUGAR = `<svg viewBox="0 0 100 100" aria-hidden="true"><path 
 /** Flecha que da la vuelta: «otra vez». */
 export const ICONO_OTRA_VEZ = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M74 58 A26 26 0 1 1 66 31" fill="none" stroke="${TINTA}" stroke-width="20" stroke-linecap="round"/><path d="M74 58 A26 26 0 1 1 66 31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M56 16 L80 26 L62 44 Z" fill="#fff" stroke="${TINTA}" stroke-width="6" stroke-linejoin="round"/></svg>`;
 
+/** Una flecha gorda hacia abajo: «hay más, desliza». Se gira para apuntar hacia arriba. */
+export const ICONO_FLECHA_ABAJO = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 18 V62" fill="none" stroke="${TINTA}" stroke-width="22" stroke-linecap="round"/><path d="M50 18 V62" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M24 54 L50 84 L76 54 Z" fill="#fff" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/></svg>`;
+
 /** La listita del mandado: una hoja con su franja rosa, dos renglones y una palomita. */
 export const ICONO_LISTA = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-6 50 50)"><rect x="18" y="10" width="64" height="80" rx="10" fill="#fff6e0" stroke="${TINTA}" stroke-width="7"/><path d="M21 13 H79 V28 H21 Z" fill="#e8338b"/><rect x="18" y="10" width="64" height="80" rx="10" fill="none" stroke="${TINTA}" stroke-width="7"/><circle cx="34" cy="46" r="7" fill="#5db648" stroke="${TINTA}" stroke-width="4"/><path d="M46 46 H70" stroke="${TINTA}" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="68" r="7" fill="#fed449" stroke="${TINTA}" stroke-width="4"/><path d="M46 68 H66" stroke="${TINTA}" stroke-width="6" stroke-linecap="round"/></g></svg>`;
 

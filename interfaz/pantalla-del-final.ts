@@ -1,7 +1,8 @@
 // La pantalla del final: aparece cuando la familia ya está comiendo el pozole.
-// Una foto de familia (Pardi, mamá y Bobby con el pozole enfrente), las estrellas que se juntaron contadas
-// una por una, confeti y una voz que felicita. Abajo, las palabras en inglés que se aprendieron y el botón
-// para jugar otra vez, que sale hasta que acaba la fiesta para que un toque suelto no reinicie la aventura.
+// Una foto de familia (la misma que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla enfrente,
+// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una, confeti y una voz que
+// felicita. Junto a las estrellas, el botón para jugar otra vez, que sale hasta que acaba la fiesta para que un
+// toque suelto no reinicie la aventura; abajo, las palabras en inglés que se aprendieron (`palabras-del-final.ts`).
 //
 // El comedor termina con un destello de cámara justo antes de llegar aquí: por eso la pantalla entra desde
 // blanco y la foto es una foto instantánea que se va revelando, de clarita y sepia a todo color. Si no hubo
@@ -10,11 +11,11 @@
 // La música de fiesta es la del comedor, que el motor sigue tocando debajo de esta pantalla (respeta el
 // volumen y la bocina). Aquí no se toca otra: antes sonaban dos copias encimadas.
 
-import { crearFichaDePalabra } from './cuaderno-de-palabras.ts';
 import type { Palabra } from './cuaderno-de-palabras.ts';
 import {
   crear,
   crearBoton,
+  crearDibujo,
   crearDibujoDeCosa,
   crearDibujoDePersonaje,
   direccionDePersonaje,
@@ -22,6 +23,7 @@ import {
   reiniciarAnimacion,
 } from './elementos.ts';
 import { ICONO_OTRA_VEZ } from './iconos.ts';
+import { crearPalabrasDelFinal } from './palabras-del-final.ts';
 import { callarLaInterfaz, decir, decirSeguido, tocarSonido } from './sonido.ts';
 import { numeroEnEspanol } from '../minijuegos/comun/numeros.ts';
 
@@ -59,8 +61,6 @@ const ESPERA_ANTES_DE_JUGAR_OTRA_VEZ_EN_MILISEGUNDOS = 4000;
 const ESPERA_ANTES_DE_ACEPTAR_TOQUES_EN_MILISEGUNDOS = 1000;
 /** Si la voz del navegador no avisa que terminó (o no hay voz), las fichas se menean de todos modos. */
 const ESPERA_MAXIMA_DE_LA_VOZ_EN_MILISEGUNDOS = 5000;
-/** Entre el meneo de una ficha y el de la siguiente, como una ola. */
-const PAUSA_ENTRE_FICHAS_EN_MILISEGUNDOS = 120;
 /** Cuánto más espera el botón de jugar otra vez después de la cuenta, para que se oiga la felicitación. */
 const MARGEN_TRAS_LA_CUENTA_EN_MILISEGUNDOS = 1000;
 const PIEZAS_DE_CONFETI = 40;
@@ -76,9 +76,11 @@ const PORCENTAJE_COMPLETO = 100;
 const DURACION_DEL_CONFETI_EN_MILISEGUNDOS = 4000;
 const VOLUMEN_DE_CADA_ESTRELLA = 0.45;
 const COLORES_DEL_CONFETI = ['#e8338b', '#fed449', '#17b5b0', '#5db648', '#f58220', '#8e4fc1'];
-/** Mamá con la olla y la flor. Si ese dibujo no existe, sale como siempre. */
+/** Mamá con la olla, como en el comedor; con la flor si se la llevaron. */
 const MAMA_CON_FLOR = 'mama_olla_flor_1';
-const MAMA_SIN_FLOR = 'spr_mama_1';
+const MAMA_SIN_FLOR = 'mama_olla_1';
+/** La familia sentada a la mesa: el mismo dibujo que se ve detrás de los tres en el comedor. */
+const MESA_DE_LA_FAMILIA = '/niveles/comedor/img/mesa_familia_1.svg';
 
 export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal): PantallaDelFinal {
   const pantalla = crear('div', 'final final-quieta', padre);
@@ -100,12 +102,15 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   if (datos.flor) {
     crearDibujoDeCosa('item_flor', 'final-flor', filaDeEstrellas);
   }
-  const fichas = crearPalabras(resto, datos.palabras);
-
   const otraVez = crearBoton('final-otra-vez', 'Jugar otra vez', resto);
   otraVez.innerHTML = ICONO_OTRA_VEZ;
   otraVez.hidden = true;
   otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true, signal: cierre.signal });
+  const palabras = crearPalabrasDelFinal(resto, datos.palabras, cierre.signal);
+  // Las fichas se acomodan cuando ya están en la página (hay que medirlas), otra vez cuando sale el número de
+  // estrellas (el renglón crece) y cada vez que cambia el tamaño de la ventana (un teléfono que se gira).
+  requestAnimationFrame(() => palabras?.ajustar());
+  addEventListener('resize', () => palabras?.ajustar(), { signal: cierre.signal });
 
   if (!prefiereMenosMovimiento()) {
     echarConfeti(pantalla);
@@ -115,7 +120,8 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
 
   const duracionDeLaCuenta = contarEstrellas(filaDeEstrellas, datos.estrellas, despues);
   despues(ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + duracionDeLaCuenta, () => {
-    felicitar(datos.estrellas, () => menearFichas(fichas, despues), despues);
+    palabras?.ajustar();
+    felicitar(datos.estrellas, () => palabras?.menear(despues), despues);
   });
   const esperaDelBoton = Math.max(
     ESPERA_ANTES_DE_JUGAR_OTRA_VEZ_EN_MILISEGUNDOS,
@@ -140,12 +146,14 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
 }
 
 /**
- * La foto instantánea: un marco de papel con Pardi, mamá y Bobby (volteado, mirando a los demás) y el pozole
- * enfrente. Se revela sola con CSS (`final-revelar`). Los primos se pueden tocar.
+ * La foto instantánea, igual a la que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla (volteada,
+ * mirando a los primos) enfrente, y detrás la familia sentada a la mesa. Se revela sola con CSS
+ * (`final-revelar`). Los primos se pueden tocar.
  */
 function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSignal): void {
   const marco = crear('div', 'final-polaroid', tarjeta);
   const foto = crear('div', 'final-foto', marco);
+  crearDibujo(MESA_DE_LA_FAMILIA, 'final-mesa', foto);
 
   const pardi = crearBoton('final-primo', 'Pardi', foto);
   crearDibujoDePersonaje('pardi_feliz_1', 'final-personaje', pardi);
@@ -158,12 +166,8 @@ function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSig
     { signal: senal },
   );
 
-  const mama = crearDibujoDePersonaje(flor ? MAMA_CON_FLOR : MAMA_SIN_FLOR, 'final-mama', foto);
-  // El dibujo de mamá con la flor puede no existir todavía: entonces sale con su dibujo de siempre.
-  mama.addEventListener('error', () => (mama.src = direccionDePersonaje(MAMA_SIN_FLOR)), { once: true });
-
   const bobby = crearBoton('final-primo', 'Bobby', foto);
-  crearDibujoDePersonaje('bobby_feliz_1', 'final-personaje final-personaje-volteado', bobby);
+  crearDibujoDePersonaje('bobby_feliz_1', 'final-personaje', bobby);
   bobby.addEventListener(
     'click',
     () => {
@@ -173,7 +177,9 @@ function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSig
     { signal: senal },
   );
 
-  crearDibujoDeCosa('item_pozole', 'final-pozole', foto);
+  const mama = crearDibujoDePersonaje(flor ? MAMA_CON_FLOR : MAMA_SIN_FLOR, 'final-mama final-personaje-volteado', foto);
+  // Si el dibujo de mamá con la flor faltara, sale con la olla de siempre: nunca una foto sin mamá.
+  mama.addEventListener('error', () => (mama.src = direccionDePersonaje(MAMA_SIN_FLOR)), { once: true });
 }
 
 /**
@@ -239,23 +245,6 @@ function fraseDeFelicitacion(estrellas: number): string {
   if (estrellas <= 0) return '¡Lo lograron! ¡Qué rico pozole!';
   if (estrellas === 1) return '¡Lo lograron! Juntaron una estrella.';
   return `¡Lo lograron! Juntaron ${numeroEnEspanol(estrellas)} estrellas.`;
-}
-
-function crearPalabras(padre: HTMLElement, palabras: readonly Palabra[]): HTMLElement[] {
-  if (palabras.length === 0) return [];
-  const contenedor = crear('div', 'final-palabras', padre);
-  return palabras.map((palabra) => {
-    const ficha = crearFichaDePalabra(palabra, 'hud-ficha final-ficha');
-    contenedor.append(ficha);
-    return ficha;
-  });
-}
-
-/** Las fichas se menean una tras otra, como una ola: «tócame para oírme». */
-function menearFichas(fichas: readonly HTMLElement[], despues: (ms: number, funcion: () => void) => void): void {
-  fichas.forEach((ficha, posicion) => {
-    despues(posicion * PAUSA_ENTRE_FICHAS_EN_MILISEGUNDOS, () => reiniciarAnimacion(ficha, 'hud-meneo'));
-  });
 }
 
 /** Papelitos de colores que caen desde arriba, cada uno con su lugar, su ritmo y su giro. */

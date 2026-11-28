@@ -28,11 +28,15 @@ export interface CuadernoDePalabras {
 }
 
 const CLAVE_DE_LAS_PALABRAS = 'pardalis:escenario-uno:palabras';
+/** Lo que dice el lector de pantalla del botón del cuaderno, antes de la cuenta de palabras. */
+const ETIQUETA_DEL_CUADERNO = 'Mis palabras en inglés';
+/** Las palabras muy cortas no pierden su «s» al comparar: «yes» o «bus» no son plurales. */
+const LARGO_MINIMO_PARA_QUITAR_EL_PLURAL = 3;
 
 export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras {
   const palabras: Palabra[] = leerPalabrasGuardadas();
 
-  const boton = crearBoton('hud-cuaderno', 'Mis palabras en inglés', padre);
+  const boton = crearBoton('hud-cuaderno', ETIQUETA_DEL_CUADERNO, padre);
   crearDibujoDeCosa('item_cuaderno', 'hud-cuaderno-dibujo', boton);
   const cuenta = crear('span', 'hud-cuaderno-cuenta', boton);
 
@@ -71,6 +75,8 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
 
   const pintar = (): void => {
     cuenta.textContent = String(palabras.length);
+    // La etiqueta reemplaza al contenido como nombre del botón: si no dijera la cuenta, no se oiría.
+    boton.setAttribute('aria-label', `${ETIQUETA_DEL_CUADERNO}: ${palabras.length}`);
     lista.replaceChildren();
     for (const palabra of palabras) {
       lista.append(crearFichaDePalabra(palabra));
@@ -81,8 +87,7 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
   return {
     palabras,
     agregar(palabra) {
-      const yaEstaba = palabras.some((vista) => vista.en === palabra.en);
-      if (yaEstaba) return;
+      if (yaEstaEnLaLista(palabras, palabra)) return;
       palabras.push(palabra);
       guardarPalabras(palabras);
       pintar();
@@ -104,13 +109,19 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
 
 /** Una ficha con el dibujo y la palabra en inglés y en español. Al tocarla se oyen las dos. */
 export function crearFichaDePalabra(palabra: Palabra, clase = 'hud-ficha'): HTMLButtonElement {
-  const ficha = crearBoton(clase, `${palabra.en}: ${palabra.es}`);
+  const ficha = crearBoton(clase, '');
+  // El nombre de la ficha sale de sus dos palabras, cada una en su idioma: así el lector de pantalla dice
+  // la inglesa como se dice en inglés (una etiqueta sola no puede llevar dos idiomas).
+  ficha.removeAttribute('aria-label');
   const dibujo = dibujoDeLaPalabra(palabra.en);
   if (dibujo !== undefined) crearDibujo(dibujo, 'hud-ficha-dibujo', ficha);
   const textos = crear('span', 'hud-ficha-textos', ficha);
-  crear('span', 'hud-ficha-en', textos).textContent = palabra.en;
+  const enIngles = crear('span', 'hud-ficha-en', textos);
+  enIngles.lang = 'en';
+  enIngles.textContent = palabra.en;
   crear('span', 'hud-ficha-es', textos).textContent = palabra.es;
   const bocina = crear('span', 'hud-ficha-bocina', ficha);
+  bocina.setAttribute('aria-hidden', 'true');
   bocina.innerHTML = ICONO_BOCINA;
   ficha.addEventListener('click', () => {
     reiniciarAnimacion(ficha, 'hud-ficha-dicha');
@@ -130,6 +141,22 @@ function decirPalabra(palabra: Palabra): void {
     { quien: 'bobby', texto: palabra.en, idioma: 'en', clave: `vo_bobby_${nombre}` },
     { quien: 'pardi', texto: palabra.es, idioma: 'es', clave: `vo_pardi_palabra_${nombre}` },
   ]);
+}
+
+/**
+ * Si la palabra ya está en el cuaderno. Se compara sin mayúsculas y sin la «s» del plural: «balloons» en el
+ * parque y «balloon» del premio son la misma palabra y no deben salir dos veces.
+ */
+function yaEstaEnLaLista(palabras: readonly Palabra[], nueva: Palabra): boolean {
+  const forma = formaParaComparar(nueva.en);
+  return palabras.some((vista) => formaParaComparar(vista.en) === forma);
+}
+
+/** «Balloons» → «balloon»: en minúsculas, sin espacios de sobra y sin una «s» final. */
+function formaParaComparar(enIngles: string): string {
+  const minusculas = enIngles.trim().toLowerCase();
+  if (minusculas.length > LARGO_MINIMO_PARA_QUITAR_EL_PLURAL && minusculas.endsWith('s')) return minusculas.slice(0, -1);
+  return minusculas;
 }
 
 /** «ice cream» → «ice_cream», «let's go» → «let_s_go»: solo letras y guiones bajos, como las claves de assets. */
@@ -172,7 +199,10 @@ function leerPalabrasGuardadas(): Palabra[] {
     // Lo guardado viene de afuera: solo se aceptan las entradas con la forma esperada.
     if (typeof guardada !== 'object' || guardada === null) continue;
     if (typeof guardada.en !== 'string' || typeof guardada.es !== 'string') continue;
-    palabras.push({ en: guardada.en, es: guardada.es });
+    const palabra = { en: guardada.en, es: guardada.es };
+    // Una partida guardada antes de comparar sin el plural puede traer la misma palabra dos veces.
+    if (yaEstaEnLaLista(palabras, palabra)) continue;
+    palabras.push(palabra);
   }
   return palabras;
 }

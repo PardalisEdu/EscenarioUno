@@ -26,6 +26,9 @@ body {
 #juego {
   width: 100%;
   height: 100%;
+  /* Todo lo que dibuja el motor (sus globos, la estrellita de lo pendiente) se queda en su propia capa, debajo
+     de #interfaz: así nada del juego puede salir encima de las pastillas del tablero. */
+  isolation: isolate;
 }
 /* La interfaz cubre toda la pantalla pero deja pasar los toques al juego; solo sus piezas los reciben. */
 #interfaz {
@@ -291,9 +294,20 @@ body {
 .titulo-nueva {
   width: var(--tamano-de-nueva);
   height: var(--tamano-de-nueva);
+  /* Bien apartado del de jugar: un dedo que se resbala no debe caer en él. */
+  margin-left: clamp(24px, 7vw, 80px);
   /* Rosa y no amarillo: las fachadas de atrás son amarillas y el botón se perdía entre ellas. */
   background: var(--rosa);
   animation-delay: 1s;
+  transition: scale 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+/* Después del primer toque: crece, se menea y la casita late mientras Pardi pregunta si empiezan otra vez. */
+.titulo-nueva-pregunta {
+  scale: 1.3;
+  animation: titulo-meneo 0.9s ease-in-out infinite;
+}
+.titulo-nueva-pregunta .titulo-insignia {
+  animation: titulo-pulso 0.9s ease-in-out infinite;
 }
 /* La flecha se gira para que su punta quede arriba a la izquierda: la casita va arriba a la derecha y la tapaba. */
 .titulo-nueva > svg {
@@ -374,6 +388,16 @@ body {
 @keyframes titulo-onda {
   0% { transform: scale(1); opacity: 0.9; }
   100% { transform: scale(1.5); opacity: 0; }
+}
+/* Con `scale` y no con `transform`, para no quitarle a la insignia lo ladeado. */
+@keyframes titulo-pulso {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.25; }
+}
+@keyframes titulo-meneo {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -10deg; }
+  75% { rotate: 10deg; }
 }
 @keyframes titulo-mecerse {
   from { transform: rotate(-1.4deg) translateY(-2px); }
@@ -688,6 +712,9 @@ body {
   100% { transform: translateY(-38px) scale(1); opacity: 0; }
 }
 .hud-cuaderno {
+  /* Un botón mide su alto con todo y borde; las pastillas de arriba (que son div) lo suman por fuera.
+     Así el cuaderno mide lo mismo que ellas y nunca menos de 44 px de alto, lo mínimo para un dedo chico. */
+  box-sizing: content-box;
   cursor: pointer;
   background: var(--amarillo);
   padding: 0 10px 0 8px;
@@ -711,12 +738,15 @@ body {
 }
 .hud-palabras {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: fit-content;
   max-width: min(460px, 80vw);
   max-height: 55vh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 12px;
+  /* El panel no se desliza: se desliza la lista de adentro, que es transparente. Chrome deja un hueco oscuro
+     en el juego, arriba del panel, cuando lo que se desliza tiene fondo opaco encima del lienzo de WebGL. */
+  overflow: clip;
+  padding: 12px 6px 12px 12px;
   background: var(--papel);
   border: 5px solid var(--tinta);
   border-radius: 22px;
@@ -731,6 +761,11 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Lugar para la sombra de las fichas de abajo y de la orilla, que el deslizamiento recortaría. */
+  padding: 0 6px 4px 0;
 }
 /* Dos fichas por renglón cuando hay muchas; con una sola, el panel es de su tamaño. */
 .hud-palabras-lista > .hud-ficha {
@@ -746,7 +781,6 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
   padding: 6px 10px 6px 6px;
   background: #fff;
   border: 4px solid var(--tinta);
@@ -767,17 +801,17 @@ body {
   height: 44px;
   object-fit: contain;
 }
+/* Una palabra nunca se parte a la mitad («vegetable / s»): la ficha es al menos tan ancha como su palabra más
+   larga, y si no caben dos en un renglón se va sola al suyo. Solo se parte entre palabras («ice / cream»). */
 .hud-ficha-textos {
   display: flex;
   flex-direction: column;
-  min-width: 0;
   flex: 1;
 }
 .hud-ficha-en {
   font-size: 20px;
   line-height: 1.1;
   color: var(--rosa);
-  overflow-wrap: break-word;
 }
 .hud-ficha-es {
   font-size: 14px;
@@ -922,21 +956,41 @@ body {
   rotate: -2deg;
   animation: final-polaroid 0.9s 0.15s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
-/* La foto de familia: los primos a los lados de mamá y el pozole enfrente, sobre la pared del comedor.
-   Se revela como una foto instantánea: de casi blanca y sepia a todo color. */
+/* La foto de familia, la misma que se tomó en el comedor: Pardi, Bobby y mamá enfrente y, detrás, la familia
+   sentada a la mesa, sobre la pared turquesa y el piso de barro del comedor. Todo se mide con el alto de mamá
+   (`--alto-de-mama`), que cada tamaño de pantalla ajusta. Se revela como una foto instantánea: de casi blanca
+   y sepia a todo color. */
 .final-foto {
+  --alto-de-mama: min(26vh, 200px, 30vw);
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(4px, 2vw, 18px);
-  padding: 10px 14px calc(min(16vh, 120px, 20vw) * 0.55);
+  gap: calc(var(--alto-de-mama) * 0.06);
+  box-sizing: border-box;
+  /* Lo bastante ancha para la mesa entera, y con lugar arriba para las cabezas de la familia. */
+  min-width: calc(var(--alto-de-mama) * 2.4);
+  padding: calc(var(--alto-de-mama) * 0.5) 10px 6px;
+  overflow: hidden;
   background:
-    linear-gradient(transparent 72%, #f2b36b 72%),
-    radial-gradient(circle at 50% 30%, #fff1c9, #ffd99a);
+    linear-gradient(transparent 70%, #ec9a5c 70%),
+    #8fd1c0;
   border: 3px solid var(--tinta);
   border-radius: 6px;
   animation: final-revelar 2.8s 0.4s ease-out backwards;
+}
+/* La mesa con la familia va detrás de los tres, pegada al piso. */
+.final-mesa {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: calc(var(--alto-de-mama) * 2.3);
+  height: auto;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.final-foto > :not(.final-mesa) {
+  position: relative;
 }
 .final-primo {
   padding: 0;
@@ -953,12 +1007,12 @@ body {
 }
 .final-personaje {
   display: block;
-  height: min(24vh, 180px, 28vw);
+  height: calc(var(--alto-de-mama) * 0.84);
   width: auto;
 }
 .final-mama {
   display: block;
-  height: min(28vh, 215px, 32vw);
+  height: var(--alto-de-mama);
   width: auto;
 }
 .final-personaje-volteado {
@@ -967,28 +1021,25 @@ body {
 .final-primo-brinca {
   animation: titulo-brinco 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.final-pozole {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  height: min(16vh, 120px, 20vw);
-  width: auto;
-  translate: -50% 0;
-  filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.25));
-  animation: hud-brinco 1.6s infinite;
-}
-/* Estrellas, palabras y botón, en columna. Si no caben, las palabras ceden alto y se deslizan. */
+/* Debajo de la foto: arriba las estrellas y, abajo, las palabras con el botón de jugar otra vez a su derecha.
+   Así el botón no le quita alto a las palabras, que es lo que falta debajo de la foto. */
 .final-resto {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* Las palabras crecen hasta su alto completo si hay lugar, y si no, ceden y se acomodan en lo que quede. */
+  grid-template-rows: auto minmax(0, max-content);
+  grid-template-areas:
+    'estrellas estrellas'
+    'palabras boton';
+  justify-items: center;
   align-items: center;
-  justify-content: center;
+  align-content: center;
   gap: 12px;
   min-height: 0;
   max-width: 100%;
 }
 .final-estrellas {
-  flex: none;
+  grid-area: estrellas;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1030,20 +1081,38 @@ body {
   height: clamp(40px, 9vh, 56px);
   animation: final-flotar 1.8s ease-in-out infinite alternate;
 }
+.final-palabras-marco {
+  grid-area: palabras;
+  align-self: stretch;
+  justify-self: stretch;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Las fichas, de su tamaño, en renglones centrados. `palabras-del-final.ts` escoge el tamaño más grande con el
+   que caben todas (`data-tamano`); solo si ni las más chicas caben, la lista se desliza. */
 .final-palabras {
-  flex: 0 1 auto;
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-content: flex-start;
   gap: 8px;
-  /* Si no caben todas, la orilla de abajo se desvanece: se nota que hay más al deslizar. */
-  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
   min-height: 0;
   max-width: 100%;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px 4px 8px;
+}
+/* Cuando se desliza: a la derecha queda el carril de la flecha (nunca tapa una ficha) y la orilla de abajo se
+   desvanece mientras haya más abajo. */
+.final-palabras-deslizan .final-palabras {
+  padding-right: 60px;
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+.final-palabras-deslizan .final-palabras-al-final {
+  mask-image: none;
 }
 .final-ficha {
   padding: 4px 10px 4px 6px;
@@ -1058,7 +1127,82 @@ body {
 .final-ficha .hud-ficha-es {
   font-size: 18px;
 }
+/* Un paso más chicas: sin la palabra en español (se oye al tocar la ficha) y sin la bocinita. */
+.final-palabras[data-tamano='compacta'] .final-ficha,
+.final-palabras[data-tamano='chiquita'] .final-ficha {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 2px 10px 2px 4px;
+  gap: 6px;
+}
+.final-palabras[data-tamano='compacta'] .hud-ficha-es,
+.final-palabras[data-tamano='chiquita'] .hud-ficha-es,
+.final-palabras[data-tamano='compacta'] .hud-ficha-bocina,
+.final-palabras[data-tamano='chiquita'] .hud-ficha-bocina {
+  display: none;
+}
+.final-palabras[data-tamano='compacta'] .hud-ficha-dibujo {
+  width: 34px;
+  height: 34px;
+}
+.final-palabras[data-tamano='compacta'] .hud-ficha-en {
+  font-size: 21px;
+}
+/* Lo más chicas que se ponen: todavía de 44 px de alto, lo mínimo para el dedo de una niña o un niño. */
+.final-palabras[data-tamano='chiquita'] {
+  gap: 6px;
+}
+.final-palabras[data-tamano='chiquita'] .final-ficha {
+  border-width: 3px;
+  border-radius: 12px;
+  padding-right: 8px;
+}
+.final-palabras[data-tamano='chiquita'] .hud-ficha-dibujo {
+  width: 28px;
+  height: 28px;
+}
+.final-palabras[data-tamano='chiquita'] .hud-ficha-en {
+  font-size: 17px;
+}
+/* La flecha de «hay más palabras»: redonda, turquesa como el botón de jugar otra vez, y brinca. */
+.final-mas-palabras {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 5px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--turquesa);
+  box-shadow: 0 4px 0 var(--tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: final-flecha 1.2s ease-in-out infinite;
+}
+.final-mas-palabras[hidden] {
+  display: none;
+}
+.final-mas-palabras > svg {
+  width: 74%;
+  height: 74%;
+  transition: rotate 0.3s;
+}
+.final-mas-palabras-arriba > svg {
+  rotate: 180deg;
+}
+.final-mas-palabras:focus-visible {
+  outline: 5px solid var(--turquesa);
+  outline-offset: 4px;
+}
+@keyframes final-flecha {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 6px; }
+}
 .final-otra-vez {
+  grid-area: boton;
   flex: none;
   display: grid;
   place-items: center;
@@ -1157,16 +1301,19 @@ body {
     gap: 24px;
   }
   .final-resto { align-self: stretch; }
+  /* Junto a la foto falta ancho, no alto: el botón sube junto a las estrellas y las palabras usan todo el ancho. */
+  .final-resto {
+    grid-template-areas:
+      'estrellas boton'
+      'palabras palabras';
+  }
   /* Junto a la foto hay menos ancho: muchas estrellas van en dos renglones parejos. */
   .final-renglon-de-estrellas { grid-template-columns: repeat(var(--estrellas-junto-a-la-foto, 1), auto); }
 }
 /* Ancha pero con altura de sobra: la foto de familia es la protagonista, grande a la izquierda. */
 @media (min-aspect-ratio: 3/2) and (min-height: 481px) {
   .final-tarjeta { width: min(94vw, 1120px); padding: 24px 32px; }
-  .final-personaje { height: min(36vh, 240px, 14vw); }
-  .final-mama { height: min(44vh, 290px, 17vw); }
-  .final-pozole { height: min(22vh, 150px, 11vw); }
-  .final-foto { padding-bottom: calc(min(22vh, 150px, 11vw) * 0.55); }
+  .final-foto { --alto-de-mama: min(40vh, 260px, 19vw); }
   .final-estrella { width: clamp(26px, 4.6vh, 36px); height: clamp(26px, 4.6vh, 36px); }
 }
 /* Pantallas bajitas (un teléfono acostado): además, todo se aprieta para que quepa. */
@@ -1177,17 +1324,12 @@ body {
     border-radius: 28px;
   }
   .final-resto { gap: 8px; }
-  .final-personaje { height: min(34vh, 150px, 15vw); }
-  .final-mama { height: min(40vh, 180px, 18vw); }
-  .final-pozole { height: min(24vh, 100px, 11vw); }
-  .final-foto { padding-bottom: calc(min(24vh, 100px, 11vw) * 0.55); }
+  /* La foto cede ancho a las palabras: aquí son muchas y el espacio es poco. */
+  .final-foto { --alto-de-mama: min(32vh, 130px, 14vw); }
   .final-estrella { width: 30px; height: 30px; }
   .final-numero { font-size: 38px; }
   .final-flor { width: 40px; height: 40px; }
   .final-otra-vez { width: 70px; height: 70px; }
-  .final-ficha .hud-ficha-en { font-size: 20px; }
-  .final-ficha .hud-ficha-es { display: none; }
-  .final-ficha .hud-ficha-dibujo { width: 30px; height: 30px; }
   .hud-ficha-es { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
