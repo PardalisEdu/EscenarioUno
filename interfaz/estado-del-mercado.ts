@@ -1,5 +1,5 @@
 // Lee, del estado que entrega el motor, lo que la interfaz necesita saber del mercado:
-// qué cosas del mandado ya se consiguieron, cuánto dinero queda y cuántas estrellas se llevan.
+// qué cosas del mandado ya se consiguieron, cuánto dinero queda, cuántas estrellas se llevan y si hay flor.
 
 import type { Juego } from '../motor.ts';
 
@@ -31,6 +31,14 @@ export function leerEstadoDelMercado(juego: Juego): EstadoDelMercado {
  */
 export function leerEstrellas(juego: Juego): number {
   return leerNumero(juego, 'estrellas');
+}
+
+/**
+ * Si Pardi y Bobby le llevaron una flor a mamá. También es una variable compartida (`flor`), así que en el
+ * comedor ya se sabe, para la foto de la pantalla del final.
+ */
+export function leerFlor(juego: Juego): boolean {
+  return juego.estado.cumple('tengo flor');
 }
 
 /** Una variable numérica del nivel actual; 0 si todavía no tiene valor (o mientras carga un nivel). */

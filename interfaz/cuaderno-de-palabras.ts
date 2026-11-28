@@ -2,8 +2,10 @@
 // con el evento `palabra`). Al tocar el cuaderno se abre, y al tocar una palabra se oye en inglés y en español.
 //
 // Es lo único de la interfaz que lleva texto: sirve para repasar con una persona adulta. El juego no lo necesita.
+// Aun así cada ficha lleva el dibujo de la palabra, para que una niña o un niño la reconozca sin leer.
 
-import { crear, crearDibujoDeCosa, decirConVoz } from './elementos.ts';
+import { crear, crearBoton, crearDibujo, crearDibujoDeCosa, decirConVoz, decirPalabra, reiniciarAnimacion } from './elementos.ts';
+import { ICONO_BOCINA } from './iconos.ts';
 
 export interface Palabra {
   readonly en: string;
@@ -12,28 +14,93 @@ export interface Palabra {
 
 export interface CuadernoDePalabras {
   agregar(palabra: Palabra): void;
+  /** El cuaderno da un brinquito: hay una palabra nueva. */
+  brincar(): void;
+  cerrar(): void;
+  /** Deja de escuchar los toques de la página. */
+  destruir(): void;
   /** Las palabras vistas hasta ahora, en el orden en que aparecieron. */
   readonly palabras: readonly Palabra[];
 }
 
 const CLAVE_DE_LAS_PALABRAS = 'pardalis:escenario-uno:palabras';
+const CARPETA_DE_COSAS = '/niveles/comun/img/cosas/';
+const CARPETA_DE_PERSONAJES = '/niveles/comun/img/personajes/';
+const CARPETA_DEL_MERCADO = '/niveles/mercado/img/';
+
+/**
+ * El dibujo de cada palabra, por la palabra en inglés (en minúsculas). Son dibujos que ya existen en el juego:
+ * la cosa misma cuando la hay, y si no, el personaje o el lugar que mejor la cuenta. Una palabra nueva que no
+ * esté aquí sale sin dibujo; basta agregarla.
+ */
+const DIBUJOS_DE_LAS_PALABRAS: Readonly<Record<string, string>> = {
+  corn: `${CARPETA_DE_COSAS}item_maiz.svg`,
+  lettuce: `${CARPETA_DE_COSAS}item_lechuga.svg`,
+  vegetables: `${CARPETA_DE_COSAS}item_lechuga.svg`,
+  flower: `${CARPETA_DE_COSAS}item_flor.svg`,
+  fruit: `${CARPETA_DE_COSAS}item_fruta.svg`,
+  'ice cream': `${CARPETA_DE_COSAS}item_helado.svg`,
+  star: `${CARPETA_DE_COSAS}item_estrella.svg`,
+  water: `${CARPETA_DE_COSAS}item_agua_jamaica.svg`,
+  hot: `${CARPETA_DE_COSAS}item_chiles.svg`,
+  crunchy: `${CARPETA_DE_COSAS}item_tostadas.svg`,
+  prize: `${CARPETA_DE_COSAS}premio_globo.svg`,
+  five: `${CARPETA_DE_COSAS}item_moneda5.svg`,
+  ball: `${CARPETA_DE_COSAS}premio_canica.svg`,
+  yummy: `${CARPETA_DE_COSAS}item_pozole.svg`,
+  hello: `${CARPETA_DE_PERSONAJES}bobby_saluda_1.svg`,
+  family: `${CARPETA_DE_PERSONAJES}pardi_feliz_1.svg`,
+  'thank you': `${CARPETA_DE_PERSONAJES}bobby_feliz_1.svg`,
+  cousin: `${CARPETA_DE_PERSONAJES}bobby_feliz_1.svg`,
+  "let's go": `${CARPETA_DE_PERSONAJES}spr_bobby_1.svg`,
+  home: `${CARPETA_DEL_MERCADO}lugar/letrero_casa.svg`,
+  market: `${CARPETA_DEL_MERCADO}puestos/puesto_verduras.svg`,
+  park: `${CARPETA_DEL_MERCADO}parque/arbol.svg`,
+  music: `${CARPETA_DEL_MERCADO}personajes/spr_xolo_1.svg`,
+  birds: `${CARPETA_DEL_MERCADO}gente/parque_banca_1.svg`,
+  bubbles: `${CARPETA_DEL_MERCADO}gente/juega_burbujas_1.svg`,
+  colors: `${CARPETA_DEL_MERCADO}lugar/pinatas.svg`,
+  luck: `${CARPETA_DEL_MERCADO}minijuegos/carta_trebol.svg`,
+  lucky: `${CARPETA_DEL_MERCADO}minijuegos/carta_trebol.svg`,
+};
 
 export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras {
   const palabras: Palabra[] = leerPalabrasGuardadas();
 
-  const boton = crear('button', 'hud-cuaderno', padre);
-  boton.type = 'button';
-  boton.setAttribute('aria-label', 'Mis palabras en inglés');
-  crear('span', 'hud-cuaderno-letras', boton).textContent = 'Abc';
+  const boton = crearBoton('hud-cuaderno', 'Mis palabras en inglés', padre);
+  crearDibujoDeCosa('item_cuaderno', 'hud-cuaderno-dibujo', boton);
   const cuenta = crear('span', 'hud-cuaderno-cuenta', boton);
 
   const panel = crear('div', 'hud-palabras', padre);
   panel.hidden = true;
   const lista = crear('div', 'hud-palabras-lista', panel);
 
+  const cerrar = (): void => {
+    panel.hidden = true;
+    boton.setAttribute('aria-expanded', 'false');
+  };
+  boton.setAttribute('aria-expanded', 'false');
   boton.addEventListener('click', () => {
+    // Sin palabras todavía no hay nada que abrir: el cuaderno se menea y pide palabras, en inglés.
+    if (palabras.length === 0) {
+      reiniciarAnimacion(boton, 'hud-meneo');
+      decirConVoz('Words!', 'en');
+      return;
+    }
     panel.hidden = !panel.hidden;
+    boton.setAttribute('aria-expanded', String(!panel.hidden));
   });
+  // Un toque en cualquier otro lado lo cierra, igual que la tecla Escape.
+  const alTocarAfuera = (evento: PointerEvent): void => {
+    if (panel.hidden) return;
+    if (evento.target instanceof Node && (panel.contains(evento.target) || boton.contains(evento.target))) return;
+    cerrar();
+  };
+  const alOprimirTecla = (evento: KeyboardEvent): void => {
+    if (evento.key === 'Escape') cerrar();
+  };
+  document.addEventListener('pointerdown', alTocarAfuera, true);
+  document.addEventListener('keydown', alOprimirTecla);
 
   const pintar = (): void => {
     cuenta.textContent = String(palabras.length);
@@ -52,28 +119,37 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
       palabras.push(palabra);
       guardarPalabras(palabras);
       pintar();
-      boton.classList.remove('hud-brinco');
-      // Leer el ancho hace que el navegador note el cambio de clase y la animación vuelva a empezar.
-      void boton.offsetWidth;
-      boton.classList.add('hud-brinco');
+    },
+    brincar() {
+      reiniciarAnimacion(boton, 'hud-brinco');
+    },
+    cerrar,
+    destruir() {
+      cerrar();
+      document.removeEventListener('pointerdown', alTocarAfuera, true);
+      document.removeEventListener('keydown', alOprimirTecla);
     },
   };
 }
 
-/** Una ficha con la palabra en inglés y en español. Al tocarla se oyen las dos. */
-export function crearFichaDePalabra(palabra: Palabra): HTMLButtonElement {
-  const ficha = crear('button', 'hud-ficha');
-  ficha.type = 'button';
-  crear('span', 'hud-ficha-en', ficha).textContent = palabra.en;
-  crear('span', 'hud-ficha-es', ficha).textContent = palabra.es;
+/** Una ficha con el dibujo y la palabra en inglés y en español. Al tocarla se oyen las dos. */
+export function crearFichaDePalabra(palabra: Palabra, clase = 'hud-ficha'): HTMLButtonElement {
+  const ficha = crearBoton(clase, `${palabra.en}: ${palabra.es}`);
+  const dibujo = DIBUJOS_DE_LAS_PALABRAS[palabra.en.toLowerCase()];
+  if (dibujo !== undefined) crearDibujo(dibujo, 'hud-ficha-dibujo', ficha);
+  const textos = crear('span', 'hud-ficha-textos', ficha);
+  crear('span', 'hud-ficha-en', textos).textContent = palabra.en;
+  crear('span', 'hud-ficha-es', textos).textContent = palabra.es;
+  const bocina = crear('span', 'hud-ficha-bocina', ficha);
+  bocina.innerHTML = ICONO_BOCINA;
   ficha.addEventListener('click', () => {
-    decirConVoz(palabra.en, 'en');
-    decirConVoz(palabra.es, 'es');
+    reiniciarAnimacion(ficha, 'hud-ficha-dicha');
+    decirPalabra(palabra.en, palabra.es);
   });
   return ficha;
 }
 
-/** Olvida las palabras guardadas: se usa al terminar la aventura, para que la siguiente empiece limpia. */
+/** Olvida las palabras guardadas: se usa al empezar de nuevo y al terminar la aventura. */
 export function borrarPalabrasGuardadas(): void {
   try {
     localStorage.removeItem(CLAVE_DE_LAS_PALABRAS);
@@ -108,9 +184,4 @@ function leerPalabrasGuardadas(): Palabra[] {
     palabras.push({ en: guardada.en, es: guardada.es });
   }
   return palabras;
-}
-
-/** El dibujo de una estrella, para la pantalla del final. */
-export function crearEstrella(padre: HTMLElement): HTMLImageElement {
-  return crearDibujoDeCosa('item_estrella', 'hud-estrella', padre);
 }

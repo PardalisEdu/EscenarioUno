@@ -66,6 +66,9 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+#cargando[hidden] {
+  display: none;
+}
 .cargando-logo {
   width: min(40vw, 220px);
   animation: cargando-brinco 0.9s ease-in-out infinite alternate;
@@ -91,6 +94,356 @@ body {
   to { transform: translateY(-18px) rotate(3deg); }
 }
 
+/* ---------- La pantalla de inicio: una calle del mercado en día de fiesta ---------- */
+#cargando.titulo {
+  --alto-de-la-banqueta: 15vh;
+  --tamano-de-jugar: clamp(86px, 23vh, 124px);
+  --tamano-de-nueva: clamp(58px, 14vh, 78px);
+  --alto-del-personaje: min(44vh, 330px, 30vw);
+  justify-content: flex-end;
+  gap: clamp(4px, 2vh, 18px);
+  padding-bottom: calc(var(--alto-de-la-banqueta) * 0.35);
+  box-sizing: border-box;
+  overflow: hidden;
+  --alto-de-las-fachadas: min(46vh, 40vw);
+  /* El cielo termina justo del color del cielo de las fachadas (#bfe6f5), para que no se note la orilla. */
+  background: linear-gradient(#86cfee, #bfe6f5 calc(100% - var(--alto-de-la-banqueta) - var(--alto-de-las-fachadas)));
+  transition: opacity 0.5s;
+}
+/* Lo que se toca va encima del decorado. */
+#cargando.titulo > :not(.titulo-decorado) {
+  z-index: 1;
+}
+.titulo-decorado {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.titulo-decorado img {
+  display: block;
+  -webkit-user-drag: none;
+}
+/* Las fachadas de colores, como en el mercado, de orilla a orilla y paradas en la banqueta. */
+.titulo-fachadas {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--alto-de-la-banqueta) - 2px);
+  display: flex;
+  height: var(--alto-de-las-fachadas);
+  transform: translateX(-50%);
+}
+.titulo-fachada {
+  height: 100%;
+  width: auto;
+  margin-left: -1px;
+}
+.titulo-banqueta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--alto-de-la-banqueta);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, rgb(87 45 9 / 0.18) 118px 122px),
+    #f4c98c;
+  border-top: 6px solid var(--tinta);
+}
+/* El papel picado cuelga de arriba y se mece con el aire. */
+.titulo-banderitas {
+  position: absolute;
+  top: calc(min(22vh, 15vw) * -0.38);
+  left: 50%;
+  display: flex;
+  width: max(110vw, 900px);
+  transform: translateX(-50%);
+}
+.titulo-papel {
+  flex: 1;
+  min-width: 0;
+  height: min(22vh, 15vw);
+  object-fit: fill;
+  transform-origin: 50% 0;
+  animation: titulo-mecerse 3.2s ease-in-out infinite alternate;
+}
+.titulo-papel:nth-child(2) {
+  animation-delay: -1.1s;
+}
+.titulo-papel:nth-child(3) {
+  animation-delay: -2.2s;
+}
+.titulo-nube {
+  position: absolute;
+  width: 150px;
+  height: 46px;
+  background: #fff;
+  border-radius: 999px;
+  opacity: 0.9;
+  animation: titulo-nube 46s linear infinite;
+}
+.titulo-nube::before,
+.titulo-nube::after {
+  content: '';
+  position: absolute;
+  bottom: 14px;
+  background: #fff;
+  border-radius: 50%;
+}
+.titulo-nube::before { left: 22px; width: 60px; height: 60px; }
+.titulo-nube::after { left: 66px; width: 72px; height: 72px; }
+.titulo-nube-1 { top: 22vh; animation-delay: -8s; }
+.titulo-nube-2 { top: 13vh; transform: scale(0.7); animation-duration: 60s; animation-delay: -34s; }
+.titulo-nube-3 { top: 31vh; transform: scale(0.55); animation-duration: 52s; animation-delay: -20s; }
+
+#cargando.titulo .cargando-logo {
+  position: relative;
+  width: min(34vh, 250px, 34vw);
+  filter: drop-shadow(0 6px 0 rgb(87 45 9 / 0.25));
+  animation:
+    titulo-aparecer 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) backwards,
+    cargando-brinco 0.9s 0.7s ease-in-out infinite alternate;
+}
+.titulo-escena {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 4vw, 64px);
+}
+.titulo-personaje {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.titulo-personaje-dibujo {
+  display: block;
+  height: var(--alto-del-personaje);
+  width: auto;
+  filter: drop-shadow(0 8px 0 rgb(87 45 9 / 0.18));
+}
+.titulo-pardi {
+  animation: titulo-entrar-izquierda 0.9s 0.25s cubic-bezier(0.25, 1.4, 0.5, 1) backwards;
+}
+.titulo-bobby {
+  animation: titulo-entrar-derecha 0.9s 0.4s cubic-bezier(0.25, 1.4, 0.5, 1) backwards;
+}
+/* Bobby mira hacia Pardi, al centro. */
+.titulo-bobby .titulo-personaje-dibujo {
+  transform: scaleX(-1);
+}
+.titulo-personaje-brinca,
+#cargando.titulo-eligio .titulo-personaje {
+  animation: titulo-brinco 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.titulo-personaje:focus-visible,
+.titulo-jugar:focus-visible,
+.titulo-nueva:focus-visible {
+  outline: 5px solid var(--rosa);
+  outline-offset: 6px;
+}
+.titulo-botones {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 28px);
+  /* Los botones flotan un poco más arriba de los pies de los personajes, a la altura de sus manos. */
+  margin-bottom: calc(var(--alto-del-personaje) * 0.28);
+  transition: transform 0.25s ease-in, opacity 0.25s ease-in;
+}
+.titulo-jugar,
+.titulo-nueva {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 6px solid var(--tinta);
+  border-radius: 50%;
+  box-shadow: 0 7px 0 var(--tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: titulo-aparecer 0.6s 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.titulo-jugar {
+  width: var(--tamano-de-jugar);
+  height: var(--tamano-de-jugar);
+  background: var(--turquesa);
+}
+.titulo-jugar > svg {
+  width: 64%;
+  height: 64%;
+  margin-left: 8%;
+  animation: titulo-latido 1.6s 1.4s ease-in-out infinite;
+}
+/* Una onda que sale del botón de jugar una y otra vez: «aquí se toca». */
+.titulo-jugar::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  animation: titulo-onda 1.6s 1.4s ease-out infinite;
+  pointer-events: none;
+  opacity: 0;
+}
+.titulo-nueva {
+  width: var(--tamano-de-nueva);
+  height: var(--tamano-de-nueva);
+  /* Rosa y no amarillo: las fachadas de atrás son amarillas y el botón se perdía entre ellas. */
+  background: var(--rosa);
+  animation-delay: 1s;
+}
+/* La flecha se gira para que su punta quede arriba a la izquierda: la casita va arriba a la derecha y la tapaba. */
+.titulo-nueva > svg {
+  width: 72%;
+  height: 72%;
+  transform: rotate(-90deg);
+}
+/* Un circulito de papel pegado en la orilla del botón, con la listita o la casita. */
+.titulo-insignia {
+  position: absolute;
+  right: -24%;
+  top: -24%;
+  display: grid;
+  place-items: center;
+  width: 54%;
+  height: 54%;
+  background: var(--papel);
+  border: 4px solid var(--tinta);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--tinta);
+  transform: rotate(10deg);
+}
+.titulo-nueva .titulo-insignia {
+  width: 62%;
+  height: 62%;
+}
+.titulo-insignia > svg {
+  width: 84%;
+  height: 84%;
+}
+.titulo-jugar:active,
+.titulo-nueva:active,
+.titulo-tocado {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--tinta);
+}
+/* La barra de carga solo se ve cuando ya se eligió. */
+#cargando.titulo .cargando-barra {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--alto-de-la-banqueta) * 0.3);
+  width: min(50vw, 340px);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s 0.2s;
+}
+#cargando.titulo-eligio .cargando-barra {
+  opacity: 1;
+}
+#cargando.titulo-eligio .titulo-botones {
+  transform: scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+#cargando.titulo-eligio .titulo-personaje {
+  pointer-events: none;
+}
+@keyframes titulo-aparecer {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes titulo-entrar-izquierda {
+  from { transform: translateX(-60vw) rotate(-12deg); }
+  to { transform: none; }
+}
+@keyframes titulo-entrar-derecha {
+  from { transform: translateX(60vw) rotate(12deg); }
+  to { transform: none; }
+}
+@keyframes titulo-brinco {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-22%) scale(1.04, 0.97); }
+}
+@keyframes titulo-latido {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@keyframes titulo-onda {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes titulo-mecerse {
+  from { transform: rotate(-1.4deg) translateY(-2px); }
+  to { transform: rotate(1.4deg) translateY(3px); }
+}
+@keyframes titulo-nube {
+  from { left: -220px; }
+  to { left: 110vw; }
+}
+
+/* ---------- En un teléfono de pie: el aviso para girarlo ---------- */
+#girar {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #girar {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: linear-gradient(#7fd0ee, #c6ecf8 58%, #fff3cf);
+  }
+}
+.girar-dibujos {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+}
+.girar-telefono {
+  width: 96px;
+  height: 154px;
+  animation: girar-telefono 2.6s ease-in-out infinite;
+}
+.girar-flecha {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 84px;
+  height: 84px;
+}
+.girar-pardi {
+  height: min(34vh, 260px);
+  animation: titulo-brinco 1.3s ease-in-out infinite;
+}
+@keyframes girar-telefono {
+  0%, 20% { transform: rotate(0); }
+  55%, 85% { transform: rotate(90deg); }
+  100% { transform: rotate(0); }
+}
+
+/* ---------- Quién va encima de quién ----------
+   El motor pone sus globos de diálogo en una capa propia dentro de #juego (un elemento vacío con «shadow root»).
+   Esa capa sube por encima de la interfaz para que la lista del mandado nunca tape el principio de un globo;
+   como solo reciben toques sus piezas, los toques siguen llegando a la interfaz que queda debajo.
+   Los minijuegos y la pantalla del final van encima de todo. Si el motor cambia esa capa, la regla deja de
+   aplicar y todo se ve como antes (el arreglo de fondo es el evento `dialogo` que se pidió al motor). */
+#juego > div:empty {
+  z-index: 2;
+}
+#juego > div:has(> [data-escenario-minijuego]),
+#interfaz:has(.final) {
+  z-index: 3;
+}
+
 /* ---------- El tablero: lista del mandado a la izquierda; dinero, estrellas y cuaderno a la derecha ---------- */
 .hud {
   position: absolute;
@@ -111,13 +464,25 @@ body {
 .hud > * {
   pointer-events: auto;
 }
+.hud button {
+  -webkit-tap-highlight-color: transparent;
+}
+.hud button:focus-visible {
+  outline: 4px solid var(--rosa);
+  outline-offset: 3px;
+}
 
-/* La lista: una hojita de papel un poco chueca, con ocho dibujos. */
+/* La lista: una hojita de papel un poco chueca. Arriba las cinco cosas de la verdulería; abajo, las demás. */
 .hud-lista {
+  --lado-de-la-cosa: 46px;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, var(--lado-de-la-cosa));
   gap: 4px;
+  margin: 0;
   padding: 16px 10px 10px;
+  font: inherit;
+  color: inherit;
   background:
     linear-gradient(var(--rosa) 0 0) 0 0 / 100% 10px no-repeat,
     repeating-linear-gradient(transparent 0 30px, rgb(23 181 176 / 0.25) 30px 32px),
@@ -127,13 +492,27 @@ body {
   box-shadow: 0 5px 0 var(--tinta);
   transform: rotate(-2deg);
   transform-origin: top left;
+  cursor: pointer;
+  transition: background-color 0.3s, box-shadow 0.1s;
+}
+.hud-lista:active {
+  box-shadow: 0 2px 0 var(--tinta);
+  transform: rotate(-2deg) translateY(3px);
+}
+.hud-lista-tocada {
+  animation: hud-lista-tocada 0.3s;
 }
 .hud-lista-cosa {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: var(--lado-de-la-cosa);
+  height: var(--lado-de-la-cosa);
+}
+/* Un respiro entre el renglón de la verdulería y el de los demás puestos. */
+.hud-lista-cosa:nth-child(n + 6) {
+  margin-top: 6px;
 }
 .hud-lista-dibujo {
+  display: block;
   width: 100%;
   height: 100%;
   transition: opacity 0.3s, filter 0.3s;
@@ -154,6 +533,58 @@ body {
 .hud-lista-conseguida .hud-lista-palomita {
   transform: scale(1);
 }
+/* Ya se consiguió algo: lo que falta late suavecito, para que se note qué sigue. */
+.hud-lista-con-avance .hud-lista-cosa:not(.hud-lista-conseguida) .hud-lista-dibujo {
+  animation: hud-lista-latido 1.6s ease-in-out infinite;
+}
+/* Lo recién conseguido crece, se ladea y brilla. */
+.hud-lista-nueva {
+  z-index: 1;
+  animation: hud-lista-nueva 0.75s ease-out;
+}
+/* Con todo conseguido: la franja de arriba se pone verde, la hoja se menea y sale una palomita grande. */
+.hud-lista-completa {
+  background:
+    linear-gradient(#5db648 0 0) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(transparent 0 30px, rgb(93 182 72 / 0.25) 30px 32px),
+    var(--papel);
+}
+.hud-lista-palomita-grande {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 58px;
+  height: 58px;
+  transform: scale(0) rotate(-30deg);
+  transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
+  filter: drop-shadow(0 3px 0 var(--tinta));
+}
+.hud-lista-completa .hud-lista-palomita-grande {
+  transform: scale(1) rotate(0);
+}
+.hud-lista-meneo {
+  animation: hud-lista-meneo 0.7s ease-in-out;
+}
+@keyframes hud-lista-tocada {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  40% { transform: rotate(-2deg) scale(0.94); }
+}
+@keyframes hud-lista-latido {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes hud-lista-nueva {
+  0% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 #fed449); }
+  35% { transform: scale(1.5) rotate(-8deg); filter: drop-shadow(0 0 10px #fed449); }
+  65% { transform: scale(1.35) rotate(8deg); filter: drop-shadow(0 0 8px #fed449); }
+  100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 #fed449); }
+}
+@keyframes hud-lista-meneo {
+  0%, 100% { transform: rotate(-2deg); }
+  20% { transform: rotate(-8deg) scale(1.04); }
+  45% { transform: rotate(4deg) scale(1.04); }
+  70% { transform: rotate(-5deg); }
+}
 
 .hud-derecha {
   display: flex;
@@ -165,6 +596,7 @@ body {
 }
 .hud-pastilla,
 .hud-cuaderno {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -182,17 +614,39 @@ body {
   width: 36px;
   height: 36px;
 }
+.hud-pastilla-numero {
+  font-variant-numeric: tabular-nums;
+}
+/* El «+2» que flota sobre las estrellas al ganarlas. */
+.hud-mas {
+  position: absolute;
+  right: 6px;
+  top: -8px;
+  padding: 0 8px;
+  background: var(--amarillo);
+  border: 3px solid var(--tinta);
+  border-radius: 999px;
+  font-size: 20px;
+  pointer-events: none;
+  animation: hud-flotar 0.9s ease-out forwards;
+}
+@keyframes hud-flotar {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  25% { transform: translateY(-10px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(-38px) scale(1); opacity: 0; }
+}
 .hud-cuaderno {
   cursor: pointer;
   background: var(--amarillo);
-  padding-left: 14px;
+  padding: 0 10px 0 8px;
 }
 .hud-cuaderno:active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--tinta);
 }
-.hud-cuaderno-letras {
-  font-size: 20px;
+.hud-cuaderno-dibujo {
+  width: 40px;
+  height: 40px;
 }
 .hud-cuaderno-cuenta {
   min-width: 30px;
@@ -204,44 +658,93 @@ body {
   font-size: 20px;
 }
 .hud-palabras {
-  max-width: min(360px, 70vw);
-  max-height: 50vh;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(460px, 80vw);
+  max-height: 55vh;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   background: var(--papel);
   border: 5px solid var(--tinta);
   border-radius: 22px;
   box-shadow: 0 5px 0 var(--tinta);
+  transform-origin: top right;
+  animation: hud-abrir 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .hud-palabras[hidden] {
   display: none;
 }
-.hud-palabras-lista,
-.final-palabras {
+.hud-palabras-lista {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: center;
 }
+/* Dos fichas por renglón cuando hay muchas; con una sola, el panel es de su tamaño. */
+.hud-palabras-lista > .hud-ficha {
+  flex: 1 1 190px;
+}
+@keyframes hud-abrir {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Una ficha de palabra: el dibujo, la palabra en inglés (rosa) y en español, y una bocinita. */
 .hud-ficha {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 4px 12px;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px 6px 6px;
   background: #fff;
   border: 4px solid var(--tinta);
   border-radius: 14px;
+  box-shadow: 0 3px 0 var(--tinta);
   font: inherit;
   color: inherit;
+  text-align: left;
   cursor: pointer;
+}
+.hud-ficha:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tinta);
+}
+.hud-ficha-dibujo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.hud-ficha-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 .hud-ficha-en {
   font-size: 20px;
+  line-height: 1.1;
   color: var(--rosa);
+  overflow-wrap: break-word;
 }
 .hud-ficha-es {
   font-size: 14px;
   font-weight: 600;
+  overflow-wrap: break-word;
+}
+.hud-ficha-bocina {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  opacity: 0.85;
+}
+.hud-ficha-bocina > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hud-ficha-dicha {
+  animation: hud-brinco 0.45s;
 }
 .hud-brinco {
   animation: hud-brinco 0.45s;
@@ -250,6 +753,15 @@ body {
   0%, 100% { transform: scale(1); }
   45% { transform: scale(1.2); }
 }
+.hud-meneo {
+  animation: hud-meneo 0.55s ease-in-out;
+}
+@keyframes hud-meneo {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-9deg) scale(1.05); }
+  45% { transform: rotate(7deg) scale(1.05); }
+  70% { transform: rotate(-4deg); }
+}
 
 /* ---------- La pantalla del final ---------- */
 .final {
@@ -257,6 +769,7 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
+  overflow: hidden;
   pointer-events: auto;
   color: var(--tinta);
   font-weight: 800;
@@ -265,77 +778,287 @@ body {
     linear-gradient(#ffc06a, var(--rosa));
   animation: final-aparecer 0.8s ease-out;
 }
+/* El primer segundo no acepta toques: el último toque del comedor no reinicia nada. */
+.final-quieta,
+.final-quieta * {
+  pointer-events: none !important;
+}
 .final-tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  max-width: min(92vw, 720px);
-  max-height: 94vh;
-  overflow: auto;
-  padding: 24px 36px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  width: min(94vw, 920px);
+  max-height: calc(100dvh - 24px);
+  padding: 22px 32px;
   background: var(--papel);
   border: 6px solid var(--tinta);
   border-radius: 40px;
   box-shadow: 0 10px 0 var(--tinta);
+  animation: final-tarjeta 0.7s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
 }
-.final-primos {
+/* La foto de familia: los primos a los lados de mamá y el pozole enfrente. */
+.final-foto {
+  position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 18px);
+  padding-bottom: calc(min(16vh, 120px, 20vw) * 0.55);
+}
+.final-primo {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.final-primo:focus-visible,
+.final-otra-vez:focus-visible,
+.final-ficha:focus-visible {
+  outline: 5px solid var(--turquesa);
+  outline-offset: 4px;
 }
 .final-personaje {
-  height: min(26vh, 190px);
+  display: block;
+  height: min(24vh, 180px, 28vw);
+  width: auto;
+}
+.final-mama {
+  display: block;
+  height: min(28vh, 215px, 32vw);
+  width: auto;
 }
 .final-personaje-volteado {
   transform: scaleX(-1);
 }
+.final-primo-brinca {
+  animation: titulo-brinco 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
 .final-pozole {
-  height: min(18vh, 130px);
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(16vh, 120px, 20vw);
+  width: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 4px 0 rgb(87 45 9 / 0.25));
   animation: hud-brinco 1.6s infinite;
 }
+/* Estrellas, palabras y botón, en columna. Si no caben, las palabras ceden alto y se deslizan. */
+.final-resto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  max-width: 100%;
+}
 .final-estrellas {
+  flex: none;
   display: flex;
   align-items: center;
+  justify-content: center;
+  max-width: 100%;
   gap: 10px;
-  font-size: 56px;
+  min-height: 48px;
   line-height: 1;
 }
+/* Sin estrellas ni flor el renglón queda vacío: no guarda lugar. */
+.final-estrellas:empty {
+  min-height: 0;
+}
+.final-renglon-de-estrellas {
+  display: grid;
+  /* Las variables las pone `pantalla-del-final.ts`: debajo de la foto, todas en un renglón. */
+  grid-template-columns: repeat(var(--estrellas-dibujadas, 1), auto);
+  flex: 0 1 auto;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
 .final-estrella {
-  width: 72px;
-  height: 72px;
+  width: clamp(30px, 7vh, 44px);
+  height: clamp(30px, 7vh, 44px);
+  animation: final-estrella 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.final-numero {
+  font-size: clamp(38px, 9vh, 60px);
+  color: var(--rosa);
+  -webkit-text-stroke: 2px var(--tinta);
+  paint-order: stroke fill;
+  animation: final-estrella 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.final-numero[hidden] {
+  display: none;
+}
+.final-flor {
+  width: clamp(40px, 9vh, 56px);
+  height: clamp(40px, 9vh, 56px);
+  animation: final-flotar 1.8s ease-in-out infinite alternate;
+}
+.final-palabras {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 8px;
+  /* Si no caben todas, la orilla de abajo se desvanece: se nota que hay más al deslizar. */
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  min-height: 0;
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 4px 8px;
+}
+.final-ficha {
+  padding: 4px 10px 4px 6px;
+}
+.final-ficha .hud-ficha-dibujo {
+  width: 40px;
+  height: 40px;
+}
+.final-ficha .hud-ficha-en {
+  font-size: 26px;
+}
+.final-ficha .hud-ficha-es {
+  font-size: 18px;
 }
 .final-otra-vez {
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 92px;
   height: 92px;
-  flex: none;
+  padding: 0;
   border: 6px solid var(--tinta);
   border-radius: 50%;
   background: var(--turquesa);
   box-shadow: 0 6px 0 var(--tinta);
-  color: #fff;
-  font: inherit;
-  font-size: 54px;
-  line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Mientras no sale, guarda su lugar: la tarjeta no brinca de tamaño cuando aparece. */
+.final-otra-vez[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+.final-otra-vez > svg {
+  width: 70%;
+  height: 70%;
+}
+.final-otra-vez-sale {
+  animation:
+    titulo-aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1),
+    titulo-latido 1.6s 0.8s ease-in-out infinite;
 }
 .final-otra-vez:active {
   transform: translateY(5px);
   box-shadow: 0 1px 0 var(--tinta);
 }
+.final-confeti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.final-papelito {
+  position: absolute;
+  top: -24px;
+  width: 12px;
+  height: 18px;
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+  animation: final-caer 3s ease-in both;
+}
+@keyframes final-caer {
+  from { transform: translate(0, 0) rotate(0); }
+  to { transform: translate(var(--desvio, 0), calc(100vh + 48px)) rotate(var(--giro, 540deg)); }
+}
 @keyframes final-aparecer {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+@keyframes final-tarjeta {
+  from { transform: translateY(40px) scale(0.9); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes final-estrella {
+  from { transform: scale(0) rotate(-40deg); }
+  to { transform: scale(1) rotate(0); }
+}
+@keyframes final-flotar {
+  from { transform: translateY(0) rotate(-8deg); }
+  to { transform: translateY(-8px) rotate(8deg); }
 }
 
 /* Pantallas chicas: el tablero se encoge para no tapar el juego. */
 @media (max-width: 700px), (max-height: 480px) {
   .hud { padding: 8px; }
-  .hud-lista-cosa { width: 32px; height: 32px; }
+  .hud-lista { --lado-de-la-cosa: 30px; gap: 3px; padding: 12px 7px 7px; border-width: 4px; }
   .hud-lista-palomita { width: 18px; height: 18px; }
-  .hud-pastilla, .hud-cuaderno { height: 40px; font-size: 18px; }
-  .hud-pastilla-dibujo { width: 26px; height: 26px; }
+  .hud-lista-palomita-grande { width: 40px; height: 40px; right: -14px; bottom: -14px; }
+  .hud-pastilla, .hud-cuaderno { height: 40px; font-size: 18px; border-width: 4px; }
+  .hud-pastilla-dibujo, .hud-cuaderno-dibujo { width: 26px; height: 26px; }
+  .hud-cuaderno-cuenta { font-size: 16px; min-width: 24px; }
+  .hud-palabras { max-height: calc(100dvh - 200px); }
+}
+/* Pantallas anchas o bajitas (una laptop, un teléfono acostado): la foto va a la izquierda y lo demás a la
+   derecha. Así las palabras aprovechan el ancho y caben muchas más sin que la tarjeta crezca. */
+@media (max-height: 480px), (min-aspect-ratio: 3/2) {
+  .final-tarjeta {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
+  .final-resto { align-self: stretch; }
+  /* Junto a la foto hay menos ancho: muchas estrellas van en dos renglones parejos. */
+  .final-renglon-de-estrellas { grid-template-columns: repeat(var(--estrellas-junto-a-la-foto, 1), auto); }
+}
+/* Ancha pero con altura de sobra: la foto de familia es la protagonista, grande a la izquierda. */
+@media (min-aspect-ratio: 3/2) and (min-height: 481px) {
+  .final-tarjeta { width: min(94vw, 1120px); padding: 24px 32px; }
+  .final-personaje { height: min(36vh, 240px, 14vw); }
+  .final-mama { height: min(44vh, 290px, 17vw); }
+  .final-pozole { height: min(22vh, 150px, 11vw); }
+  .final-foto { padding-bottom: calc(min(22vh, 150px, 11vw) * 0.55); }
+  .final-estrella { width: clamp(26px, 4.6vh, 36px); height: clamp(26px, 4.6vh, 36px); }
+}
+/* Pantallas bajitas (un teléfono acostado): además, todo se aprieta para que quepa. */
+@media (max-height: 480px) {
+  .final-tarjeta {
+    padding: 12px 20px;
+    gap: 16px;
+    border-radius: 28px;
+  }
+  .final-resto { gap: 8px; }
+  .final-personaje { height: min(34vh, 150px, 15vw); }
+  .final-mama { height: min(40vh, 180px, 18vw); }
+  .final-pozole { height: min(24vh, 100px, 11vw); }
+  .final-foto { padding-bottom: calc(min(24vh, 100px, 11vw) * 0.55); }
+  .final-estrella { width: 30px; height: 30px; }
+  .final-numero { font-size: 38px; }
+  .final-flor { width: 40px; height: 40px; }
+  .final-otra-vez { width: 70px; height: 70px; }
+  .final-ficha .hud-ficha-en { font-size: 20px; }
+  .final-ficha .hud-ficha-es { display: none; }
+  .final-ficha .hud-ficha-dibujo { width: 30px; height: 30px; }
+  .hud-ficha-es { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hud, .hud *, .final, .final *, .cargando-logo { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+  .hud, .hud *, .final, .final *, #cargando, #cargando *, #girar * {
+    /* Los brincos, latidos y meneos pasan una sola vez y casi al instante. */
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+  }
+  /* Las nubes no cruzan el cielo: se quedan quietas, cada una en su lugar (sin animación se juntarían a la izquierda). */
+  #cargando .titulo-nube { animation: none !important; }
+  #cargando .titulo-nube-1 { left: 10vw; }
+  #cargando .titulo-nube-2 { left: 62vw; }
+  #cargando .titulo-nube-3 { left: 82vw; }
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- el cuaderno de palabras: pasta rosa, espiral, separador amarillo y una etiqueta con una estrella -->
+  <path d="M66 8 H80 V34 L73 28 L66 34 Z" fill="#fed449" stroke="#572d09" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="24" y="14" width="64" height="78" rx="10" fill="#fff6e0" stroke="#572d09" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="16" y="10" width="64" height="80" rx="10" fill="#e8338b" stroke="#572d09" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="32" y="30" width="38" height="28" rx="7" fill="#fff6e0" stroke="#572d09" stroke-width="4"/>
+  <path d="M51 35 L54.5 41.5 L61.5 42.5 L56.5 47.5 L57.7 54.5 L51 51 L44.3 54.5 L45.5 47.5 L40.5 42.5 L47.5 41.5 Z" fill="#fed449" stroke="#572d09" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke="#572d09" stroke-width="5" stroke-linecap="round">
+    <path d="M12 22 H24"/><path d="M12 38 H24"/><path d="M12 54 H24"/><path d="M12 70 H24"/>
+  </g>
+  <path d="M30 74 H66" stroke="#572d09" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+</svg>
