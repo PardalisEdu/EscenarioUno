@@ -13,9 +13,10 @@
     "sonidos": { "musica": "mus_fiesta" },
     "planos": {
       "plano_mesa": { "mira": "centro_comedor", "distancia": 10.5, "altura": 3.4, "giro": 0 },
-      "plano_entrada": { "mira": "mama_llega", "distancia": 7.5, "altura": 2.8, "giro": 12 },
-      "plano_primos": { "mira": "frente_mesa", "distancia": 6.5, "altura": 2.5, "giro": -8 },
-      "plano_final": { "mira": "centro_comedor", "distancia": 13, "altura": 3.7, "giro": 0 }
+      "plano_entrada": { "mira": "mama_llega", "distancia": 9.5, "altura": 2.6, "giro": 10 },
+      "plano_primos": { "mira": "centro_primos", "distancia": 11, "altura": 1.8, "giro": -6 },
+      "plano_final": { "mira": "centro_comedor", "distancia": 13.5, "altura": 3.0, "giro": 0 },
+      "plano_flor": { "mira": "frente_mama", "distancia": 10, "altura": 1.4, "giro": 12 }
     },
     "fondo": "#3a2410"
   },
@@ -27,11 +28,10 @@
         { "camara": "plano_mesa" },
         { "fundido": "abrir", "duracion": 1.6 },
         { "espera": 1.5 },
-        {
-          "juntos": [{"aparece": "mama", "en": "entra"}, {"camara": "plano_entrada", "duracion": 1.4}]
-        },
+        { "juntos": [{ "aparece": "mama", "en": "entra" }, { "camara": "plano_entrada", "duracion": 1.4 }] },
         { "camina": "mama_llega", "quien": "mama" },
         { "dice": "mama", "texto": "¡Ya está el pozole! ¡Vengan todos a la mesa!", "audio": "vo_mama_pozole" },
+        { "camina": "mama_aparte", "quien": "mama" },
         {
           "juntos": [
             { "aparece": "pardi", "en": "entra" },
@@ -39,33 +39,94 @@
             { "camara": "plano_primos", "duracion": 1.4 }
           ]
         },
-        {
-          "juntos": [{"camina": "pardi_llega", "quien": "pardi"}, {"camina": "bobby_llega", "quien": "bobby"}]
-        },
+        { "juntos": [{ "camina": "pardi_llega", "quien": "pardi" }, { "camina": "bobby_llega", "quien": "bobby" }] },
         { "mira": "pardi", "hacia": "bobby" },
         { "mira": "bobby", "hacia": "pardi" },
-        { "anima": "bobby", "con": "bobby_feliz", "repite": true },
+        { "mira": "mama", "hacia": "pardi" },
         {
           "dice": "bobby",
           "texto": "Pozole! Yummy!",
           "trad": "¡Pozole! ¡Qué rico!",
           "en": "yummy",
           "es": "rico",
-          "audio": "vo_bobby_yummy"
+          "audio": "vo_bobby_pozole_yummy",
+          "con": "bobby_feliz",
+          "reacciona": { "pardi": "pardi_feliz" }
         },
-        { "anima": "pardi", "con": "pardi_feliz", "repite": true },
-        { "dice": "pardi", "texto": "¡Y lo trajimos nosotros dos, del mercado!", "audio": "vo_pardi_nosotros" },
+        {
+          "dice": "pardi",
+          "texto": "¡Y nosotros trajimos todo del mercado!",
+          "audio": "vo_pardi_nosotros",
+          "con": "pardi_habla",
+          "reacciona": { "bobby": "bobby_feliz" }
+        },
+        {
+          "dice": "mama",
+          "texto": "¡Bien hecho, mis niños! ¡Sin ustedes no hay pozole!",
+          "audio": "vo_mama_bien_hecho",
+          "reacciona": { "pardi": "pardi_feliz", "bobby": "bobby_feliz" }
+        },
         {
           "cuando": "tengo flor",
           "dice": [
+            { "anima": "pardi", "con": "pardi_flor", "repite": true },
+            { "juntos": [{ "camina": "frente_mama", "quien": "pardi" }, { "camara": "plano_flor", "duracion": 1.2 }] },
             { "mira": "pardi", "hacia": "mama" },
-            { "dice": "pardi", "texto": "Mamá, te trajimos esta flor del mercado.", "audio": "vo_pardi_flor" },
-            { "efecto": "magia" },
-            { "dice": "mama", "texto": "¡Qué flor tan bonita! Gracias, mis niños.", "audio": "vo_mama_flor" },
-            { "mira": "pardi", "hacia": "bobby" }
+            {
+              "dice": "pardi",
+              "texto": "Mamá, ¡una flor para ti! Nos la regaló Coli.",
+              "audio": "vo_pardi_flor",
+              "con": "pardi_flor",
+              "reacciona": { "bobby": "bobby_feliz" }
+            },
+            { "juntos": [{ "efecto": "magia" }, { "anima": "mama", "con": "mama_olla_flor", "repite": true }] },
+            {
+              "dice": "mama",
+              "texto": "¡Ay, qué bonita! Me la pongo para cenar.",
+              "audio": "vo_mama_flor",
+              "reacciona": { "pardi": "pardi_feliz" }
+            },
+            { "anima": "pardi", "con": "pardi_feliz", "repite": true },
+            {
+              "juntos": [{ "camina": "pardi_llega", "quien": "pardi" }, { "camara": "plano_primos", "duracion": 1.2 }]
+            },
+            { "mira": "pardi", "hacia": "bobby" },
+            { "anima": "pardi", "con": "spr_pardi", "repite": true }
           ]
         },
-        { "anima": "bobby", "con": "spr_bobby", "repite": true },
+        {
+          "cuando": "tengo premio",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y me gané un premio en la rascadita!",
+              "audio": "vo_pardi_premio",
+              "con": "pardi_feliz",
+              "reacciona": { "bobby": "bobby_feliz" }
+            }
+          ]
+        },
+        {
+          "cuando": "tengo cancion",
+          "dice": [
+            {
+              "dice": "pardi",
+              "texto": "¡Y don Xolo nos cantó una canción!",
+              "audio": "vo_pardi_cancion",
+              "con": "pardi_feliz",
+              "reacciona": { "bobby": "bobby_feliz" }
+            },
+            {
+              "dice": "bobby",
+              "texto": "Music!",
+              "trad": "¡Música!",
+              "en": "music",
+              "es": "música",
+              "audio": "vo_bobby_musica",
+              "con": "bobby_feliz"
+            }
+          ]
+        },
         {
           "dice": "bobby",
           "texto": "I love my family!",
@@ -75,7 +136,32 @@
           "audio": "vo_bobby_family",
           "con": "bobby_habla"
         },
-        { "anima": "pardi", "con": "spr_pardi", "repite": true },
+        {
+          "dice": "pardi",
+          "texto": "Bobby no me trajo regalo... ¡pero me enseñó un montón de palabras!",
+          "audio": "vo_pardi_regalo",
+          "con": "pardi_feliz"
+        },
+        {
+          "dice": "bobby",
+          "texto": "Cousins!",
+          "trad": "¡Primos!",
+          "en": "cousin",
+          "es": "primo",
+          "audio": "vo_bobby_cousins",
+          "con": "bobby_feliz",
+          "reacciona": { "pardi": "pardi_feliz" }
+        },
+        { "mira": "bobby", "hacia": "mama" },
+        {
+          "dice": "bobby",
+          "texto": "Thank you, Aunt!",
+          "trad": "¡Gracias, tía!",
+          "en": "thank you",
+          "es": "gracias",
+          "audio": "vo_bobby_gracias",
+          "con": "bobby_habla"
+        },
         {
           "juntos": [
             { "camara": "plano_final", "duracion": 2.4 },
@@ -89,14 +175,20 @@
         { "mira": "mama", "hacia": "centro_comedor" },
         { "anima": "pardi", "con": "pardi_feliz", "repite": true },
         { "anima": "bobby", "con": "bobby_feliz", "repite": true },
-        { "efecto": "confeti" },
-        { "dice": "mama", "texto": "¡Provecho, familia!", "audio": "vo_mama_provecho" },
-        { "efecto": "confeti" },
-        { "espera": 2.5 },
+        {
+          "juntos": [
+            { "efecto": "confeti" },
+            { "dice": "mama", "texto": "¡Provecho, familia!", "audio": "vo_mama_provecho" }
+          ]
+        },
+        { "dice": "pardi", "texto": "¡Provechooo!", "audio": "vo_pardi_provecho", "con": "pardi_feliz" },
+        { "dice": "bobby", "texto": "Yummy!", "audio": "vo_bobby_yummy2", "con": "bobby_feliz" },
+        { "juntos": [{ "efecto": "confeti" }, { "sonido": "sfx_bien" }] },
+        { "espera": 2 },
         { "fundido": "cerrar", "duracion": 1.8 },
         { "sale": "Fin" }
       ]
     }
   },
-  "estado": { "compartidas": ["flor", "estrellas"] }
+  "estado": { "compartidas": ["flor", "estrellas", "premio", "cancion"] }
 }
