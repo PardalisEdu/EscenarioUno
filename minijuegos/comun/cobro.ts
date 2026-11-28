@@ -33,8 +33,6 @@ const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 5;
 const DURACION_DEL_VUELO_EN_MILISEGUNDOS = 420;
 const ALTURA_DEL_VUELO_EN_PIXELES = 70;
 const VUELTAS_DE_LA_MONEDA_EN_EL_AIRE = 2;
-/** Cuánto habla el vendedor al principio, mientras se dice el precio. */
-const SALUDO_DEL_VENDEDOR_EN_MILISEGUNDOS = 2600;
 /** Lo que se dice cuando una moneda haría pasarse del precio; se van turnando para no sonar repetido. */
 const FRASES_DE_MONEDA_GRANDE = ['¡Uy, esa es muy grande! Prueba una más chiquita.', 'Esa se pasa. ¿Una más chica?'];
 
@@ -131,8 +129,9 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
   let yaSePago = false;
   // Las frases de «te pasas» empiezan en una al azar y luego se turnan.
   let fraseDeMonedaGrande = Math.floor(contexto.azar() * FRASES_DE_MONEDA_GRANDE.length);
-  marco.indicar(`Son ${numeroEnEspanol(porCobrar.precio)} pesos. Toca tus monedas para pagar.`, [porCobrar.compra, 'item_moneda10']);
-  void vendedor?.gesticular(undefined, SALUDO_DEL_VENDEDOR_EN_MILISEGUNDOS);
+  // Quien cobra es quien dice el precio: habla justo lo que dura la frase.
+  const indicacion = marco.indicar(`Son ${numeroEnEspanol(porCobrar.precio)} pesos. Toca tus monedas para pagar.`, [porCobrar.compra, 'item_moneda10']);
+  if (vendedor !== undefined) void vendedor.hablarMientras(indicacion);
 
   return new Promise<boolean>((terminar) => {
     marco.senal.addEventListener('abort', () => terminar(false), { once: true });
@@ -148,7 +147,10 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       /** Pasa la moneda a otro lugar y la hace llegar volando desde donde estaba. */
       const mudarMoneda = (lugarNuevo: HTMLElement): void => {
         const salida = dibujo.getBoundingClientRect();
+        // Al mover un botón de lugar el navegador le quita el foco; quien juega con teclado lo perdería en cada moneda.
+        const teniaElFoco = document.activeElement === moneda;
         lugarNuevo.append(moneda);
+        if (teniaElFoco) moneda.focus({ preventScroll: true });
         void volarDandoVueltas(
           {
             dibujo,
