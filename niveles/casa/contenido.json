@@ -13,11 +13,11 @@
     "planos": {
       "plano_tele": { "mira": "frente_tele", "distancia": 6, "altura": 2.4, "giro": 14 },
       "plano_sala": { "mira": "centro_sala", "distancia": 9.5, "altura": 3.4, "giro": 0 },
-      "plano_puerta": { "mira": "bobby_entra", "distancia": 7.5, "altura": 3.0, "giro": -10 },
+      "plano_puerta": { "mira": "ver_puerta", "distancia": 8, "altura": 3.0, "giro": 4 },
       "plano_pardi": { "mira": "pardi", "distancia": 6, "altura": 2.0, "giro": -8 },
       "plano_bobby": { "mira": "bobby", "distancia": 7, "altura": 2.2, "giro": -8 },
       "plano_mama": { "mira": "mama", "distancia": 7.2, "altura": 2.4, "giro": -4 },
-      "plano_lista": { "mira": "ver_lista", "distancia": 5.4, "altura": 2.6, "giro": -4 }
+      "plano_lista": { "mira": "ver_lista", "distancia": 7.2, "altura": 2.6, "giro": -4 }
     },
     "fondo": "#3a2410"
   },
@@ -125,16 +125,22 @@
           "con": "pardi_sorpresa",
           "reacciona": { "bobby": "bobby_feliz" }
         },
-        { "anima": "mama", "con": "spr_mama", "repite": true },
-        { "camara": "plano_mama", "duracion": 0.6 },
+        {
+          "juntos": [
+            { "anima": "mama", "con": "mama_da_dinero", "repite": true },
+            { "camina": "bobby_sala", "quien": "bobby" },
+            { "camara": "plano_mama", "duracion": 0.8 }
+          ]
+        },
+        { "mira": "bobby", "hacia": "mama" },
         { "sonido": "sfx_moneda" },
         {
           "dice": "mama",
           "texto": "Aquí tienen cien pesos. ¡Alcanza para todo!",
           "audio": "vo_mama_cien",
-          "con": "mama_habla",
           "reacciona": { "pardi": "pardi_feliz", "bobby": "bobby_feliz" }
         },
+        { "anima": "mama", "con": "spr_mama", "repite": true },
         { "camara": "plano_bobby", "duracion": 0.8 },
         {
           "dice": "bobby",
