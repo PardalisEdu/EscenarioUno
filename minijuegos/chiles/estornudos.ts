@@ -17,9 +17,14 @@ const BOCA_DE_IGU_DESDE_LA_DERECHA = 0.12;
 /** Los chiles salen hacia esta parte del ancho del cielo, repartidos para que no caigan encimados. */
 const PRIMER_LUGAR_DE_LLEGADA = 0.25;
 const ANCHO_DONDE_LLEGAN = 0.55;
-/** La salida nunca queda fuera del cielo, aunque Doña Igu se vea chiquita o grande. */
+/**
+ * La salida nunca queda fuera del cielo, aunque Doña Igu se vea chiquita o grande. A lo ancho se deja,
+ * además, medio chile de aire (en unidades del mundo): el cielo recorta lo que se sale y el chile se vería
+ * salir de una rendija en vez de la boca de Doña Igu.
+ */
 const ORILLA_MINIMA = 0.02;
 const ORILLA_MAXIMA = 0.9;
+const MEDIO_CHILE_EN_UNIDADES_DEL_MUNDO = 0.7;
 
 export interface ComoEstornuda {
   /** Si además la escena se sacude: el segundo estornudo es más fuerte. */
@@ -53,5 +58,6 @@ function bocaDeIgu(partida: Partida): { x: number; y: number } {
   if (cielo.width === 0 || cielo.height === 0) return { x: ORILLA_MINIMA, y: BOCA_DE_IGU_DESDE_ARRIBA };
   const x = (igu.right - igu.width * BOCA_DE_IGU_DESDE_LA_DERECHA - cielo.left) / cielo.width;
   const y = (igu.top + igu.height * BOCA_DE_IGU_DESDE_ARRIBA - cielo.top) / cielo.height;
-  return { x: Math.min(ORILLA_MAXIMA, Math.max(ORILLA_MINIMA, x)), y: Math.min(ORILLA_MAXIMA, Math.max(ORILLA_MINIMA, y)) };
+  const orillaIzquierda = Math.max(ORILLA_MINIMA, MEDIO_CHILE_EN_UNIDADES_DEL_MUNDO / partida.cielo.ancho());
+  return { x: Math.min(ORILLA_MAXIMA, Math.max(orillaIzquierda, x)), y: Math.min(ORILLA_MAXIMA, Math.max(ORILLA_MINIMA, y)) };
 }

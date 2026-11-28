@@ -21,6 +21,11 @@ const APLASTON_DEL_BRINCO = 0.14;
 const DURACION_DEL_SALTO_EN_MILISEGUNDOS = 420;
 /** Qué tan alto salta la canasta en el festejo, en unidades del mundo (el cielo mide 6 de alto). */
 const ALTURA_DEL_SALTO = 0.9;
+/**
+ * Lo que la canasta se ve más ancha que su boca, en unidades del mundo: el borde grueso, su contorno y lo que
+ * se ensancha al brincar. Se deja ese aire en cada orilla para que el cielo nunca la recorte.
+ */
+const AIRE_EN_LAS_ORILLAS = 0.25;
 
 /** Por dónde entran las cosas a la canasta, en fracciones del cielo (igual que las cosas que caen). */
 export interface BocaDeLaCanasta {
@@ -56,9 +61,12 @@ export function crearCanasta(marco: Marco, cielo: Cielo, senalDeLaFase: AbortSig
   /** Lo que mide media boca de la canasta, como fracción del ancho del cielo. */
   const mediaCanasta = (): number => (ANCHO_DE_LA_BOCA_DE_LA_CANASTA * TAMANO_DE_LA_CANASTA) / 2 / cielo.ancho();
 
+  /** Lo más cerca de una orilla que puede quedar el centro de la canasta, como fracción del ancho del cielo. */
+  const orillaDelCentro = (): number => mediaCanasta() + AIRE_EN_LAS_ORILLAS / cielo.ancho();
+
   const ponerEn = (nuevoCentro: number): void => {
-    // La canasta nunca se sale del cielo: su centro se queda a media canasta de cada orilla.
-    centro = Math.min(1 - mediaCanasta(), Math.max(mediaCanasta(), nuevoCentro));
+    // La canasta nunca se sale del cielo, ni con su borde: su centro se queda lejos de cada orilla.
+    centro = Math.min(1 - orillaDelCentro(), Math.max(orillaDelCentro(), nuevoCentro));
     figura.position.copy(cielo.lugar(centro, ALTURA_DE_LA_BASE));
   };
   /** La boca está arriba de la base lo que mide la canasta de alto, pasado a fracción del cielo. */
