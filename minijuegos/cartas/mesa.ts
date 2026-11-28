@@ -39,7 +39,7 @@ export function programarLaInvitacion(mesa: Mesa): void {
   if (mesa.marco.senal.aborted) return;
   mesa.invitacion = setTimeout(() => {
     const bocaAbajo = mesa.cartas.filter((carta) => !carta.classList.contains(CLASE_DE_LA_CARTA_VOLTEADA));
-    const elegida = bocaAbajo[Math.floor(Math.random() * bocaAbajo.length)];
+    const elegida = bocaAbajo[Math.floor(mesa.marco.contexto.azar() * bocaAbajo.length)];
     if (elegida === undefined) return;
     animar(elegida, 'cartas-carta-invita');
     programarLaInvitacion(mesa);
