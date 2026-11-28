@@ -15,7 +15,7 @@ import { armarPremio, ESTRELLAS_MAXIMAS, mostrarResultado } from './comun/result
 import type { Cuenta } from './verduleria/fase-del-cambio.ts';
 import { jugarFaseDelCambio } from './verduleria/fase-del-cambio.ts';
 import { jugarFaseDeLaLechuga } from './verduleria/fase-de-la-lechuga.ts';
-import { CLAVES_DE_LA_LISTA, jugarFaseDeLaLista } from './verduleria/fase-de-la-lista.ts';
+import { CLAVES_DE_LA_LISTA, jugarFaseDeLaLista, PALABRAS_DE_LA_LISTA } from './verduleria/fase-de-la-lista.ts';
 import { armarPuesto } from './verduleria/puesto.ts';
 import { crearVozEnDosIdiomas } from './verduleria/voz-en-dos-idiomas.ts';
 
@@ -38,14 +38,19 @@ export const Verduleria: Minijuego = (contexto) => {
 
     const toquesEquivocadosEnLaLista = await jugarFaseDeLaLista(marco, puesto, voz);
     if (marco.senal.aborted) return;
-    const toquesEquivocadosEnLaLechuga = await jugarFaseDeLaLechuga(marco, puesto, voz);
+    const toquesEquivocadosEnLaLechuga = await jugarFaseDeLaLechuga(marco, puesto);
     if (marco.senal.aborted) return;
     const notoQueFaltabaCambio = await jugarFaseDelCambio(marco, { puesto, voz, cuenta });
     if (marco.senal.aborted) return;
 
     const toquesEquivocados = toquesEquivocadosEnLaLista + toquesEquivocadosEnLaLechuga;
     const estrellas = contarEstrellas(toquesEquivocados, notoQueFaltabaCambio);
-    await mostrarResultado(marco, { estrellas, cosas: CLAVES_DE_LA_LISTA, frase: '¡Ya tenemos las verduras para el pozole!' });
+    await mostrarResultado(marco, {
+      estrellas,
+      cosas: CLAVES_DE_LA_LISTA,
+      frase: '¡Ya tenemos las verduras para el pozole!',
+      palabras: PALABRAS_DE_LA_LISTA,
+    });
     const otorgar = armarPremio({ loPropio: { verduras: true }, precio: cuenta.precio, estrellas });
     marco.terminar({ exito: true, otorgar });
   }
