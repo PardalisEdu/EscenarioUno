@@ -18,6 +18,8 @@ export interface CuadernoDePalabras {
   /** El cuaderno da un brinquito: hay una palabra nueva. */
   brincar(): void;
   cerrar(): void;
+  /** Si la lista de palabras está abierta (alguien la está repasando). */
+  estaAbierto(): boolean;
   /** Deja de escuchar los toques de la página. */
   destruir(): void;
   /** Las palabras vistas hasta ahora, en el orden en que aparecieron. */
@@ -125,6 +127,9 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
       reiniciarAnimacion(boton, 'hud-brinco');
     },
     cerrar,
+    estaAbierto() {
+      return !panel.hidden;
+    },
     destruir() {
       cerrar();
       document.removeEventListener('pointerdown', alTocarAfuera, true);

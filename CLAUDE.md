@@ -152,7 +152,7 @@ que coincidan). `config` viene del nivel y no es confiable: se revisa antes de u
 
 ### Interfaz (`interfaz/`)
 
-Se ve solo en el mercado y se esconde en cinemáticas y minijuegos; durante un diálogo (evento `dialogo`, salvo los
+Se ve solo en el mercado y se esconde en cinemáticas y minijuegos; durante un diálogo (evento `dialogo`, también los
 comentarios de zona) se encoge y se desvanece para no tapar ningún globo. Lee el estado con `juego.estado` y se entera
 de los cambios por los eventos `estado`, `minijuego`, `dialogo`, `cinematica`, `nivel` y `palabra`. El evento
 `estado` no se emite al empezar un nivel, por eso también se pinta en `nivel` y al crearse. Lo que cambió mientras no

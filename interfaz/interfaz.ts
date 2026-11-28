@@ -183,10 +183,11 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego, bocina: Boton
     // Un minijuego ocupa toda la pantalla, pero se dibuja debajo de esta interfaz: mientras dura, se esconde.
     juego.on('minijuego', alAvisarDeUnMinijuego),
     // Durante un diálogo el tablero se encoge y se desvanece: los globos pueden salir hasta arriba de la
-    // pantalla. Los comentarios de zona no: son una o dos líneas mientras se camina, salen sobre Pardi (que la
-    // cámara tiene al centro) y esconder el tablero cada vez que alguien comenta solo lo haría parpadear.
+    // pantalla. También con los comentarios de zona: su globo es igual de ancho y, en un teléfono acostado,
+    // la lista tapaba el principio de la frase. Cada zona comenta a lo más cada 40 segundos: no parpadea.
+    // Solo si alguien está repasando el cuaderno, un comentario no lo cierra: se oye y ya.
     juego.on('dialogo', (dialogo) => {
-      if (dialogo.origen === 'comentario') return;
+      if (dialogo.origen === 'comentario' && dialogo.fase === 'inicio' && cuaderno.estaAbierto()) return;
       hayDialogo = dialogo.fase === 'inicio';
       if (hayDialogo) cuaderno.cerrar();
       actualizar();
