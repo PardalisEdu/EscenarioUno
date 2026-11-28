@@ -343,7 +343,7 @@
         { "mira": "bobby", "hacia": "mama" },
         {
           "dice": "bobby",
-          "texto": "Thank you, Aunt!",
+          "texto": "Thank you, Auntie!",
           "trad": "¡Gracias, tía!",
           "en": "thank you",
           "es": "gracias",
@@ -370,7 +370,7 @@
           ]
         },
         { "dice": "pardi", "texto": "¡Provechooo!", "audio": "vo_pardi_provecho", "con": "pardi_feliz" },
-        { "dice": "bobby", "texto": "Yummy!", "audio": "vo_bobby_yummy2", "con": "bobby_feliz" },
+        { "dice": "bobby", "texto": "Yummy!", "trad": "¡Qué rico!", "audio": "vo_bobby_yummy2", "con": "bobby_feliz" },
         { "juntos": [{ "efecto": "confeti" }, { "sonido": "sfx_bien" }] },
         { "espera": 1 },
         { "anima": "pardi", "con": "spr_pardi", "repite": true },
@@ -378,7 +378,7 @@
         { "mira": "mama", "hacia": "pardi" },
         {
           "dice": "mama",
-          "texto": "¡Antes de comer, una foto de la familia! ¡Todos juntos!",
+          "texto": "¡Esperen tantito! ¡Primero una foto de la familia! ¡Todos juntos!",
           "audio": "vo_mama_foto"
         },
         {

@@ -108,10 +108,10 @@ la hermanita y los tíos de USA.
      | `globo` | «¡Y en la rascadita me gané un globo! ¡Lo inflé yo solito!» | *Balloon!* | «¡Qué fuerte soplas, mijo!» |
    - Si oyeron la canción de don Xolo: «¡Y don Xolo nos cantó una canción!», y Bobby: *Music!*
 4. Bobby: *I love my family!* Pardi: «Bobby no me trajo regalo... ¡pero me enseñó un montón de palabras!». Bobby:
-   *Cousins!* y, a mamá, *Thank you, Aunt!*
-5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!*
-6. **La foto de la familia.** Mamá: «¡Antes de comer, una foto de la familia! ¡Todos juntos!». Pardi, Bobby y
-   mamá se juntan frente a la mesa (puntos `foto_pardi`, `foto_bobby`, `foto_mama`) y la cámara los encuadra con
+   *Cousins!* y, a mamá, *Thank you, Auntie!*
+5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!* (¡Qué rico!)
+6. **La foto de la familia.** Antes de que empiecen a comer, mamá los detiene: «¡Esperen tantito! ¡Primero una foto
+   de la familia! ¡Todos juntos!». Pardi, Bobby y mamá se juntan frente a la mesa (puntos `foto_pardi`, `foto_bobby`, `foto_mama`) y la cámara los encuadra con
    toda la familia detrás (`plano_foto`). Bobby: *Smile!* (¡Sonrían!); Pardi, ya sonriendo: «¡Todos digan...
    pozoleee!». Destello de cámara con su obturador (`sfx_camara`), un momento quietos y se oscurece.
 
