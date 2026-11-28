@@ -94,6 +94,18 @@ lo tapa. Por eso los árboles están solo en las orillas, la fuente es bajita y 
 los caminos sino junto a una banca o en el pasto. Al agregar algo al parque hay que caminar a su alrededor y ver
 que no esconda a Pardi.
 
+Con esta cámara, una figura de 2.5 m se ve enorme y cortada por abajo cuando Pardi está de 4 a 8 m detrás de ella
+(más arriba en el mapa). Por eso el mapa sigue estas reglas:
+
+- **Los clientes del pasillo** están pegados a los mostradores, entre puesto y puesto, con los pies antes de donde
+  empieza el piso (y < 352): Pardi siempre pasa por delante de ellos.
+- **Arriba del parque** (entre el pasillo y el camino de en medio) solo hay cosas bajitas: arbustos, una banca vacía,
+  la fuente y los jardines. Así la orilla de abajo del pasillo queda limpia.
+- **La gente del parque** está en la fila de hasta abajo, junto a la orilla del piso. Sus puntos de diálogo van
+  delante de ella, para que se vea detrás de los primos.
+- **A los lados del parque** el piso es más angosto (3 m menos de cada lado) para que Pardi no llegue junto a los
+  árboles; unos arbustos marcan dónde termina.
+
 ## Figuras con volumen (en los minijuegos)
 
 El balero, las verduras, los chiles, la bolsa y la canasta no son dibujos: son figuras en tres dimensiones que se

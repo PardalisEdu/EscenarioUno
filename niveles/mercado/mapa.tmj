@@ -613,8 +613,8 @@
      "id": 53,
      "name": "Letrero de casa",
      "type": "parado",
-     "x": 230,
-     "y": 300,
+     "x": 60,
+     "y": 340,
      "width": 30,
      "height": 30,
      "rotation": 0,
@@ -890,8 +890,8 @@
      "id": 68,
      "name": "Maceta 1",
      "type": "parado",
-     "x": 760,
-     "y": 1030,
+     "x": 4180,
+     "y": 2335,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -908,8 +908,8 @@
      "id": 69,
      "name": "Cajas 1",
      "type": "parado",
-     "x": 1070,
-     "y": 1030,
+     "x": 2990,
+     "y": 2320,
      "width": 200,
      "height": 40,
      "rotation": 0,
@@ -926,8 +926,8 @@
      "id": 70,
      "name": "Maceta 2",
      "type": "parado",
-     "x": 2680,
-     "y": 1030,
+     "x": 3600,
+     "y": 2360,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -944,8 +944,8 @@
      "id": 71,
      "name": "Cajas 2",
      "type": "parado",
-     "x": 3390,
-     "y": 1030,
+     "x": 3060,
+     "y": 2240,
      "width": 200,
      "height": 40,
      "rotation": 0,
@@ -962,8 +962,8 @@
      "id": 72,
      "name": "Maceta 3",
      "type": "parado",
-     "x": 4150,
-     "y": 1030,
+     "x": 120,
+     "y": 2335,
      "width": 110,
      "height": 40,
      "rotation": 0,
@@ -984,8 +984,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 800,
-     "y": 365,
+     "x": 1195,
+     "y": 332,
      "properties": [
       {
        "name": "asset",
@@ -1002,8 +1002,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 1205,
-     "y": 370,
+     "x": 2900,
+     "y": 2310,
      "properties": [
       {
        "name": "asset",
@@ -1021,7 +1021,7 @@
      "visible": true,
      "width": 90,
      "x": 1610,
-     "y": 365,
+     "y": 332,
      "properties": [
       {
        "name": "asset",
@@ -1038,8 +1038,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 1930,
-     "y": 367,
+     "x": 1940,
+     "y": 332,
      "properties": [
       {
        "name": "asset",
@@ -1056,8 +1056,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3110,
-     "y": 367,
+     "x": 3085,
+     "y": 332,
      "properties": [
       {
        "name": "asset",
@@ -1074,8 +1074,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 4060,
-     "y": 370,
+     "x": 4115,
+     "y": 332,
      "properties": [
       {
        "name": "asset",
@@ -1092,8 +1092,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 4160,
-     "y": 385,
+     "x": 4200,
+     "y": 336,
      "properties": [
       {
        "name": "asset",
@@ -1151,8 +1151,8 @@
      "type": "parado",
      "visible": true,
      "width": 280,
-     "x": 1560,
-     "y": 1380,
+     "x": 1420,
+     "y": 2280,
      "properties": [
       {
        "name": "asset",
@@ -1174,8 +1174,8 @@
      "type": "parado",
      "visible": true,
      "width": 280,
-     "x": 2560,
-     "y": 1380,
+     "x": 2650,
+     "y": 1690,
      "properties": [
       {
        "name": "asset",
@@ -1192,8 +1192,8 @@
      "type": "parado",
      "visible": true,
      "width": 240,
-     "x": 2890,
-     "y": 1400,
+     "x": 2640,
+     "y": 2300,
      "properties": [
       {
        "name": "asset",
@@ -1210,8 +1210,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 1445,
-     "y": 1405,
+     "x": 1305,
+     "y": 2290,
      "properties": [
       {
        "name": "asset",
@@ -1228,8 +1228,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3655,
-     "y": 1885,
+     "x": 3560,
+     "y": 2240,
      "properties": [
       {
        "name": "asset",
@@ -1246,8 +1246,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 3335,
-     "y": 1905,
+     "x": 3420,
+     "y": 2250,
      "properties": [
       {
        "name": "asset",
@@ -1264,8 +1264,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 3200,
-     "y": 1945,
+     "x": 3270,
+     "y": 2260,
      "properties": [
       {
        "name": "asset",
@@ -1282,8 +1282,8 @@
      "type": "parado",
      "visible": true,
      "width": 80,
-     "x": 1050,
-     "y": 1805,
+     "x": 2030,
+     "y": 2330,
      "properties": [
       {
        "name": "asset",
@@ -1300,8 +1300,8 @@
      "type": "parado",
      "visible": true,
      "width": 120,
-     "x": 740,
-     "y": 2025,
+     "x": 950,
+     "y": 2240,
      "properties": [
       {
        "name": "asset",
@@ -1318,8 +1318,8 @@
      "type": "parado",
      "visible": true,
      "width": 90,
-     "x": 1285,
-     "y": 1945,
+     "x": 1180,
+     "y": 2300,
      "properties": [
       {
        "name": "asset",
@@ -1336,8 +1336,8 @@
      "type": "parado",
      "visible": true,
      "width": 110,
-     "x": 465,
-     "y": 1825,
+     "x": 470,
+     "y": 2280,
      "properties": [
       {
        "name": "asset",
@@ -1359,8 +1359,8 @@
      "type": "parado",
      "visible": true,
      "width": 440,
-     "x": 1230,
-     "y": 2240,
+     "x": 3700,
+     "y": 2330,
      "properties": [
       {
        "name": "asset",
@@ -1378,7 +1378,7 @@
      "visible": true,
      "width": 90,
      "x": 2555,
-     "y": 2065,
+     "y": 2280,
      "properties": [
       {
        "name": "asset",
@@ -1400,8 +1400,8 @@
      "type": "parado",
      "visible": true,
      "width": 40,
-     "x": 40,
-     "y": 1135,
+     "x": 340,
+     "y": 1040,
      "properties": [
       {
        "name": "asset",
@@ -1418,8 +1418,8 @@
      "type": "parado",
      "visible": true,
      "width": 40,
-     "x": 4320,
-     "y": 1135,
+     "x": 4170,
+     "y": 1040,
      "properties": [
       {
        "name": "asset",
@@ -1437,7 +1437,7 @@
      "visible": true,
      "width": 40,
      "x": 40,
-     "y": 1535,
+     "y": 2000,
      "properties": [
       {
        "name": "asset",
@@ -1455,7 +1455,7 @@
      "visible": true,
      "width": 40,
      "x": 4320,
-     "y": 1535,
+     "y": 2000,
      "properties": [
       {
        "name": "asset",
@@ -1473,7 +1473,7 @@
      "visible": true,
      "width": 40,
      "x": 40,
-     "y": 1935,
+     "y": 2170,
      "properties": [
       {
        "name": "asset",
@@ -1491,7 +1491,7 @@
      "visible": true,
      "width": 40,
      "x": 4320,
-     "y": 1935,
+     "y": 2170,
      "properties": [
       {
        "name": "asset",
@@ -1544,8 +1544,8 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 150,
-     "y": 1010,
+     "x": 135,
+     "y": 1040,
      "properties": [
       {
        "name": "asset",
@@ -1563,7 +1563,7 @@
      "visible": true,
      "width": 150,
      "x": 3020,
-     "y": 1010,
+     "y": 1150,
      "properties": [
       {
        "name": "asset",
@@ -1580,8 +1580,8 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 3880,
-     "y": 1010,
+     "x": 3970,
+     "y": 1040,
      "properties": [
       {
        "name": "asset",
@@ -1598,7 +1598,7 @@
      "type": "parado",
      "visible": true,
      "width": 150,
-     "x": 225,
+     "x": 230,
      "y": 2330,
      "properties": [
       {
@@ -2119,6 +2119,18 @@
      "point": true
     },
     {
+     "id": 139,
+     "name": "descanso_verduras",
+     "type": "punto",
+     "x": 400,
+     "y": 480,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
      "id": 14,
      "name": "frente_aguas",
      "type": "punto",
@@ -2136,6 +2148,18 @@
      "type": "punto",
      "x": 1165,
      "y": 442,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 140,
+     "name": "descanso_aguas",
+     "type": "punto",
+     "x": 800,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2167,6 +2191,18 @@
      "point": true
     },
     {
+     "id": 141,
+     "name": "descanso_tostadas",
+     "type": "punto",
+     "x": 1200,
+     "y": 480,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
      "id": 24,
      "name": "frente_rascaditas",
      "type": "punto",
@@ -2184,6 +2220,18 @@
      "type": "punto",
      "x": 1945,
      "y": 442,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 142,
+     "name": "descanso_rascaditas",
+     "type": "punto",
+     "x": 1580,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2215,6 +2263,18 @@
      "point": true
     },
     {
+     "id": 143,
+     "name": "descanso_maiz",
+     "type": "punto",
+     "x": 1960,
+     "y": 480,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
      "id": 34,
      "name": "frente_vidente",
      "type": "punto",
@@ -2232,6 +2292,18 @@
      "type": "punto",
      "x": 3105,
      "y": 442,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 144,
+     "name": "descanso_vidente",
+     "type": "punto",
+     "x": 2740,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2263,6 +2335,18 @@
      "point": true
     },
     {
+     "id": 145,
+     "name": "descanso_chiles",
+     "type": "punto",
+     "x": 3120,
+     "y": 480,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
      "id": 43,
      "name": "frente_flores",
      "type": "punto",
@@ -2280,6 +2364,18 @@
      "type": "punto",
      "x": 4000,
      "y": 442,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 146,
+     "name": "descanso_flores",
+     "type": "punto",
+     "x": 3565,
+     "y": 480,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -2490,7 +2586,7 @@
      "visible": true,
      "width": 0,
      "x": 700,
-     "y": 1880,
+     "y": 2345,
      "point": true
     },
     {
@@ -2502,7 +2598,7 @@
      "visible": true,
      "width": 0,
      "x": 830,
-     "y": 1900,
+     "y": 2365,
      "point": true
     },
     {
@@ -2514,7 +2610,7 @@
      "visible": true,
      "width": 0,
      "x": 2420,
-     "y": 2120,
+     "y": 2340,
      "point": true
     },
     {
@@ -2526,7 +2622,7 @@
      "visible": true,
      "width": 0,
      "x": 2290,
-     "y": 2140,
+     "y": 2360,
      "point": true
     },
     {
@@ -2537,8 +2633,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 1900,
-     "y": 1480,
+     "x": 1770,
+     "y": 2372,
      "point": true
     },
     {
@@ -2549,8 +2645,8 @@
      "type": "punto",
      "visible": true,
      "width": 0,
-     "x": 2030,
-     "y": 1500,
+     "x": 1900,
+     "y": 2388,
      "point": true
     },
     {
@@ -2645,11 +2741,27 @@
       },
       {
        "x": 4160,
+       "y": 648
+      },
+      {
+       "x": 3860,
+       "y": 648
+      },
+      {
+       "x": 3860,
        "y": 2040
       },
       {
-       "x": 0,
+       "x": 300,
        "y": 2040
+      },
+      {
+       "x": 300,
+       "y": 648
+      },
+      {
+       "x": 0,
+       "y": 648
       }
      ]
     }
@@ -2657,7 +2769,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 139,
+ "nextobjectid": 147,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",
