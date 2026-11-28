@@ -1,8 +1,9 @@
 # Lo que se le pidió al motor (y cómo se usa aquí)
 
-Al construir este escenario salieron once cosas que el motor no hacía. Cada una fue un issue o un pull request en el
-repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue))
-y **las once ya están resueltas**. Esta tabla dice dónde aprovecha el escenario cada una, por si sirve de ejemplo.
+Al construir este escenario salieron diecisiete cosas que el motor no hacía. Las once primeras fueron un issue o un
+pull request en el repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue));
+las otras seis llegaron juntas en el commit `6f87d1b`, el que fija `package.json`. **Las diecisiete ya están
+resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
 
 | Issue | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- | --- |
@@ -17,6 +18,17 @@ y **las once ya están resueltas**. Esta tabla dice dónde aprovecha el escenari
 | [#9](https://github.com/tuysh/engine-game-pardalis/issues/9) | El jugador y los pasos `camina` rodean el decorado. | Todo el mercado: ya no hace falta cuidar que entre dos puntos no haya un puesto. |
 | [#10](https://github.com/tuysh/engine-game-pardalis/issues/10) | En un minijuego, `audio.decir` avisa cuándo termina; hay `azar` y `tocarTono`. | `marco.decirEnDosIdiomas` (`minijuegos/comun/marco.ts`) y el sorteo de la rascadita. |
 | [#11](https://github.com/tuysh/engine-game-pardalis/pull/11) | El acompañante cede el paso: si se le toca y detrás hay un personaje u objeto, el toque es para ese; y solo cuenta como «a la mano» si no hay nada más cerca. | Todo el mercado: Bobby ya no le gana el toque a los vendedores cuando queda delante de ellos. |
+
+### Lo que llegó en el commit `6f87d1b`
+
+| Qué se agregó al motor | Dónde se usa en este escenario |
+| --- | --- |
+| Evento `dialogo` (`inicio`/`fin`, con su `origen`), el `fin` de `minijuego` con `{ exito, cambios }` ya aplicados, y la opción `pausarAlOcultar` (prendida por defecto). | `interfaz/interfaz.ts`: durante un diálogo el tablero se encoge hacia su esquina y se desvanece, así ningún globo queda tapado (antes se subía la capa interna de los globos con CSS, un truco que dependía del DOM del motor). Con `cambios` las monedas vuelan hacia el puesto y las estrellas desde la tarjeta del minijuego (`interfaz/festejos-del-tablero.ts`). `interfaz/pausa-automatica.ts` ya solo pausa con el teléfono de pie: la pestaña escondida la pausa el motor. |
+| Volumen general y por canal (`juego.volumen`, `juego.silenciado`, `juego.ajustarVolumenes`), `juego.decir` en la misma fila de voces que el juego, y la `voz` (tono y velocidad) de cada personaje en `meta.personajes`. | El botón de la bocina (`interfaz/boton-de-sonido.ts`), que recuerda el silencio; la música un poco más bajita (`juego.ts`); todo lo que dicen Pardi, Bobby y mamá desde la interfaz pasa por `juego.decir` con las mismas voces que en los niveles (`interfaz/sonido.ts` y `interfaz/voces.ts`). |
+| Textos con variables que concuerdan (`{falta_o_faltan}`, `{cuantos_faltan}`, cualquier variable de estado) y condiciones con texto (`premio = pizarron`). | En los diálogos de los niveles (`contenido.json`). |
+| `assets.cuadros` y `assets.animar` en el contexto de los minijuegos. | Los personajes de los minijuegos se mueven con los cuadros y el ritmo de `assets.config.json`. La mesa de pruebas (`interfaz/probar-minijuego.ts`) los imita. |
+| Escena 3D: distancia del acompañante, rodear obstáculos con el teclado, decorado `parado` que se desvanece si tapa al jugador, orden de dibujo de los `plano` y confeti en toda la vista. | Todo el mercado, sin configurar nada (y `jugador.distanciaDelAcompanante` si hace falta). |
+| Franjas de cine `delgadas` o `ninguna`, efecto `destello` con `sonido`, `senal` y `visibleCuando` para mostrar u ocultar, `anima` sobre un decorado y dibujo inicial (`anima`) en el mapa. | La flecha a casa aparece con `visibleCuando: "objetivosCompletos"`; el comedor termina con el `destello` de la foto, que la pantalla final continúa revelando la foto instantánea (`interfaz/pantalla-del-final.ts`). |
 
 ## Lo que todavía queda por aprovechar
 

@@ -6,17 +6,9 @@
 // El toque en el botón es también el primer toque que desbloquea el audio: por eso el juego se crea con
 // `iniciarCon: 'host'` después de esta pantalla. Pardi y Bobby se pueden tocar: saludan con su voz.
 
-import {
-  callarVoz,
-  crear,
-  crearBoton,
-  crearDibujo,
-  decirConVoz,
-  direccionDePersonaje,
-  reiniciarAnimacion,
-  tocarSonido,
-} from './elementos.ts';
+import { crear, crearBoton, crearDibujo, direccionDePersonaje, reiniciarAnimacion } from './elementos.ts';
 import { ICONO_CASA, ICONO_JUGAR, ICONO_LISTA, ICONO_OTRA_VEZ } from './iconos.ts';
+import { decir, tocarSonido } from './sonido.ts';
 
 export type EleccionDeInicio = 'continuar' | 'nueva';
 
@@ -75,13 +67,16 @@ export function mostrarPantallaDeInicio(pantalla: HTMLElement, opciones: Opcione
   const pardi = crearPersonajeQueSaluda(escena, 'titulo-pardi', 'Pardi', CUADROS_DE_PARDI, opciones.senal);
   const botones = crear('div', 'titulo-botones', escena);
   const bobby = crearPersonajeQueSaluda(escena, 'titulo-bobby', 'Bobby', CUADROS_DE_BOBBY, opciones.senal);
-  // Cada toque calla el saludo anterior: muchos toques seguidos no dejan una fila larga de saludos.
-  const saludar = (frase: string, idioma: 'es' | 'en'): void => {
-    callarVoz();
-    decirConVoz(frase, idioma);
+  // Cada toque corta el saludo anterior: muchos toques seguidos no dejan una fila larga de saludos.
+  // Todavía no hay juego: `decir` usa la voz del navegador con el tono de cada uno.
+  const saludarPardi = (): void => {
+    void decir({ quien: 'pardi', texto: '¡Hola! Vamos al mercado.', idioma: 'es', clave: 'vo_pardi_hola_inicio' });
   };
-  pardi.addEventListener('click', () => saludar('¡Hola! Vamos al mercado.', 'es'), { signal: opciones.senal });
-  bobby.addEventListener('click', () => saludar('Hello!', 'en'), { signal: opciones.senal });
+  const saludarBobby = (): void => {
+    void decir({ quien: 'bobby', texto: 'Hello!', idioma: 'en', clave: 'vo_bobby_hello_inicio' });
+  };
+  pardi.addEventListener('click', saludarPardi, { signal: opciones.senal });
+  bobby.addEventListener('click', saludarBobby, { signal: opciones.senal });
 
   // La barra de carga va al final, debajo de los botones; se ve hasta que ya se eligió.
   const barra = pantalla.querySelector('.cargando-barra');

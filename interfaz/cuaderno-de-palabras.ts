@@ -4,8 +4,9 @@
 // Es lo único de la interfaz que lleva texto: sirve para repasar con una persona adulta. El juego no lo necesita.
 // Aun así cada ficha lleva el dibujo de la palabra, para que una niña o un niño la reconozca sin leer.
 
-import { crear, crearBoton, crearDibujo, crearDibujoDeCosa, decirConVoz, decirPalabra, reiniciarAnimacion } from './elementos.ts';
+import { crear, crearBoton, crearDibujo, crearDibujoDeCosa, reiniciarAnimacion } from './elementos.ts';
 import { ICONO_BOCINA } from './iconos.ts';
+import { decir, decirSeguido } from './sonido.ts';
 
 export interface Palabra {
   readonly en: string;
@@ -17,6 +18,8 @@ export interface CuadernoDePalabras {
   /** El cuaderno da un brinquito: hay una palabra nueva. */
   brincar(): void;
   cerrar(): void;
+  /** Si la lista de palabras está abierta (alguien la está repasando). */
+  estaAbierto(): boolean;
   /** Deja de escuchar los toques de la página. */
   destruir(): void;
   /** Las palabras vistas hasta ahora, en el orden en que aparecieron. */
@@ -84,7 +87,7 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
     // Sin palabras todavía no hay nada que abrir: el cuaderno se menea y pide palabras, en inglés.
     if (palabras.length === 0) {
       reiniciarAnimacion(boton, 'hud-meneo');
-      decirConVoz('Words!', 'en');
+      void decir({ quien: 'bobby', texto: 'Words!', idioma: 'en', clave: 'vo_bobby_words' });
       return;
     }
     panel.hidden = !panel.hidden;
@@ -124,6 +127,9 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
       reiniciarAnimacion(boton, 'hud-brinco');
     },
     cerrar,
+    estaAbierto() {
+      return !panel.hidden;
+    },
     destruir() {
       cerrar();
       document.removeEventListener('pointerdown', alTocarAfuera, true);
@@ -144,9 +150,30 @@ export function crearFichaDePalabra(palabra: Palabra, clase = 'hud-ficha'): HTML
   bocina.innerHTML = ICONO_BOCINA;
   ficha.addEventListener('click', () => {
     reiniciarAnimacion(ficha, 'hud-ficha-dicha');
-    decirPalabra(palabra.en, palabra.es);
+    decirPalabra(palabra);
   });
   return ficha;
+}
+
+/**
+ * Bobby dice la palabra en inglés y Pardi en español. Si se tocan muchas fichas seguidas, se oye la última
+ * y no una fila larga de palabras viejas. Las claves siguen la forma de las líneas de los niveles
+ * (`vo_bobby_corn`), para que una palabra grabada para el juego también se oiga aquí.
+ */
+function decirPalabra(palabra: Palabra): void {
+  const nombre = nombreParaClave(palabra.en);
+  void decirSeguido([
+    { quien: 'bobby', texto: palabra.en, idioma: 'en', clave: `vo_bobby_${nombre}` },
+    { quien: 'pardi', texto: palabra.es, idioma: 'es', clave: `vo_pardi_palabra_${nombre}` },
+  ]);
+}
+
+/** «ice cream» → «ice_cream», «let's go» → «let_s_go»: solo letras y guiones bajos, como las claves de assets. */
+function nombreParaClave(texto: string): string {
+  return texto
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
 }
 
 /** Olvida las palabras guardadas: se usa al empezar de nuevo y al terminar la aventura. */

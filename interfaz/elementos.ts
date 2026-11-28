@@ -1,12 +1,9 @@
-// Ayudantes para armar los elementos de la interfaz del sitio (la lista, el monedero, el cuaderno, el final),
-// tocar sus sonidos y decir palabras con la voz del navegador.
+// Ayudantes para armar los elementos de la interfaz del sitio (la lista, el monedero, el cuaderno, el final).
+// Los sonidos y la voz están en `sonido.ts`.
 
 /** Carpeta donde están los dibujos de las cosas del mercado. */
 const CARPETA_DE_COSAS = '/niveles/comun/img/cosas/';
 const CARPETA_DE_PERSONAJES = '/niveles/comun/img/personajes/';
-const CARPETA_DE_SONIDOS = '/niveles/comun/sonido/';
-/** El volumen de los sonidos de la interfaz: un poco más bajo que el del juego, para acompañar sin tapar las voces. */
-const VOLUMEN_DE_LOS_SONIDOS = 0.7;
 
 export function crear<Etiqueta extends keyof HTMLElementTagNameMap>(
   etiqueta: Etiqueta,
@@ -60,44 +57,6 @@ export function reiniciarAnimacion(elemento: HTMLElement, clase: string): void {
   elemento.classList.remove(clase);
   void elemento.offsetWidth;
   elemento.classList.add(clase);
-}
-
-/** Toca un sonido de `niveles/comun/sonido/` (`sfx_pop`). Si el navegador no deja, no pasa nada. */
-export function tocarSonido(clave: string, volumen = VOLUMEN_DE_LOS_SONIDOS): HTMLAudioElement {
-  const sonido = new Audio(`${CARPETA_DE_SONIDOS}${clave}.wav`);
-  sonido.volume = volumen;
-  // Sin un toque previo, o en una pestaña sin sonido, el navegador rechaza: el juego sigue igual.
-  sonido.play().catch(() => {});
-  return sonido;
-}
-
-function hayVoz(): boolean {
-  return 'speechSynthesis' in window;
-}
-
-/** Dice una frase con la voz del navegador, si el dispositivo tiene. Se forma detrás de lo que ya se esté diciendo. */
-export function decirConVoz(texto: string, idioma: 'es' | 'en'): SpeechSynthesisUtterance | undefined {
-  if (!hayVoz()) return undefined;
-  const frase = new SpeechSynthesisUtterance(texto);
-  frase.lang = idioma === 'en' ? 'en-US' : 'es-MX';
-  speechSynthesis.speak(frase);
-  return frase;
-}
-
-/** Calla lo que la voz del navegador esté diciendo o tenga en fila. */
-export function callarVoz(): void {
-  if (!hayVoz()) return;
-  speechSynthesis.cancel();
-}
-
-/**
- * Dice una palabra en inglés y luego en español. Primero calla lo anterior: si se tocan muchas fichas
- * seguidas, se oye la última y no una fila larga de palabras viejas.
- */
-export function decirPalabra(en: string, es: string): void {
-  callarVoz();
-  decirConVoz(en, 'en');
-  decirConVoz(es, 'es');
 }
 
 /** Si el sistema pide menos movimiento, las animaciones que dependen del tiempo se acortan. */

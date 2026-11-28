@@ -1,6 +1,7 @@
 // El anfitrión del Escenario Uno: enseña la pantalla de inicio, crea el juego con el motor, le entrega los
-// minijuegos y decide lo que el motor deja en manos del sitio: guardar la partida, pausar cuando nadie ve,
-// dibujar la lista del mandado y mostrar el final.
+// minijuegos y decide lo que el motor deja en manos del sitio: guardar la partida, el botón de la bocina,
+// pausar con el teléfono de pie, dibujar la lista del mandado y mostrar el final.
+// (Con la pestaña escondida pausa el propio motor: la opción `pausarAlOcultar` viene prendida.)
 //
 // Direcciones útiles mientras se desarrolla:
 //   /?nivel=mercado            entra directo a un nivel (casa, mercado o comedor)
@@ -8,13 +9,15 @@
 //   /?minijuego=Balero         abre un minijuego solo (ver interfaz/probar-minijuego.ts)
 //   /?nueva                    olvida la partida y las palabras guardadas y empieza de cero
 
+import { crearBotonDeSonido } from './interfaz/boton-de-sonido.ts';
 import { borrarPalabrasGuardadas } from './interfaz/cuaderno-de-palabras.ts';
 import { crearPantallaDeCarga } from './interfaz/pantalla-de-carga.ts';
 import { mostrarPantallaDeInicio } from './interfaz/pantalla-de-inicio.ts';
 import { borrarPartida, guardarPartida, leerPartidaGuardada } from './interfaz/partida-guardada.ts';
-import { pausarCuandoNoSeVe } from './interfaz/pausa-automatica.ts';
+import { pausarConElTelefonoDePie } from './interfaz/pausa-automatica.ts';
 import { crearInterfaz } from './interfaz/interfaz.ts';
 import { probarMinijuego } from './interfaz/probar-minijuego.ts';
+import { callarLaVozSinJuego, conectarSonidoAlJuego, desconectarSonidoDelJuego } from './interfaz/sonido.ts';
 import { MINIJUEGOS } from './minijuegos/todos.ts';
 import { crearEscenario } from './motor.ts';
 
@@ -29,6 +32,12 @@ const DESTINO_DEL_FINAL = 'Fin';
 const NIVEL_DEL_MERCADO = 'mercado';
 /** La cinemática del mercado que da la bienvenida de vuelta a una partida guardada (si el nivel la tiene). */
 const CINEMATICA_DE_BIENVENIDA = 'de_vuelta';
+/**
+ * La música va un poco más bajita que lo demás, para que las voces (lo único que explica qué hacer) resalten.
+ * El motor ya la toca a 0.35 de su volumen; medidas con ffmpeg, `mus_mercado` y `mus_fiesta` quedan así unos
+ * 15 dB por debajo de la voz. Más bajo que esto la fiesta del final casi no se oye en una tableta.
+ */
+const VOLUMEN_DE_LA_MUSICA = 0.8;
 
 const elementoDelJuego = document.querySelector<HTMLElement>('#juego');
 const elementoDeLaInterfaz = document.querySelector<HTMLElement>('#interfaz');
@@ -69,6 +78,8 @@ interface LugaresDeLaPagina {
 }
 
 async function empezarElJuego(lugares: LugaresDeLaPagina): Promise<void> {
+  // La bocina va suelta en la página (no dentro de la interfaz): se ve desde la pantalla de inicio.
+  const bocina = crearBotonDeSonido(document.body);
   if (direccion.has('nueva')) {
     olvidarLaAventura();
     // Se quita de la dirección: si la página se recarga (al volver con «atrás» en una tableta), no debe
@@ -84,10 +95,14 @@ async function empezarElJuego(lugares: LugaresDeLaPagina): Promise<void> {
   // Para desarrollar (`?nivel=`) no hay pantalla de inicio: el motor pone su botón de jugar.
   let iniciarCon: 'boton' | 'host' = 'boton';
   if (nivelPedido === undefined) {
+    bocina.mostrar(true);
     const eleccion = await mostrarPantallaDeInicio(lugares.inicio, {
       hayPartida: partida !== null,
       senal: pantallaDeCarga.senal,
     });
+    // Mientras carga, la bocina se va (la pantalla de inicio se queda solo con su barra) y se calla el saludo.
+    bocina.mostrar(false);
+    callarLaVozSinJuego();
     if (eleccion === 'nueva') {
       olvidarLaAventura();
       partida = null;
@@ -107,9 +122,11 @@ async function empezarElJuego(lugares: LugaresDeLaPagina): Promise<void> {
       alCargar: (progreso) => pantallaDeCarga.avanzar(progreso),
     });
     pantallaDeCarga.quitar();
-    const interfaz = crearInterfaz(lugares.interfaz, juego);
+    conectarSonidoAlJuego(juego);
+    juego.ajustarVolumenes({ musica: VOLUMEN_DE_LA_MUSICA });
+    const interfaz = crearInterfaz(lugares.interfaz, juego, bocina);
     const alCerrarLaPagina = new AbortController();
-    pausarCuandoNoSeVe(juego, alCerrarLaPagina.signal);
+    pausarConElTelefonoDePie(juego, alCerrarLaPagina.signal);
 
     // De vuelta al mercado con una partida guardada: Pardi y Bobby recuerdan en qué iban.
     if (partida !== null && juego.nivel === NIVEL_DEL_MERCADO) {
@@ -131,6 +148,8 @@ async function empezarElJuego(lugares: LugaresDeLaPagina): Promise<void> {
       () => {
         alCerrarLaPagina.abort();
         interfaz.destruir();
+        bocina.destruir();
+        desconectarSonidoDelJuego();
         juego.destruir();
       },
       { once: true },

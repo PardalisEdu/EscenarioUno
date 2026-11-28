@@ -1,4 +1,4 @@
-// Los iconos dibujados de la interfaz (jugar, empezar de nuevo, la listita, la casita, la bocina).
+// Los iconos dibujados de la interfaz (jugar, empezar de nuevo, la listita, la casita, las bocinas).
 // Son SVG pequeños escritos aquí, con el mismo estilo que el arte: contorno café grueso y colores planos.
 // Van en el código y no en archivos porque se usan dentro de botones y deben verse desde el primer cuadro.
 
@@ -19,3 +19,9 @@ export const ICONO_CASA = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d
 /** Una bocina pequeña: «toca para oír». */
 export const ICONO_BOCINA = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 40 H36 L56 22 V78 L36 60 H20 Z" fill="#fed449" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/><path d="M68 36 Q78 50 68 64" fill="none" stroke="${TINTA}" stroke-width="7" stroke-linecap="round"/><path d="M78 26 Q94 50 78 74" fill="none" stroke="${TINTA}" stroke-width="7" stroke-linecap="round"/></svg>`;
 
+
+/** La bocina del botón de sonido, sonando: amarilla con dos ondas. */
+export const ICONO_SONIDO_PRENDIDO = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 39 H32 L52 21 V79 L32 61 H16 Z" fill="#fed449" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/><path d="M64 37 Q73 50 64 63" fill="none" stroke="${TINTA}" stroke-width="7" stroke-linecap="round"/><path d="M75 27 Q90 50 75 73" fill="none" stroke="${TINTA}" stroke-width="7" stroke-linecap="round"/></svg>`;
+
+/** La bocina del botón de sonido, callada: la misma bocina con una tache rosa en lugar de las ondas. */
+export const ICONO_SONIDO_APAGADO = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 39 H32 L52 21 V79 L32 61 H16 Z" fill="#fed449" stroke="${TINTA}" stroke-width="7" stroke-linejoin="round"/><path d="M64 38 L86 62 M86 38 L64 62" stroke="${TINTA}" stroke-width="15" stroke-linecap="round"/><path d="M64 38 L86 62 M86 38 L64 62" stroke="#e8338b" stroke-width="6" stroke-linecap="round"/></svg>`;

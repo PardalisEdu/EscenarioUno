@@ -430,20 +430,6 @@ body {
   100% { transform: rotate(0); }
 }
 
-/* ---------- Quién va encima de quién ----------
-   El motor pone sus globos de diálogo en una capa propia dentro de #juego (un elemento vacío con «shadow root»).
-   Esa capa sube por encima de la interfaz para que la lista del mandado nunca tape el principio de un globo;
-   como solo reciben toques sus piezas, los toques siguen llegando a la interfaz que queda debajo.
-   Los minijuegos y la pantalla del final van encima de todo. Si el motor cambia esa capa, la regla deja de
-   aplicar y todo se ve como antes (el arreglo de fondo es el evento `dialogo` que se pidió al motor). */
-#juego > div:empty {
-  z-index: 2;
-}
-#juego > div:has(> [data-escenario-minijuego]),
-#interfaz:has(.final) {
-  z-index: 3;
-}
-
 /* ---------- El tablero: lista del mandado a la izquierda; dinero, estrellas y cuaderno a la derecha ---------- */
 .hud {
   position: absolute;
@@ -461,8 +447,41 @@ body {
   transform: translateY(-16px);
   visibility: hidden;
 }
-.hud > * {
+/* Durante un diálogo la lista y las pastillas se encogen hacia su esquina y se desvanecen: los globos del motor
+   pueden salir hasta arriba de la pantalla y nunca deben quedar tapados. `visibility` espera a que termine el
+   fundido (por eso va en la transición) y luego deja pasar los toques al juego. */
+.hud > .hud-lista,
+.hud > .hud-derecha {
+  transition:
+    opacity 0.3s ease-out,
+    scale 0.35s cubic-bezier(0.3, 0, 0.3, 1),
+    visibility 0s,
+    background-color 0.3s,
+    box-shadow 0.1s;
+}
+.hud-en-dialogo > .hud-lista,
+.hud-en-dialogo > .hud-derecha {
+  opacity: 0;
+  scale: 0.55;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease-in,
+    scale 0.35s cubic-bezier(0.7, 0, 0.7, 1),
+    visibility 0s 0.35s,
+    background-color 0.3s,
+    box-shadow 0.1s;
+}
+.hud-derecha {
+  transform-origin: top right;
+}
+.hud > *,
+.hud-derecha > * {
   pointer-events: auto;
+}
+/* La columna de la derecha es tan ancha como su pastilla más ancha: el hueco junto a las angostas no debe
+   tragarse los toques que van al puesto de atrás. Solo sus piezas los reciben. */
+.hud > .hud-derecha {
+  pointer-events: none;
 }
 .hud button {
   -webkit-tap-highlight-color: transparent;
@@ -617,6 +636,39 @@ body {
 .hud-pastilla-numero {
   font-variant-numeric: tabular-nums;
 }
+/* El «−$35» que sale del monedero al pagar. Sale por la izquierda: abajo está el contador de estrellas. */
+.hud-menos {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  margin-top: -16px;
+  padding: 0 8px;
+  background: var(--rosa);
+  color: #fff;
+  border: 3px solid var(--tinta);
+  border-radius: 999px;
+  font-size: 20px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hud-caer 1s ease-out forwards;
+}
+@keyframes hud-caer {
+  0% { transform: translateX(24px) scale(0.6); opacity: 0; }
+  20% { transform: translateX(0) scale(1.15); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-14px, 26px) scale(1); opacity: 0; }
+}
+/* Las monedas y las estrellas que vuelan. Van sueltas en la página: su vuelo lo mueve `festejos-del-tablero.ts`. */
+.hud-vuelo {
+  position: fixed;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgb(87 45 9 / 0.35));
+}
 /* El «+2» que flota sobre las estrellas al ganarlas. */
 .hud-mas {
   position: absolute;
@@ -763,6 +815,60 @@ body {
   70% { transform: rotate(-4deg); }
 }
 
+/* ---------- La bocina: quita y pone el sonido ----------
+   Abajo a la izquierda, donde no hay nada del juego ni del tablero. Va encima de la pantalla de inicio (#cargando)
+   y debajo del aviso de girar el teléfono. */
+.bocina {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  background: var(--papel);
+  border: 5px solid var(--tinta);
+  border-radius: 50%;
+  box-shadow: 0 5px 0 var(--tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s, background-color 0.2s;
+}
+.bocina > svg {
+  width: 76%;
+  height: 76%;
+}
+.bocina:active {
+  box-shadow: 0 1px 0 var(--tinta);
+  translate: 0 4px;
+}
+.bocina:focus-visible {
+  outline: 4px solid var(--rosa);
+  outline-offset: 3px;
+}
+/* Callada, el papel se pone gris: se nota desde lejos que no hay sonido. */
+.bocina-callada {
+  background: #e6dccb;
+}
+.bocina-escondida {
+  opacity: 0;
+  transform: translateY(16px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+}
+.bocina-tocada > svg {
+  animation: hud-brinco 0.35s;
+}
+/* En un teléfono acostado la tarjeta del final ocupa casi toda la pantalla: ahí la bocina taparía su esquina. */
+@media (max-height: 480px) {
+  #interfaz:has(.final) ~ .bocina {
+    display: none;
+  }
+}
+
 /* ---------- La pantalla del final ---------- */
 .final {
   position: absolute;
@@ -776,7 +882,15 @@ body {
   background:
     radial-gradient(circle at 30px 30px, rgb(255 255 255 / 0.18) 9px, transparent 10px) 0 0 / 90px 90px,
     linear-gradient(#ffc06a, var(--rosa));
-  animation: final-aparecer 0.8s ease-out;
+}
+/* Entra desde blanco: sigue al destello de la cámara con que termina el comedor (y si no hubo, hace de flash). */
+.final::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: final-destello 0.9s ease-out forwards;
 }
 /* El primer segundo no acepta toques: el último toque del comedor no reinicia nada. */
 .final-quieta,
@@ -798,14 +912,31 @@ body {
   box-shadow: 0 10px 0 var(--tinta);
   animation: final-tarjeta 0.7s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
 }
-/* La foto de familia: los primos a los lados de mamá y el pozole enfrente. */
+/* La foto instantánea: un marco de papel blanco, más ancho abajo, un poco chueco. Cae como recién salida. */
+.final-polaroid {
+  padding: 12px 12px 30px;
+  background: #fffdf8;
+  border: 5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 0 7px 0 var(--tinta);
+  rotate: -2deg;
+  animation: final-polaroid 0.9s 0.15s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+/* La foto de familia: los primos a los lados de mamá y el pozole enfrente, sobre la pared del comedor.
+   Se revela como una foto instantánea: de casi blanca y sepia a todo color. */
 .final-foto {
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: clamp(4px, 2vw, 18px);
-  padding-bottom: calc(min(16vh, 120px, 20vw) * 0.55);
+  padding: 10px 14px calc(min(16vh, 120px, 20vw) * 0.55);
+  background:
+    linear-gradient(transparent 72%, #f2b36b 72%),
+    radial-gradient(circle at 50% 30%, #fff1c9, #ffd99a);
+  border: 3px solid var(--tinta);
+  border-radius: 6px;
+  animation: final-revelar 2.8s 0.4s ease-out backwards;
 }
 .final-primo {
   padding: 0;
@@ -978,9 +1109,18 @@ body {
   from { transform: translate(0, 0) rotate(0); }
   to { transform: translate(var(--desvio, 0), calc(100vh + 48px)) rotate(var(--giro, 540deg)); }
 }
-@keyframes final-aparecer {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes final-destello {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes final-polaroid {
+  from { transform: translateY(-30px) scale(1.06); rotate: -9deg; }
+  to { transform: none; rotate: -2deg; }
+}
+@keyframes final-revelar {
+  0% { filter: brightness(2) sepia(1) saturate(0.2) contrast(0.45); }
+  40% { filter: brightness(1.35) sepia(0.75) saturate(0.6) contrast(0.8); }
+  100% { filter: brightness(1) sepia(0) saturate(1) contrast(1); }
 }
 @keyframes final-tarjeta {
   from { transform: translateY(40px) scale(0.9); opacity: 0; }
@@ -1005,6 +1145,7 @@ body {
   .hud-pastilla-dibujo, .hud-cuaderno-dibujo { width: 26px; height: 26px; }
   .hud-cuaderno-cuenta { font-size: 16px; min-width: 24px; }
   .hud-palabras { max-height: calc(100dvh - 200px); }
+  .bocina { left: 10px; bottom: 10px; width: 54px; height: 54px; border-width: 4px; }
 }
 /* Pantallas anchas o bajitas (una laptop, un teléfono acostado): la foto va a la izquierda y lo demás a la
    derecha. Así las palabras aprovechan el ancho y caben muchas más sin que la tarjeta crezca. */

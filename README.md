@@ -26,7 +26,9 @@ bun run jugar        # y abrir http://localhost:3000
 ```
 
 Se juega con el dedo, con el ratón o con el teclado (`W` `A` `S` `D` o las flechas para caminar; `E`, `Enter` o
-espacio para hablar). Las voces todavía no están grabadas: se oye la voz del navegador, en español y en inglés.
+espacio para hablar). Las voces todavía no están grabadas: se oye la voz del navegador, en español y en inglés, con
+el tono de cada personaje. La bocina de la esquina de abajo a la izquierda quita y pone todo el sonido (se recuerda
+para la próxima vez), y el juego se pausa solo si se cambia de pestaña o se pone el teléfono de pie.
 
 Direcciones útiles mientras se desarrolla:
 
@@ -68,7 +70,7 @@ Y jugarlo: lo que se ve y se oye no lo cubre ninguna prueba.
     comun/                 lo que comparten: el marco, la tarjeta de resultado, pagar con monedas
       escena3d/            la base de las figuras con volumen: escena, color plano, contorno, movimientos
       modelos/             las figuras con volumen: verduras, chiles, bolsa, canasta, huacal
-  interfaz/                lo que el sitio dibuja encima del juego: lista del mandado, monedero, final
+  interfaz/                lo que el sitio dibuja encima del juego: lista del mandado, monedero, bocina, final
   herramientas/            validar los niveles y regenerar los manifiestos
 ```
 
@@ -113,7 +115,7 @@ fijado a un commit en `package.json`. Se construye solo al hacer `bun install` (
 `trustedDependencies`). Todo el escenario lo importa desde [`motor.ts`](motor.ts), así que cambiar de versión es
 tocar `package.json` y, si acaso, ese archivo.
 
-Las once cosas que este escenario le pidió al motor, y dónde se usa cada una, están en
+Las diecisiete cosas que este escenario le pidió al motor, y dónde se usa cada una, están en
 [`docs/PENDIENTES-DEL-MOTOR.md`](docs/PENDIENTES-DEL-MOTOR.md).
 
 ## Licencia
