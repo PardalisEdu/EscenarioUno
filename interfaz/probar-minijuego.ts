@@ -55,8 +55,9 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
       tocarTono(frecuenciaEnHertz, duracionEnSegundos) {
         console.log(`[prueba] tono de ${frecuenciaEnHertz} Hz por ${duracionEnSegundos} s`);
       },
-      decir(texto, idioma) {
-        console.log(`[prueba] voz (${idioma}): ${texto}`);
+      decir(texto, idioma, _clave, quien) {
+        // La mesa de pruebas no tiene los personajes del nivel: solo anota quién hablaría.
+        console.log(`[prueba] voz (${idioma}${quien === undefined ? '' : `, ${quien}`}): ${texto}`);
         return decirConLaVozDelNavegador(texto, idioma);
       },
     },

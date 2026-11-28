@@ -22,7 +22,7 @@ import {
   reiniciarAnimacion,
 } from './elementos.ts';
 import { ICONO_OTRA_VEZ } from './iconos.ts';
-import { decir, decirSeguido, tocarSonido } from './sonido.ts';
+import { callarLaInterfaz, decir, decirSeguido, tocarSonido } from './sonido.ts';
 import { numeroEnEspanol } from '../minijuegos/comun/numeros.ts';
 
 export interface DatosDelFinal {
@@ -131,6 +131,7 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
     destruir() {
       if (cierre.signal.aborted) return;
       cierre.abort();
+      callarLaInterfaz();
       for (const temporizador of temporizadores) {
         clearTimeout(temporizador);
       }

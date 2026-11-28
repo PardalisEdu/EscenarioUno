@@ -95,6 +95,19 @@ export function tocarSonido(clave: string, volumen = VOLUMEN_DE_LOS_SONIDOS): HT
   return sonido;
 }
 
+/**
+ * Calla lo que esté diciendo la interfaz (y detiene una secuencia de `decirSeguido`): al cerrar el cuaderno o la
+ * pantalla del final, lo que se decía ahí ya no viene al caso. Nunca corta las líneas del juego.
+ */
+export function callarLaInterfaz(): void {
+  turnoDeLaVoz++;
+  if (juegoConectado !== undefined) {
+    juegoConectado.callar();
+    return;
+  }
+  callarLaVozSinJuego();
+}
+
 /** Dice una frase con la voz de su personaje. Corta la frase anterior de la interfaz (nunca las del juego). */
 export function decir(frase: Frase): Promise<void> {
   turnoDeLaVoz++;

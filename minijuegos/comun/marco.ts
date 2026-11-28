@@ -57,6 +57,21 @@ export interface Marco {
   terminar(resultado: ResultadoDeMinijuego): void;
 }
 
+/** Las claves de las voces grabadas se escriben `vo_<quien>_<algo>`: de ahí se sabe quién habla. */
+const PATRON_DE_LA_CLAVE_DE_VOZ = /^vo_([a-z]+)_/;
+
+/**
+ * Quién dice la frase, para que el motor use la voz de ese personaje (`meta.personajes.<id>.voz` del nivel).
+ * Sale de la clave del audio; sin clave, el inglés lo dice Bobby (es el único que habla inglés) y el español se
+ * queda con la voz del narrador.
+ */
+function quienDice(idioma: 'es' | 'en', clave: string | undefined): string | undefined {
+  const encontrado = clave === undefined ? null : PATRON_DE_LA_CLAVE_DE_VOZ.exec(clave);
+  if (encontrado !== null) return encontrado[1];
+  if (idioma === 'en') return 'bobby';
+  return undefined;
+}
+
 /**
  * Prepara el marco dentro del elemento que entrega el motor y devuelve, junto con él,
  * la promesa que el minijuego debe devolverle al motor.
@@ -102,7 +117,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
     if (contexto.senal.aborted) return;
     turnoDeVoz += 1;
     try {
-      await contexto.audio.decir(texto, idioma, clave);
+      await contexto.audio.decir(texto, idioma, clave, quienDice(idioma, clave));
     } catch (error) {
       // Una voz que falla no debe detener el minijuego: nada depende de que se haya oído.
       console.warn('[escenario-uno] no se pudo decir una frase:', error);

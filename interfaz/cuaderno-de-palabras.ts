@@ -6,7 +6,7 @@
 
 import { crear, crearBoton, crearDibujo, crearDibujoDeCosa, reiniciarAnimacion } from './elementos.ts';
 import { ICONO_BOCINA } from './iconos.ts';
-import { decir, decirSeguido } from './sonido.ts';
+import { callarLaInterfaz, decir, decirSeguido } from './sonido.ts';
 
 export interface Palabra {
   readonly en: string;
@@ -79,6 +79,8 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
   const lista = crear('div', 'hud-palabras-lista', panel);
 
   const cerrar = (): void => {
+    // Una palabra que se estaba diciendo se calla con el cuaderno: ya no se ve su dibujo.
+    if (!panel.hidden) callarLaInterfaz();
     panel.hidden = true;
     boton.setAttribute('aria-expanded', 'false');
   };
