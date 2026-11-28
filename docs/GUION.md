@@ -87,6 +87,9 @@ la hermanita y los tíos de USA.
 
 1. Mamá llega con la olla: «¡Ya está el pozole! ¡Vengan todos a la mesa!», y se hace a un lado para que pasen los
    primos.
+   Los primos se quedan frente a la mesa, Bobby a la izquierda y Pardi junto a mamá. La cámara los ve desde
+   arriba para que sus cabezas queden debajo de las caras de la familia sentada: así nadie tapa a nadie, y en
+   ninguna pantalla (ancha, de teléfono acostado o 4:3) se asoma lo que hay fuera del comedor.
 2. Bobby: *Pozole! Yummy!* Pardi: «¡Y nosotros trajimos todo del mercado!». Mamá: «¡Bien hecho, mis niños! ¡Sin
    ustedes no hay pozole!».
 3. Lo que pasó en el mercado se recuerda (son las variables compartidas `estrellas`, `flor`, `premio` y `cancion`):

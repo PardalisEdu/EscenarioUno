@@ -13,12 +13,12 @@
     "franjas": "delgadas",
     "sonidos": { "musica": "mus_fiesta" },
     "planos": {
-      "plano_mesa": { "mira": "centro_comedor", "distancia": 10.5, "altura": 3.4, "giro": 0 },
-      "plano_entrada": { "mira": "mama_llega", "distancia": 9.5, "altura": 2.6, "giro": 10 },
-      "plano_primos": { "mira": "centro_primos", "distancia": 12.5, "altura": 2.0, "giro": -6 },
-      "plano_final": { "mira": "centro_comedor", "distancia": 13.5, "altura": 3.0, "giro": 0 },
-      "plano_foto": { "mira": "ver_foto", "distancia": 13.5, "altura": 2.8, "giro": 0 },
-      "plano_flor": { "mira": "frente_mama", "distancia": 10, "altura": 1.4, "giro": 12 }
+      "plano_mesa": { "mira": "centro_comedor", "distancia": 12, "altura": 4, "giro": 0 },
+      "plano_entrada": { "mira": "centro_flor", "distancia": 10.5, "altura": 4.6, "giro": 10 },
+      "plano_primos": { "mira": "centro_primos", "distancia": 11, "altura": 4.6, "giro": 0 },
+      "plano_final": { "mira": "centro_comedor", "distancia": 12, "altura": 4, "giro": 0 },
+      "plano_foto": { "mira": "centro_comedor", "distancia": 11.6, "altura": 3.6, "giro": 0 },
+      "plano_flor": { "mira": "centro_flor", "distancia": 10.4, "altura": 5.0, "giro": 8 }
     },
     "fondo": "#3a2410"
   },
