@@ -40,8 +40,7 @@ export function crearPersonaje(
   const imagen = crearImagen(contexto, dibujos.reposo, clase, padre);
   const dibujoDeHablar = dibujos.habla ?? dibujos.gesto;
   precargarCuadros(contexto, [dibujos.reposo, dibujos.gesto, dibujoDeHablar]);
-  // La animación se detiene sola al cerrarse el minijuego; la señal la detiene también si el minijuego
-  // la quiere soltar antes (por ejemplo, al pasar de una pantalla a otra).
+  // La animación se detiene al cerrarse el minijuego: el motor ya lo hace, y la señal lo deja dicho aquí.
   const animacion: AnimacionDeImagen = contexto.assets.animar(imagen, dibujos.reposo, contexto.senal);
   // Cada gesto toma un turno: el que termina solo regresa al reposo si nadie más empezó otro mientras tanto.
   let turnoDelGesto = 0;

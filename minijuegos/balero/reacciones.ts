@@ -58,7 +58,7 @@ export async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: numb
  * contador hacen la ola y Don Guajo lo nombra campeón (Bobby lo repite en inglés).
  */
 export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: number): Promise<void> {
-  const { marco, juguete, contador, guajo, bobby } = puesto;
+  const { marco, juguete, contador, bobby } = puesto;
   await caerAlPalito(juguete, xDondeCayo, marco.senal);
   if (marco.senal.aborted) return;
   marco.sonarVariado('sfx_toc');
@@ -74,8 +74,9 @@ export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: 
 
   const enEspanol = `¡${conMayusculaInicial(numeroEnEspanol(meta))}! ¡Eres campeón del balero!`;
   const enIngles = `${conMayusculaInicial(numeroEnIngles(meta))}! Champion!`;
+  // Al terminar, Don Guajo vuelve a su reposo: su único gesto es el de hablar, y mover el pico sin voz
+  // parecería que dice algo que no se oye.
   await hablarEnDosIdiomas(puesto, enEspanol, enIngles, { claveEs: 'vo_guajo_campeon', claveEn: 'vo_bobby_champion' });
-  void guajo.gesticular();
 }
 
 /**
