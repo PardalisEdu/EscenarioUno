@@ -357,6 +357,54 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 20,
+     "name": "foto_pardi",
+     "type": "punto",
+     "x": 660,
+     "y": 590,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 21,
+     "name": "foto_bobby",
+     "type": "punto",
+     "x": 800,
+     "y": 590,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 22,
+     "name": "foto_mama",
+     "type": "punto",
+     "x": 940,
+     "y": 560,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 23,
+     "name": "ver_foto",
+     "type": "punto",
+     "x": 800,
+     "y": 450,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
     }
    ]
   },
@@ -403,7 +451,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 20,
+ "nextobjectid": 24,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",
