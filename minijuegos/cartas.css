@@ -6,8 +6,19 @@
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2cqw; padding: 2cqh 2.5cqw 4cqh;
 }
 
-.cartas-lula { height: min(66cqh, 27cqw); width: auto; align-self: end; transform-origin: 50% 100%; }
-.cartas-lula-adivina { animation: cartas-adivina 1.2s; }
+/* Madame Lula respira en su «lugar»; la imagen de adentro es la que se mece al hablar o al ver el futuro. */
+.cartas-lula-lugar { align-self: end; transform-origin: 50% 100%; animation: cartas-respira 3.4s ease-in-out infinite; }
+.cartas-lula { display: block; height: min(66cqh, 27cqw); width: auto; transform-origin: 50% 100%; }
+/* Mientras ve el futuro (cartas/vidente.ts), con los ojos cerrados, se mece despacito de lado a lado. */
+.cartas-lula-viendo { animation: cartas-adivina 1.6s ease-in-out infinite; }
+
+/* Bobby, de papel, abajo a la derecha: solo habla para decir el símbolo en inglés, y brinca al decirlo. */
+.cartas-bobby-lugar {
+  position: absolute; right: 1.5cqw; bottom: 0; z-index: 2; pointer-events: none;
+  transform-origin: 50% 100%; animation: cartas-respira 3s 0.8s ease-in-out infinite;
+}
+.cartas-bobby { display: block; height: 22cqh; width: auto; transform-origin: 50% 100%; }
+.cartas-bobby-brinca { animation: cartas-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* La mesa, mirada un poco desde arriba: el mantel está acostado (`rotate: x`) y `perspective`, en la escena,
    hace que su orilla de atrás se vea más chica. `preserve-3d` deja que las cartas se levanten de él. */
@@ -38,12 +49,26 @@
 .cartas-lugar:hover::before, .cartas-lugar:focus-within::before { translate: 8px 14px; opacity: 0.8; }
 /* Con la carta en alto, la sombra queda más lejos, más chica y más tenue. */
 .cartas-lugar-con-carta-levantada::before { translate: 12px 30px; scale: 0.88; opacity: 0.6; }
+/* El brillo dorado del suspenso: va en el lugar, en el plano del mantel, nunca en las capas 3D de la carta
+   (un `filter` ahí aplanaría el giro). Aparece solo mientras la carta se bambolea. */
+.cartas-lugar::after {
+  content: ''; position: absolute; inset: -6%; border-radius: 16% / 12%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 6px #fed449, 0 0 34px 14px rgb(254 212 73 / 0.85);
+  transition: opacity 0.2s;
+}
+.cartas-carta-por-voltear::after { opacity: 1; animation: cartas-brillo 0.6s ease-in-out infinite alternate; }
+.cartas-carta-por-voltear .cartas-carta { animation: cartas-bambolea 0.6s ease-in-out infinite; }
+/* La carta que habla queda por encima de las demás. */
+.cartas-lugar:has(.cartas-carta-hablando) { z-index: 2; }
 
 /* --- Una carta: el botón se levanta del mantel y `cartas-giro`, adentro, es lo que da la vuelta --- */
 .cartas-carta {
   position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none;
   transform-style: preserve-3d; transform: translateZ(5px); transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
-  /* Madame Lula las reparte una por una: llegan volando desde su lado, dando vueltas. */
+}
+/* Madame Lula las reparte una por una: llegan volando desde su lado, dando vueltas. Al llegar, la carta queda
+   «repartida» (cartas/carta.ts) y ya no vuelve a volar aunque otra animación se le ponga y se le quite. */
+.cartas-carta:not(.cartas-carta-repartida) {
   animation: cartas-repartir 0.55s calc(var(--cartas-turno) * 0.22s) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 /* Al pasar el dedo (o llegar con el teclado), la carta se despega tantito del mantel. */
@@ -51,7 +76,10 @@
 .cartas-carta:not(.cartas-carta-volteada):focus-visible { transform: translateZ(36px) rotateX(-10deg); }
 /* La carta elegida sube y se para de frente: gira hacia atrás lo mismo que el mantel está inclinado. */
 .cartas-carta-volteada { transform: translateZ(74px) rotateX(calc(var(--cartas-inclinacion) * -1)); }
-.cartas-carta-saluda { animation: cartas-saludar 0.4s; }
+/* Mientras se dice su fortuna, se acerca todavía más y crece: es la carta que se está leyendo. */
+.cartas-carta.cartas-carta-hablando { transform: translateZ(140px) rotateX(calc(var(--cartas-inclinacion) * -1)) scale(1.18); }
+/* Una carta boca abajo brinca tantito para invitar a voltearla. `translate`, para no pisar su `transform`. */
+.cartas-carta-invita { animation: cartas-invita 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .cartas-giro {
   position: relative; display: block; width: 100%; height: 100%;
   transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
@@ -72,13 +100,28 @@
 }
 .cartas-simbolo { width: 78%; height: auto; aspect-ratio: 1; object-fit: contain; }
 
+/* Los destellos de la carta volteada: encima de todo, sin estorbar a los dedos. */
+.cartas-destello {
+  position: absolute; z-index: 3; width: min(7cqh, 4cqw); height: auto; pointer-events: none;
+  animation: cartas-destello 0.8s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
 /* La palomita para seguir: guarda su lugar desde el principio y aparece al voltear la primera carta. */
 .cartas-seguir { transition: opacity 0.3s, scale 0.3s; }
 .cartas-seguir:disabled { opacity: 0; scale: 0.4; pointer-events: none; }
 
 @keyframes cartas-adivina { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
-/* `scale` y no `transform`: así el brinquito no le quita a la carta su lugar en alto. */
-@keyframes cartas-saludar { 0%, 100% { scale: 1; } 45% { scale: 1.14; } }
+@keyframes cartas-respira { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.03; } }
+@keyframes cartas-bobby-brinca { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-12%) rotate(3deg); } }
+@keyframes cartas-brillo { from { scale: 0.97; } to { scale: 1.04; } }
+@keyframes cartas-bambolea { 0%, 100% { rotate: 0deg; } 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+@keyframes cartas-invita { 0%, 100% { translate: 0 0 0; } 40% { translate: 0 0 46px; } 70% { translate: 0 0 12px; } }
+/* Cada destello sale disparado hacia su ángulo (cartas/destellos.ts lo pone), girando y apagándose. */
+@keyframes cartas-destello {
+  0% { transform: translate(-50%, -50%) rotate(var(--cartas-angulo)) translateY(0) scale(0.3); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--cartas-angulo)) translateY(-30cqh) scale(1) rotate(200deg); opacity: 0; }
+}
 @keyframes cartas-repartir {
   from { transform: translate3d(-70cqw, -30cqh, 160px) rotateZ(-240deg); opacity: 0; }
   30% { opacity: 1; }
@@ -90,4 +133,18 @@
   .cartas-mantel::before { inset: 16px; background-size: 48px 48px; }
   .cartas-frente { outline-offset: -8px; }
   .cartas-seguir { width: 76px; height: 76px; }
+  /* En un teléfono acostado la carta que habla se acerca menos: si no, llegaría hasta la franja de arriba. */
+  .cartas-carta.cartas-carta-hablando { transform: translateZ(100px) rotateX(calc(var(--cartas-inclinacion) * -1)) scale(1.1); }
+}
+
+/* Pantallas angostas (una tablet de pie): Bobby se queda fuera para que quepan Madame Lula y las cartas. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cartas-bobby-lugar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Lo que se repite sin fin se queda quieto (comun/minijuegos.css acorta las animaciones, y en bucle parpadearían).
+     El brillo del suspenso sigue encendido, quieto, para que se note cuál carta se va a voltear. */
+  .cartas-lula-lugar, .cartas-bobby-lugar, .cartas-lula-viendo, .cartas-bobby-brinca,
+  .cartas-carta-por-voltear::after, .cartas-carta-por-voltear .cartas-carta, .cartas-carta-invita { animation: none; }
 }
