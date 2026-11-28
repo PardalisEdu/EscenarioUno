@@ -10,6 +10,8 @@ import type { Group } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
 import { crearEscena3D } from '../comun/escena3d/escena.ts';
+import type { PuntoDelLienzo } from '../comun/escena3d/escena.ts';
+import { pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import { COLORES, colorSinLuz } from '../comun/escena3d/materiales.ts';
 import { sombraDePiso } from '../comun/escena3d/piezas3d.ts';
 import {
@@ -58,9 +60,19 @@ const SACUDIDA_MAXIMA_EN_GRADOS = 7;
 /** Qué tanto se ensancha y se aplasta el barrilito al caer en el palito, antes de recuperar su forma. */
 const ENSANCHE_AL_APLASTARSE = 0.2;
 
-/** Lo que se ve de la escena: el centro, desde dónde (un poco desde arriba) y cuánto debe caber siempre. */
-const ENCUADRE = { mira: new Vector3(0, -0.5, 0), desde: new Vector3(0, 0.25, 1), ancho: 4.8, alto: 5.6 };
-const ORIGEN = new Vector3(0, 0, 0);
+/**
+ * Lo que se ve de la escena: el centro, desde dónde (un poco desde arriba) y cuánto debe caber siempre.
+ * Arriba se deja aire de más: el contador de aciertos va encima de la escena, y el barrilito, en lo más alto
+ * de su vuelo, debe pasar por debajo de él sin cortarse.
+ */
+const ENCUADRE = { mira: new Vector3(0, 0.05, 0), desde: new Vector3(0, 0.25, 1), ancho: 4.8, alto: 6.95 };
+/**
+ * En una pantalla bajita (un teléfono acostado) el contador se va a un lado (balero.css): ya no hace falta
+ * ese aire de arriba, y sin él el balero se ve más grande en tan poco alto.
+ */
+const ENCUADRE_DE_PANTALLA_BAJITA = { mira: new Vector3(0, -0.15, 0), desde: ENCUADRE.desde, ancho: 4.8, alto: 5.7 };
+/** La misma medida que en balero.css: debajo de esta altura la pantalla es «bajita». */
+const PANTALLA_BAJITA = '(max-height: 520px)';
 
 export interface Juguete {
   /** Pone el barrilito colgando del cordón, a tantos grados del centro (positivo = a la derecha). */
@@ -81,8 +93,15 @@ export interface Juguete {
   senalarDondeCae(x: number | undefined): void;
   /** Prende o apaga la luz que se esté viendo. */
   encenderLuz(encendida: boolean): void;
-  /** Cuánto del mundo abarca un píxel de la pantalla, a la distancia del balero. */
-  unidadesPorPixel(): number;
+  /**
+   * Qué tanto más ancha se ve la luz de donde cae (1 es su tamaño normal). Se ensancha cuando se le
+   * pone más fácil a quien lleva varios intentos sin atraparlo: así ve que ahora cabe más.
+   */
+  ensancharLuz(veces: number): void;
+  /** A qué lugar del plano del vaivén (de izquierda a derecha) corresponde un punto de la pantalla, en píxeles. */
+  xDelMundoEnPantalla(clienteX: number, clienteY: number): number;
+  /** Dónde se ve un punto del plano del vaivén, en píxeles desde la esquina de arriba a la izquierda de la escena. */
+  puntoEnPantalla(punto: Punto): PuntoDelLienzo;
   /** La mano da el jaloncito hacia arriba que lanza el barrilito. */
   darElJalon(): void;
   /** El barrilito se aplasta tantito sobre el palito, como un brinquito de gusto, y salta confeti. */
@@ -103,6 +122,10 @@ export function posicionAlColgar(anguloEnGrados: number): Punto {
 /** Arma el balero dentro de `padre`, con el barrilito colgando quieto en el centro. */
 export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, senal: AbortSignal): Juguete {
   const escena3d = crearEscena3D(padre, ENCUADRE, senal);
+  const pantallaBajita = matchMedia(PANTALLA_BAJITA);
+  escena3d.alCambiarDeTamano(() => {
+    escena3d.encuadrar(pantallaBajita.matches ? ENCUADRE_DE_PANTALLA_BAJITA : ENCUADRE);
+  });
   const palito = crearPalito();
   palito.add(crearMano());
   const barrilito = crearBarrilito();
@@ -114,6 +137,13 @@ export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, s
   sombra.position.y = ALTURA_DEL_PISO + 0.02;
   const cordon = new Mesh(new TubeGeometry(), colorSinLuz(COLORES.tinta));
   escena3d.mundo.add(crearTarima(), luzDelVaiven.figura, luzDeDondeCae.figura, sombra, palito, cordon, barrilito);
+  // El latido de la luz es puro adorno: quien pidió menos movimiento la ve quieta.
+  if (!pideMenosMovimiento()) {
+    escena3d.enCadaCuadro((momento) => {
+      luzDelVaiven.latir(momento.segundos);
+      luzDeDondeCae.latir(momento.segundos);
+    });
+  }
 
   /** Lo que la mano se inclina por seguir al barrilito y lo que se sacude por un golpe: se suman. */
   let inclinacionDeLaMano = 0;
@@ -152,9 +182,19 @@ export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, s
       luzDelVaiven.encender(encendida);
       luzDeDondeCae.encender(encendida);
     },
-    unidadesPorPixel() {
-      const UNIDAD = 1;
-      return UNIDAD / escena3d.tamanoEnElLienzo(ORIGEN, UNIDAD);
+    ensancharLuz(veces) {
+      // Solo a lo ancho y a lo hondo: la columna sigue igual de alta.
+      luzDeDondeCae.figura.scale.set(veces, 1, veces);
+    },
+    xDelMundoEnPantalla(clienteX, clienteY) {
+      const orillas = padre.getBoundingClientRect();
+      if (orillas.width === 0 || orillas.height === 0) return 0;
+      const fraccionX = (clienteX - orillas.left) / orillas.width;
+      const fraccionY = (clienteY - orillas.top) / orillas.height;
+      return escena3d.puntoDelMundoEn(fraccionX, fraccionY).x;
+    },
+    puntoEnPantalla(punto) {
+      return escena3d.puntoEnElLienzo(new Vector3(punto.x, punto.y, 0));
     },
     darElJalon() {
       void animarDurante(DURACION_DEL_JALON_EN_MILISEGUNDOS, senal, (avance) => {

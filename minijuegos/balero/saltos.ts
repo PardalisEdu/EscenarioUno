@@ -1,4 +1,4 @@
-// Los vuelos del barrilito: el lanzamiento (con el palito siguiendo al dedo para atraparlo), la caída
+// Los vuelos del barrilito: el lanzamiento (con el palito yendo a donde apunta el dedo para atraparlo), la caída
 // al palito, la caída de lado cuando no se atrapa y el regreso a colgar. Cada vuelo es una promesa que
 // termina cuando el barrilito llegó.
 //
@@ -49,7 +49,25 @@ export interface FinDelLanzamiento {
   readonly loAtrapo: boolean;
   /** Dónde bajó el barrilito, de izquierda a derecha. */
   readonly xDondeCayo: number;
+  /** Lo más que quien juega movió el palito durante el vuelo, hacia cualquier lado. */
+  readonly loMasQueMovioElPalito: number;
 }
+
+/** Lo que cambia de un lanzamiento a otro: la ayuda para quien lleva varios sin atraparlo. */
+export interface Ayuda {
+  /** Qué tan cerca debe quedar el palito de donde cae el barrilito. */
+  readonly distanciaParaAtraparlo: number;
+  /** Qué tanto de su desvío conserva el barrilito lanzado fuera de la luz (1 = todo; 0.5 = cae a la mitad de lejos). */
+  readonly parteDelDesvio: number;
+}
+
+export const SIN_AYUDA: Ayuda = { distanciaParaAtraparlo: DISTANCIA_PARA_ATRAPARLO, parteDelDesvio: 1 };
+
+/** Qué parte del camino que le falta recorre el palito en cada cuadro al seguir al dedo: llega rápido, pero sin saltos. */
+const PARTE_DEL_CAMINO_POR_CUADRO = 0.25;
+/** Los cuadros por segundo para los que está pensada esa parte: con otros, el palito llega igual de rápido. */
+const CUADROS_POR_SEGUNDO_DE_REFERENCIA = 60;
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 /** De qué lado del palito está un ángulo: 1 = derecha, -1 = izquierda. */
 export function ladoDelAngulo(anguloEnGrados: number): number {
@@ -58,20 +76,45 @@ export function ladoDelAngulo(anguloEnGrados: number): number {
 }
 
 /**
- * El lanzamiento: el barrilito sale de donde colgaba, sube dando una vuelta y baja. Mientras vuela,
- * la luz marca dónde va a caer y el palito sigue al dedo. Lanzado dentro de la luz cae justo sobre
- * el palito; lanzado fuera, cae a un lado y hay que llevar el palito hasta ahí.
+ * Dónde caerá el barrilito lanzado en ese ángulo, de izquierda a derecha. Sirve para saber antes del vuelo
+ * si hará falta mover el palito.
  */
-export async function lanzar(juguete: Juguete, timon: Timon, anguloEnGrados: number, senal: AbortSignal): Promise<FinDelLanzamiento> {
+export function dondeCae(anguloEnGrados: number, ayuda: Ayuda): number {
+  const lejosDelCentro = Math.abs(anguloEnGrados);
+  if (lejosDelCentro <= TOLERANCIA_EN_GRADOS) return 0;
+  const queTanAfuera = (lejosDelCentro - TOLERANCIA_EN_GRADOS) / (AMPLITUD_EN_GRADOS - TOLERANCIA_EN_GRADOS);
+  const desvio = mezclar(DESVIO_MINIMO_AL_CAER, DESVIO_MAXIMO_AL_CAER, Math.min(1, queTanAfuera));
+  return ladoDelAngulo(anguloEnGrados) * desvio * ayuda.parteDelDesvio;
+}
+
+/**
+ * El lanzamiento: el barrilito sale de donde colgaba, sube dando una vuelta y baja. Mientras vuela,
+ * la luz marca dónde va a caer y el palito sigue al dedo (o a las flechas). Lanzado dentro de la luz cae
+ * justo sobre el palito; lanzado fuera, cae a un lado y hay que llevar el palito hasta ahí.
+ */
+export async function lanzar(
+  juguete: Juguete,
+  timon: Timon,
+  anguloEnGrados: number,
+  ayuda: Ayuda,
+  senal: AbortSignal,
+): Promise<FinDelLanzamiento> {
   const desde = posicionAlColgar(anguloEnGrados);
-  const xDondeCae = dondeCae(anguloEnGrados);
+  const xDondeCae = dondeCae(anguloEnGrados, ayuda);
   const lado = ladoDelAngulo(anguloEnGrados);
   juguete.senalarDondeCae(xDondeCae);
   timon.empezar();
+  let loMasQueMovioElPalito = 0;
+  let momentoAnterior = performance.now();
 
   await animarDurante(DURACION_DEL_LANZAMIENTO_EN_MILISEGUNDOS, senal, (avance) => {
-    juguete.moverMano(limitar(timon.desvio(), ALCANCE_DE_LA_MANO));
-    juguete.encenderLuz(estaParaAtraparlo(juguete, xDondeCae));
+    const ahora = performance.now();
+    const segundos = (ahora - momentoAnterior) / MILISEGUNDOS_POR_SEGUNDO;
+    momentoAnterior = ahora;
+    timon.avanzar(segundos);
+    juguete.moverMano(siguienteLugarDeLaMano(juguete, timon, segundos));
+    loMasQueMovioElPalito = Math.max(loMasQueMovioElPalito, Math.abs(juguete.xDeLaMano()));
+    juguete.encenderLuz(estaParaAtraparlo(juguete, xDondeCae, ayuda.distanciaParaAtraparlo));
 
     // Una parábola, como todo lo que se avienta: `avance * (1 - avance)` vale 0 al salir y al llegar, y lo más a la mitad.
     const alturaExtra = ALTURA_EXTRA_DEL_LANZAMIENTO * 4 * avance * (1 - avance);
@@ -83,10 +126,26 @@ export async function lanzar(juguete: Juguete, timon: Timon, anguloEnGrados: num
     juguete.colocar(posicion, giro, ACERCAMIENTO_AL_LANZARSE * Math.sin(avance * Math.PI));
   });
 
-  const loAtrapo = estaParaAtraparlo(juguete, xDondeCae);
+  const loAtrapo = estaParaAtraparlo(juguete, xDondeCae, ayuda.distanciaParaAtraparlo);
   juguete.senalarDondeCae(undefined);
   juguete.encenderLuz(false);
-  return { loAtrapo, xDondeCayo: xDondeCae };
+  return { loAtrapo, xDondeCayo: xDondeCae, loMasQueMovioElPalito };
+}
+
+/**
+ * A dónde va la mano en este cuadro. Con el dedo, la puntería es directa: el palito corre hacia donde está
+ * el dedo, recorriendo cada cuadro una parte de lo que le falta (llega rápido y frena al llegar).
+ * Con las flechas, el palito se desliza lo que se movió con ellas.
+ */
+function siguienteLugarDeLaMano(juguete: Juguete, timon: Timon, segundos: number): number {
+  const dedo = timon.dedo();
+  if (dedo === undefined) return limitar(timon.desvioConFlechas(), ALCANCE_DE_LA_MANO);
+
+  const destino = limitar(juguete.xDelMundoEnPantalla(dedo.x, dedo.y), ALCANCE_DE_LA_MANO);
+  const actual = juguete.xDeLaMano();
+  // Lo que queda por recorrer se achica igual en un segundo, sea cual sea la pantalla y sus cuadros por segundo.
+  const parteQueQueda = (1 - PARTE_DEL_CAMINO_POR_CUADRO) ** (segundos * CUADROS_POR_SEGUNDO_DE_REFERENCIA);
+  return destino + (actual - destino) * parteQueQueda;
 }
 
 /** El barrilito, que quedó arriba de la punta del palito, cae y se ensarta. */
@@ -151,19 +210,8 @@ export async function soltarDelPalito(juguete: Juguete, lado: number, senal: Abo
   });
 }
 
-/**
- * Dónde cae el barrilito (de izquierda a derecha) según el ángulo en el que iba al lanzarlo: dentro de la luz,
- * justo sobre el palito; fuera de ella, más lejos mientras más lejos iba.
- */
-function dondeCae(anguloEnGrados: number): number {
-  const lejosDelCentro = Math.abs(anguloEnGrados);
-  if (lejosDelCentro <= TOLERANCIA_EN_GRADOS) return 0;
-  const queTanAfuera = (lejosDelCentro - TOLERANCIA_EN_GRADOS) / (AMPLITUD_EN_GRADOS - TOLERANCIA_EN_GRADOS);
-  return ladoDelAngulo(anguloEnGrados) * mezclar(DESVIO_MINIMO_AL_CAER, DESVIO_MAXIMO_AL_CAER, Math.min(1, queTanAfuera));
-}
-
-function estaParaAtraparlo(juguete: Juguete, xDondeCae: number): boolean {
-  return Math.abs(juguete.xDeLaMano() - xDondeCae) <= DISTANCIA_PARA_ATRAPARLO;
+function estaParaAtraparlo(juguete: Juguete, xDondeCae: number, distanciaParaAtraparlo: number): boolean {
+  return Math.abs(juguete.xDeLaMano() - xDondeCae) <= distanciaParaAtraparlo;
 }
 
 /** Un vuelo del barrilito por una curva, de un punto a otro, mientras gira. */
