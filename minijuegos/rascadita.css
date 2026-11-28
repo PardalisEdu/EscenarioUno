@@ -10,8 +10,21 @@
   perspective: 1100px;
 }
 
-.rascadita-tlacua { height: min(62cqh, 30cqw); width: auto; align-self: flex-end; transform-origin: 50% 100%; }
+/* Don Tlacua y Bobby respiran en su «lugar»; la imagen de adentro es la que brinca y se mece al hablar. */
+/* Don Tlacua con Bobby a su lado: el espacio de la izquierda es el de Bobby. */
+.rascadita-personajes { position: relative; align-self: flex-end; flex: none; padding-left: 9cqh; }
+.rascadita-tlacua-lugar { transform-origin: 50% 100%; animation: rascadita-respira 3.4s ease-in-out infinite; }
+.rascadita-tlacua { display: block; height: min(60cqh, 26cqw); width: auto; transform-origin: 50% 100%; }
 .rascadita-tlacua-festeja { animation: rascadita-festeja 0.6s 2; }
+.rascadita-tlacua-festeja-mucho { animation: rascadita-festeja 0.6s 4; }
+
+/* Bobby, de papel, abajo a la izquierda (delante de la cola de Don Tlacua): solo habla para decir el premio en inglés. */
+.rascadita-bobby-lugar {
+  position: absolute; left: 0; bottom: 0; z-index: 2; pointer-events: none;
+  transform-origin: 50% 100%; animation: rascadita-respira 3s 0.8s ease-in-out infinite;
+}
+.rascadita-bobby { display: block; height: 22cqh; width: auto; transform-origin: 50% 100%; }
+.rascadita-bobby-brinca { animation: rascadita-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* --- El boleto --- */
 /* Se ladea hacia donde está el dedo: rascadita/inclinacion.ts pone las dos variables de giro. Sin dedo encima
@@ -60,8 +73,37 @@
   animation: rascadita-sale-el-premio 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
   filter: drop-shadow(0 10px 0 rgb(87 45 9 / 0.25));
 }
+/* Ya casi: con un tercio rascado, el boleto tiembla de emoción. `translate`, para no pisar lo ladeado. */
+.rascadita-boleto-casi { animation: rascadita-tiembla 0.3s ease-in-out; }
+
+/* La moneda de la pista: rasca sola en zigzag sobre la plata. Nunca recibe el dedo (`pointer-events: none`). */
+.rascadita-pista {
+  position: absolute; z-index: 3; left: 12%; top: 4%; width: 22%; height: auto; pointer-events: none;
+  filter: drop-shadow(0 5px 0 rgb(87 45 9 / 0.3));
+  animation: rascadita-zigzag 2.4s ease-in-out infinite; transition: opacity 0.25s;
+}
+.rascadita-pista-escondida { opacity: 0; }
+
+.rascadita-premio { transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+/* El globo inflado flota de arriba abajo. Repite la animación de salida en primer lugar para que no vuelva a empezar. */
+.rascadita-ventana-premiada .rascadita-premio.rascadita-globo-inflado {
+  animation: rascadita-sale-el-premio 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) forwards, rascadita-globo-flota 2.2s ease-in-out infinite;
+}
+/* El globo desinflado espera su soplido bamboleándose tantito: se nota que se puede tocar. `rotate`, para no
+   pisar el `transform` con que salió del boleto (que se repite primero para que no vuelva a empezar). */
+.rascadita-globo-esperando .rascadita-premio {
+  animation: rascadita-sale-el-premio 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) forwards, rascadita-globo-espera 1.1s 0.9s ease-in-out infinite;
+}
+/* El botón para soplarle al globo: invisible y del tamaño de la ventana, para que cualquier toque cuente. */
+.rascadita-globo-boton {
+  position: absolute; inset: -6%; z-index: 3; border: 0; border-radius: 18px; background: none; cursor: pointer;
+}
+.rascadita-globo-boton:focus-visible { outline: 5px dashed var(--mj-tinta); outline-offset: 4px; }
+
 .rascadita-plata { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: grab; transition: opacity 0.5s; }
 .rascadita-plata-destapada { opacity: 0; pointer-events: none; }
+/* Durante el redoble la plata tiembla, como con nervios. */
+.rascadita-plata-tiembla { animation: rascadita-plata-tiembla 0.16s ease-in-out infinite alternate; }
 
 /* --- La tabla de premios --- */
 /* Un letrero parado, volteado tantito hacia el boleto. Las sombras de la derecha son su canto. */
@@ -81,7 +123,15 @@
 .rascadita-fila-mayor { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 4px; background: #e8338b; }
 .rascadita-fila-mayor .rascadita-fila-dibujo { width: calc(var(--rascadita-celda) * 0.86); height: calc(var(--rascadita-celda) * 0.86); }
 .rascadita-fila-estrella { width: calc(var(--rascadita-celda) * 0.42); height: calc(var(--rascadita-celda) * 0.42); }
+/* La luz del redoble: el renglón por donde pasa se enciende y crece tantito. */
+.rascadita-fila { transition: background-color 0.08s, scale 0.08s; }
+.rascadita-fila-encendida { background: #fed449; scale: 1.08; box-shadow: 0 0 0 4px #fff6e0, 0 0 18px 6px #fed449; }
+.rascadita-fila-mayor.rascadita-fila-encendida { background: #ff7fbf; }
 .rascadita-fila-ganada { background: #fed449; animation: mj-brinco 0.6s 3; }
+/* El renglón del pizarrón se queda rosa al ganar: sus estrellas amarillas no se verían sobre amarillo. */
+.rascadita-fila-mayor.rascadita-fila-ganada { background: #ff7fbf; }
+/* Si salió el pizarrón, sus estrellas giran sin parar. */
+.rascadita-fila-mayor-festeja .rascadita-fila-estrella { animation: rascadita-estrella-gira 1.2s linear infinite; }
 
 /* --- Las virutas de plata que saltan al rascar (rascadita/virutas.ts) --- */
 .rascadita-viruta {
@@ -94,15 +144,18 @@
 /* --- El confeti --- */
 .rascadita-confeti { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .rascadita-papelito {
-  position: absolute; top: -6cqh; width: 16px; height: 24px; border: 3px solid var(--mj-tinta); border-radius: 5px;
-  animation: rascadita-cae-confeti 2.2s ease-in forwards;
+  position: absolute; top: 14px; width: 16px; height: 24px; border: 3px solid var(--mj-tinta); border-radius: 5px;
+  animation: rascadita-cae-confeti 2.2s ease-in both; /* `both`: invisible mientras espera su turno */
 }
 .rascadita-papelito:nth-child(3n) { width: 20px; height: 20px; border-radius: 50%; }
 
+/* La escena recorta lo que se sale por arriba (ahí empieza la franja de indicaciones): por eso cada papelito
+   nace adentro y transparente, y se aparece mientras baja, en vez de verse cortado por una orilla invisible. */
 @keyframes rascadita-cae-confeti {
-  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  0% { transform: translateY(0) rotate(var(--rascadita-giro-inicial, 0deg)); opacity: 0; }
+  8% { opacity: 1; }
   85% { opacity: 1; }
-  100% { transform: translateY(115cqh) rotate(540deg); opacity: 0; }
+  100% { transform: translateY(115cqh) rotate(calc(var(--rascadita-giro-inicial, 0deg) + 540deg)); opacity: 0; }
 }
 /* La viruta brinca hacia donde le tocó y luego cae. Las tres variables las pone virutas.ts. */
 @keyframes rascadita-salta-viruta {
@@ -115,11 +168,25 @@
   0% { transform: perspective(700px) translateZ(0) rotateY(0); }
   100% { transform: perspective(700px) translateZ(150px) rotateY(360deg); }
 }
+@keyframes rascadita-respira { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.03; } }
+@keyframes rascadita-bobby-brinca { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-12%) rotate(3deg); } }
+@keyframes rascadita-tiembla { 0%, 100% { translate: 0 0; } 20% { translate: -8px 0; } 40% { translate: 7px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
+/* La moneda va de una orilla a la otra bajando, como cuando se rasca en zigzag, y regresa. */
+@keyframes rascadita-zigzag {
+  0%, 100% { translate: 0 0; rotate: -12deg; }
+  25% { translate: 220% 70%; rotate: 12deg; }
+  50% { translate: 0 140%; rotate: -12deg; }
+  75% { translate: 220% 70%; rotate: 12deg; }
+}
+@keyframes rascadita-plata-tiembla { from { rotate: -1deg; scale: 1.01; } to { rotate: 1deg; scale: 1.01; } }
+@keyframes rascadita-estrella-gira { to { rotate: 360deg; } }
+@keyframes rascadita-globo-espera { 0%, 100% { rotate: 0deg; } 30% { rotate: -7deg; } 70% { rotate: 7deg; } }
+@keyframes rascadita-globo-flota { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -8%; rotate: 3deg; } }
 @keyframes rascadita-festeja { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-10%) rotate(-4deg); } }
 
 /* Pantallas angostas (una tablet de pie): Don Tlacua se queda fuera para que quepan el boleto y la tabla. */
 @media (max-aspect-ratio: 1 / 1) {
-  .rascadita-tlacua { display: none; }
+  .rascadita-personajes { display: none; }
 }
 @media (max-height: 520px) {
   .rascadita-boleto { border-radius: 20px; outline-offset: -10px; outline-width: 3px; }
@@ -130,4 +197,10 @@
 /* Quien pidió menos movimiento en su dispositivo ve el boleto de frente, sin ladearse tras el dedo. */
 @media (prefers-reduced-motion: reduce) {
   .rascadita-boleto { transform: none; }
+  /* Lo que se repite sin fin se queda quieto (comun/minijuegos.css acorta las animaciones, y en bucle parpadearían). */
+  .rascadita-tlacua-lugar, .rascadita-bobby-lugar, .rascadita-bobby-brinca, .rascadita-plata-tiembla,
+  .rascadita-fila-mayor-festeja .rascadita-fila-estrella { animation: none; }
+  .rascadita-pista { animation: none; left: 39%; top: 30%; }
+  .rascadita-ventana-premiada .rascadita-premio.rascadita-globo-inflado,
+  .rascadita-globo-esperando .rascadita-premio { animation: rascadita-sale-el-premio 0.9s forwards; }
 }

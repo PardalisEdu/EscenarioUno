@@ -22,6 +22,18 @@ const CUADROS_POR_TECLA = 3;
 /** El sonido de rascar se toca «de vez en cuando», no en cada movimiento. */
 const PAUSA_ENTRE_SONIDOS_EN_MILISEGUNDOS = 320;
 const SEPARACION_DE_LAS_RAYAS = 44;
+/** El tono que acompaña al sonido de rascar sube con cada cuadro destapado: se oye que falta menos. */
+const TONO_INICIAL_DEL_RASCADO_EN_HERTZ = 330;
+const SUBIDA_DEL_TONO_POR_CUADRO_EN_HERTZ = 12;
+const DURACION_DEL_TONO_DEL_RASCADO_EN_SEGUNDOS = 0.06;
+
+/** Lo que el boleto quiere saber mientras se rasca. */
+export interface AvisosDelRascado {
+  /** Dónde rasca el dedo (o la tecla), en la pantalla: sirve para las virutas que saltan. */
+  readonly alRascarEn?: (xEnLaPantalla: number, yEnLaPantalla: number) => void;
+  /** Cada vez que se rasca, con la parte ya destapada (de 0 a 1). */
+  readonly alRascar?: (parteDestapada: number) => void;
+}
 
 interface Punto {
   readonly x: number;
@@ -32,14 +44,9 @@ interface Punto {
  * Deja rascar la plata hasta destapar la mitad. Termina con `true` cuando ya se destapó,
  * o con `false` si el minijuego se cerró antes.
  *
- * `alRascarCon` se llama cada vez que el dedo rasca, con el lugar de la pantalla donde está:
- * sirve para adornos (las virutas que saltan). Con el teclado no se llama.
+ * `avisos` dice dónde y cuánto se va rascando, con el dedo o con el teclado, para los adornos del boleto.
  */
-export function rascarLaPlata(
-  marco: Marco,
-  plata: HTMLCanvasElement,
-  alRascarCon: (xEnLaPantalla: number, yEnLaPantalla: number) => void = () => {},
-): Promise<boolean> {
+export function rascarLaPlata(marco: Marco, plata: HTMLCanvasElement, avisos: AvisosDelRascado = {}): Promise<boolean> {
   plata.width = ANCHO_DE_LA_PLATA;
   plata.height = ALTO_DE_LA_PLATA;
   const pincel = plata.getContext('2d');
@@ -68,6 +75,7 @@ export function rascarLaPlata(
       puntoAnterior = punto;
       cuadrosRascados.add(cuadroDe(punto));
       sonarDeVezEnCuando();
+      avisos.alRascar?.(cuadrosRascados.size / (COLUMNAS * RENGLONES));
       revisarSiYaSeDestapo();
     };
 
@@ -76,6 +84,8 @@ export function rascarLaPlata(
       if (ahora - momentoDelUltimoSonido < PAUSA_ENTRE_SONIDOS_EN_MILISEGUNDOS) return;
       momentoDelUltimoSonido = ahora;
       marco.sonar('sfx_rasca');
+      const tono = TONO_INICIAL_DEL_RASCADO_EN_HERTZ + SUBIDA_DEL_TONO_POR_CUADRO_EN_HERTZ * cuadrosRascados.size;
+      marco.contexto.audio.tocarTono(tono, DURACION_DEL_TONO_DEL_RASCADO_EN_SEGUNDOS);
     };
 
     const revisarSiYaSeDestapo = (): void => {
@@ -91,7 +101,7 @@ export function rascarLaPlata(
         plata.setPointerCapture(evento.pointerId); // para seguir rascando aunque el dedo se salga tantito
         puntoAnterior = null;
         rascarHasta(puntoDelEvento(plata, evento));
-        alRascarCon(evento.clientX, evento.clientY);
+        avisos.alRascarEn?.(evento.clientX, evento.clientY);
       },
       { signal: fase.signal },
     );
@@ -101,7 +111,7 @@ export function rascarLaPlata(
         // Solo rasca mientras el dedo (o el botón del ratón) está apretado.
         if (evento.buttons === 0) return;
         rascarHasta(puntoDelEvento(plata, evento));
-        alRascarCon(evento.clientX, evento.clientY);
+        avisos.alRascarEn?.(evento.clientX, evento.clientY);
       },
       { signal: fase.signal },
     );
@@ -117,7 +127,11 @@ export function rascarLaPlata(
           const cuadro = siguienteCuadroSinRascar(cuadrosParaElTeclado, cuadrosRascados);
           if (cuadro === undefined) return;
           puntoAnterior = null;
-          rascarHasta(centroDelCuadro(cuadro));
+          const centro = centroDelCuadro(cuadro);
+          rascarHasta(centro);
+          // Con el teclado también saltan virutas, desde el pedazo que se rascó.
+          const enLaPantalla = puntoEnLaPantalla(plata, centro);
+          avisos.alRascarEn?.(enLaPantalla.x, enLaPantalla.y);
         }
       },
       { signal: fase.signal },
@@ -162,6 +176,15 @@ function puntoDelEvento(plata: HTMLCanvasElement, evento: PointerEvent): Punto {
   return {
     x: (evento.offsetX / plata.clientWidth) * ANCHO_DE_LA_PLATA,
     y: (evento.offsetY / plata.clientHeight) * ALTO_DE_LA_PLATA,
+  };
+}
+
+/** Lo contrario de `puntoDelEvento`, aproximado: no toma en cuenta lo ladeado del boleto, que es poquito. */
+function puntoEnLaPantalla(plata: HTMLCanvasElement, punto: Punto): Punto {
+  const orillas = plata.getBoundingClientRect();
+  return {
+    x: orillas.left + (punto.x / ANCHO_DE_LA_PLATA) * orillas.width,
+    y: orillas.top + (punto.y / ALTO_DE_LA_PLATA) * orillas.height,
   };
 }
 
