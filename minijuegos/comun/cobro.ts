@@ -179,7 +179,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
             total -= valor;
             mudarMoneda(hueco);
             // Regresar una moneda suena bajito y un escalón abajo: deshacer no es un error.
-            marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(monedasEnLaCharola.childElementCount), volumen: VOLUMEN_AL_REGRESAR_UNA_MONEDA });
+            marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(monedasEnLaCharola.childElementCount - 1), volumen: VOLUMEN_AL_REGRESAR_UNA_MONEDA });
           } else if (total + valor > porCobrar.precio) {
             animar(moneda, 'mj-no-cabe');
             void marco.decir(FRASES_DE_MONEDA_GRANDE[fraseDeMonedaGrande] ?? '');

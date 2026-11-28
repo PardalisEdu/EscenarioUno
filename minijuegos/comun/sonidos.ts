@@ -20,9 +20,10 @@ const VARIACION_DEL_TONO_AL_AZAR = 0.05;
 
 /**
  * Los escalones de una racha, en semitonos sobre la nota grabada. Es la escala pentatónica (do, re, mi, sol,
- * la): cualquier par de notas suena bien junto, así que la escalera siempre suena alegre.
+ * la): cualquier par de notas suena bien junto, así que la escalera siempre suena alegre. Llega hasta una
+ * octava arriba; más agudo, una moneda o un «pop» ya suenan chillones.
  */
-const ESCALONES_DE_LA_RACHA_EN_SEMITONOS = [0, 2, 4, 7, 9, 12, 14, 16];
+const ESCALONES_DE_LA_RACHA_EN_SEMITONOS = [0, 2, 4, 7, 9, 12];
 const SEMITONOS_POR_OCTAVA = 12;
 
 /** Un tono cerca de 1, distinto en cada toque. */
