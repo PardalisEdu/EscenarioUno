@@ -137,9 +137,9 @@ y se guarda en el cuaderno «Abc» de la pantalla, donde se puede volver a oír.
 | Vidente | luck (y el símbolo de la carta: sun, star, heart, clover, rainbow, soup) |
 | Flores, músico, piñatas | flower · music · star |
 | Paseo por el mercado | colors · smells good · music · yummy |
-| Parque | park · ball · bubbles · birds · water · balloons |
+| Parque | park · ball · bubbles · birds · water · balloon |
 | Al completar la lista | home |
-| Comedor | yummy · family · cousin · thank you · smile (y, si oyeron a don Xolo, music; si ganaron un premio, su nombre otra vez) |
+| Comedor | yummy · family · cousins · thank you · smile (y, si oyeron a don Xolo, music; si ganaron un premio, su nombre otra vez) |
 
 *Lucky* (rascaditas) y *luck* (vidente) son dos tarjetas distintas: falta que el equipo decida si se deja solo una.
 
