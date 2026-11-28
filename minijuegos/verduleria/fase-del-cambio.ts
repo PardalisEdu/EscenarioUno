@@ -81,17 +81,24 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
     marco.sonar('sfx_moneda');
   }
 
-  const pideContar = '¡Toca las monedas para contarlas!';
-  puesto.indicar(`Te deben dar ${numeroEnEspanol(cambio)} de cambio. ${pideContar}`, [DIBUJO_DE_LAS_MONEDAS]);
-  await esperarRecordando(marco, { puesto, charola }, charola.alContarTodas(), pideContar);
-  if (marco.senal.aborted) return false;
-
-  // Un respiro para que se oiga el último número antes de que Doña Tepo pregunte.
-  await esperar(PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS, marco.senal);
-  if (marco.senal.aborted) return false;
+  const cuantoDeCambio = `Te deben dar ${numeroEnEspanol(cambio)} de cambio.`;
   const pregunta = '¿Está completo?';
+  if (piezasDelPrincipio.length > 0) {
+    const pideContar = '¡Toca las monedas para contarlas!';
+    puesto.indicar(`${cuantoDeCambio} ${pideContar}`, [DIBUJO_DE_LAS_MONEDAS]);
+    await esperarRecordando(marco, { puesto, charola }, charola.alContarTodas(), pideContar);
+    if (marco.senal.aborted) return false;
+    // Un respiro para que se oiga el último número antes de que Doña Tepo pregunte.
+    await esperar(PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS, marco.senal);
+    if (marco.senal.aborted) return false;
+    puesto.brincarConTepo();
+    // La pregunta queda como la indicación: tocar a Doña Tepo o la franja la repite, no lo de contar, que ya se hizo.
+    puesto.indicar(pregunta, [DIBUJO_DE_LAS_MONEDAS]);
+  } else {
+    // La charola está vacía (todo el cambio era la moneda que falta): no hay nada que contar, solo se pregunta.
+    puesto.indicar(`${cuantoDeCambio} ${pregunta}`, [DIBUJO_DE_LAS_MONEDAS]);
+  }
   const respuesta = preguntarSiEstaCompleto(marco, acciones);
-  void puesto.hablarConTepo(pregunta);
   const notoQueFaltaba = await esperarRecordando(marco, { puesto, charola }, respuesta, pregunta);
   if (marco.senal.aborted) return false;
 
@@ -164,7 +171,9 @@ async function esperarRecordando<Valor>(
   const senal = AbortSignal.any([marco.senal, fin.signal]);
   let recordatoriosDichos = 0;
   let momentoDelUltimoToque = performance.now();
-  charola.alTocar(() => (momentoDelUltimoToque = performance.now()), senal);
+  charola.alTocar(() => {
+    momentoDelUltimoToque = performance.now();
+  }, senal);
 
   const recordar = async (): Promise<void> => {
     while (!senal.aborted && recordatoriosDichos < RECORDATORIOS_MAXIMOS) {

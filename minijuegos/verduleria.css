@@ -161,16 +161,17 @@
 .verduleria-billete:disabled { animation: none; }
 .verduleria-billete-dibujo { width: 100%; height: auto; filter: drop-shadow(0 6px 0 rgb(87 45 9 / 0.5)); }
 @keyframes verduleria-llamar { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) scale(1.08); } }
-.verduleria-boton-completo { background: #8fd97c; }
-.verduleria-boton-falta { background: var(--mj-acento); }
+/* Con `.mj-boton` en el selector: con una sola clase el fondo de `.mj-boton` gana si al empaquetar queda después. */
+.mj-boton.verduleria-boton-completo { background: #8fd97c; }
+.mj-boton.verduleria-boton-falta { background: var(--mj-acento); }
 
-/* Pantallas bajitas (un teléfono acostado): la hojita se hace más chica para no tapar los huacales. */
 @media (prefers-reduced-motion: reduce) {
   .verduleria-latir, .verduleria-pieza.verduleria-llega.verduleria-latir { animation: none; }
   /* Sin latir, la pieza por contar se distingue con un anillo amarillo quieto. */
   .verduleria-latir { box-shadow: 0 0 0 6px var(--mj-acento), 0 0 0 10px var(--mj-tinta); }
 }
 
+/* Pantallas bajitas (un teléfono acostado): la hojita se hace más chica para no tapar los huacales. */
 @media (max-height: 520px) {
   .verduleria-hojita { --verduleria-renglon: clamp(22px, 7.2vh, 40px); padding: 12px 10px 6px 8px; }
   .verduleria-papel::before { width: 44px; height: 16px; top: -11px; }

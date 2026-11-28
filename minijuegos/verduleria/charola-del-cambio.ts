@@ -115,6 +115,8 @@ export function crearCharola(marco: Marco, voz: VozEnDosIdiomas, padre: HTMLElem
       );
     },
     alContarTodas() {
+      // Sin piezas no hay nada que contar (pasa si todo el cambio era una sola moneda: la que falta).
+      if (piezas.length === 0) return Promise.resolve();
       return avisoDeContarTodas.promesa;
     },
     alTocar(oyente, senal) {
