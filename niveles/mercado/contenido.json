@@ -16,13 +16,14 @@
       "coli": { "idioma": "es", "sprite": "spr_coli", "voz": { "tono": 1.4, "velocidad": 1.1 } }
     }
   },
-  "jugador": { "personaje": "pardi", "velocidad": 3, "acompanante": "bobby" },
+  "jugador": { "personaje": "pardi", "velocidad": 3, "acompanante": "bobby", "distanciaDelAcompanante": 1.1 },
   "mundo": {
     "camara": { "distancia": 9.5, "altura": 3.6, "giro": 0 },
+    "franjas": "delgadas",
     "sonidos": { "musica": "mus_mercado" },
     "planos": {
       "plano_llegada": { "mira": "vista_mercado", "distancia": 13, "altura": 4.6, "giro": -16 },
-      "plano_primos": { "mira": "entrada", "distancia": 6, "altura": 2.4, "giro": 8 },
+      "plano_primos": { "mira": "entrada", "distancia": 7, "altura": 2.5, "giro": 8 },
       "plano_tepo": { "mira": "tepo", "distancia": 7, "altura": 3.4, "giro": -4 },
       "plano_axo": { "mira": "axo", "distancia": 7, "altura": 3.4, "giro": 0 },
       "plano_armando": { "mira": "armando", "distancia": 7, "altura": 3.4, "giro": 0 },
