@@ -1630,7 +1630,7 @@
      "id": 131,
      "name": "Letrero de verduras",
      "type": "colgado",
-     "x": 580,
+     "x": 465,
      "y": 205,
      "width": 120,
      "height": 20,
@@ -1650,10 +1650,38 @@
      ]
     },
     {
+     "id": 135,
+     "name": "Palomita de verduras",
+     "type": "colgado",
+     "x": 553,
+     "y": 212,
+     "width": 48,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 236
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "item_palomita"
+      },
+      {
+       "name": "visibleCuando",
+       "type": "string",
+       "value": "tengo verduras"
+      }
+     ]
+    },
+    {
      "id": 132,
      "name": "Letrero de tostadas",
      "type": "colgado",
-     "x": 1380,
+     "x": 1265,
      "y": 205,
      "width": 120,
      "height": 20,
@@ -1673,10 +1701,38 @@
      ]
     },
     {
+     "id": 136,
+     "name": "Palomita de tostadas",
+     "type": "colgado",
+     "x": 1353,
+     "y": 212,
+     "width": 48,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 236
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "item_palomita"
+      },
+      {
+       "name": "visibleCuando",
+       "type": "string",
+       "value": "tengo tostadas"
+      }
+     ]
+    },
+    {
      "id": 133,
      "name": "Letrero de maiz",
      "type": "colgado",
-     "x": 2140,
+     "x": 2025,
      "y": 205,
      "width": 120,
      "height": 20,
@@ -1696,10 +1752,38 @@
      ]
     },
     {
+     "id": 137,
+     "name": "Palomita de maiz",
+     "type": "colgado",
+     "x": 2113,
+     "y": 212,
+     "width": 48,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 236
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "item_palomita"
+      },
+      {
+       "name": "visibleCuando",
+       "type": "string",
+       "value": "tengo maiz"
+      }
+     ]
+    },
+    {
      "id": 134,
      "name": "Letrero de chiles",
      "type": "colgado",
-     "x": 3300,
+     "x": 3185,
      "y": 205,
      "width": 120,
      "height": 20,
@@ -1715,6 +1799,34 @@
        "name": "asset",
        "type": "string",
        "value": "letrero_chiles"
+      }
+     ]
+    },
+    {
+     "id": 138,
+     "name": "Palomita de chiles",
+     "type": "colgado",
+     "x": 3273,
+     "y": 212,
+     "width": 48,
+     "height": 20,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "altura",
+       "type": "int",
+       "value": 236
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "item_palomita"
+      },
+      {
+       "name": "visibleCuando",
+       "type": "string",
+       "value": "tengo chiles"
       }
      ]
     }
@@ -2545,7 +2657,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 135,
+ "nextobjectid": 139,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",

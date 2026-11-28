@@ -209,6 +209,7 @@
       ]
     },
     "tepo": {
+      "senal": { "visibleCuando": "no tengo verduras" },
       "dialogo": [
         {
           "cuando": "tengo verduras",
@@ -285,6 +286,7 @@
       }
     },
     "armando": {
+      "senal": { "visibleCuando": "no tengo tostadas" },
       "dialogo": [
         {
           "cuando": "tengo tostadas",
@@ -357,6 +359,7 @@
       }
     },
     "guajo": {
+      "senal": { "visibleCuando": "no tengo maiz" },
       "dialogo": [
         {
           "cuando": "tengo maiz",
@@ -445,6 +448,7 @@
       }
     },
     "igu": {
+      "senal": { "visibleCuando": "no tengo chiles" },
       "dialogo": [
         {
           "cuando": "tengo chiles",
