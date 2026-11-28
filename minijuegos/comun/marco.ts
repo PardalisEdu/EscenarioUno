@@ -110,13 +110,17 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   salir.addEventListener('click', () => terminar({ exito: false }), { signal: contexto.senal });
 
   // Enter y Espacio sobre un botón del minijuego son para ese botón. Sin esto, los controles del motor (que
-  // escuchan en `window` para seguir diálogos y hablar con quien está cerca) le quitan la tecla con
-  // `preventDefault` y el botón nunca se activa: con teclado no se podría pagar ni tocar la palomita.
-  elemento.addEventListener(
+  // escuchan en `window` para hablar con quien está cerca) le quitan la tecla con `preventDefault` y el botón
+  // nunca se activa: con teclado no se podría pagar ni tocar la palomita.
+  // Se detiene en `document` y no en el minijuego: así la tecla todavía llega a los minijuegos que la escuchan
+  // en `document` con un botón enfocado (subir la bolsa del huacal con Espacio, lanzar el balero), y solo deja de
+  // llegar a `window`, que está después.
+  document.addEventListener(
     'keydown',
     (evento) => {
       const esTeclaDeActivar = evento.key === 'Enter' || evento.key === ' ';
-      if (esTeclaDeActivar && evento.target instanceof HTMLButtonElement) evento.stopPropagation();
+      const esBotonDelMinijuego = evento.target instanceof HTMLButtonElement && elemento.contains(evento.target);
+      if (esTeclaDeActivar && esBotonDelMinijuego) evento.stopPropagation();
     },
     { signal: contexto.senal },
   );
