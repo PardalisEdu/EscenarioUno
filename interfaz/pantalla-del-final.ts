@@ -1,6 +1,6 @@
 // La pantalla del final: aparece cuando la familia ya está comiendo el pozole.
 // Una foto de familia (la misma que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla enfrente,
-// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una, confeti y una voz que
+// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una (`estrellas-del-final.ts`), confeti y una voz que
 // felicita. Junto a las estrellas, el botón para jugar otra vez, que sale hasta que acaba la fiesta para que un
 // toque suelto no reinicie la aventura; abajo, las palabras en inglés que se aprendieron (`palabras-del-final.ts`).
 //
@@ -23,8 +23,9 @@ import {
   reiniciarAnimacion,
 } from './elementos.ts';
 import { ICONO_OTRA_VEZ } from './iconos.ts';
+import { contarEstrellas } from './estrellas-del-final.ts';
 import { crearPalabrasDelFinal } from './palabras-del-final.ts';
-import { callarLaInterfaz, decir, decirSeguido, tocarSonido } from './sonido.ts';
+import { callarLaInterfaz, decir, decirSeguido } from './sonido.ts';
 import { numeroEnEspanol } from '../minijuegos/comun/numeros.ts';
 
 export interface DatosDelFinal {
@@ -42,17 +43,6 @@ export interface PantallaDelFinal {
   destruir(): void;
 }
 
-/** Cada estrella aparece después de la anterior, para contarlas con la vista. */
-const PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS = 250;
-/** Con muchas estrellas se cuentan más rápido: la cuenta completa nunca pasa de este tiempo. */
-const DURACION_MAXIMA_DE_LA_CUENTA_EN_MILISEGUNDOS = 3000;
-/** Más estrellas que estas no caben en un renglón: el número grande dice el total. */
-const MAXIMO_DE_ESTRELLAS_DIBUJADAS = 15;
-/**
- * Junto a la foto (pantallas anchas o bajitas) hay menos ancho: con más estrellas que estas se acomodan en
- * dos renglones parejos, y no once arriba y una sola abajo. Debajo de la foto caben todas en uno.
- */
-const MAXIMO_DE_ESTRELLAS_EN_UN_RENGLON = 8;
 /** La tarjeta aparece con un fundido; la cuenta empieza cuando ya se ve. */
 const ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS = 900;
 /** El botón de jugar otra vez sale hasta que pasa la fiesta, y nunca antes de este tiempo. */
@@ -74,7 +64,6 @@ const DESVIO_MAXIMO_DEL_PAPELITO_EN_PIXELES = 160;
 const PORCENTAJE_COMPLETO = 100;
 /** El confeti cae y se quita: así no queda trabajando por siempre. */
 const DURACION_DEL_CONFETI_EN_MILISEGUNDOS = 4000;
-const VOLUMEN_DE_CADA_ESTRELLA = 0.45;
 const COLORES_DEL_CONFETI = ['#e8338b', '#fed449', '#17b5b0', '#5db648', '#f58220', '#8e4fc1'];
 /** Mamá con la olla, como en el comedor; con la flor si se la llevaron. */
 const MAMA_CON_FLOR = 'mama_olla_flor_1';
@@ -107,10 +96,6 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   otraVez.hidden = true;
   otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true, signal: cierre.signal });
   const palabras = crearPalabrasDelFinal(resto, datos.palabras, cierre.signal);
-  // Las fichas se acomodan cuando ya están en la página (hay que medirlas), otra vez cuando sale el número de
-  // estrellas (el renglón crece) y cada vez que cambia el tamaño de la ventana (un teléfono que se gira).
-  requestAnimationFrame(() => palabras?.ajustar());
-  addEventListener('resize', () => palabras?.ajustar(), { signal: cierre.signal });
 
   if (!prefiereMenosMovimiento()) {
     echarConfeti(pantalla);
@@ -118,7 +103,19 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   }
   despues(ESPERA_ANTES_DE_ACEPTAR_TOQUES_EN_MILISEGUNDOS, () => pantalla.classList.remove('final-quieta'));
 
-  const duracionDeLaCuenta = contarEstrellas(filaDeEstrellas, datos.estrellas, despues);
+  const cuenta = contarEstrellas(filaDeEstrellas, datos.estrellas, ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS, despues);
+  const duracionDeLaCuenta = cuenta.duracionEnMilisegundos;
+  // Las fichas se acomodan cuando ya están en la página (hay que medirlas), otra vez al terminar la cuenta y
+  // cada vez que cambia el tamaño de la ventana (un teléfono que se gira); las estrellas, antes que ellas.
+  requestAnimationFrame(() => palabras?.ajustar());
+  addEventListener(
+    'resize',
+    () => {
+      cuenta.acomodar();
+      palabras?.ajustar();
+    },
+    { signal: cierre.signal },
+  );
   despues(ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + duracionDeLaCuenta, () => {
     palabras?.ajustar();
     felicitar(datos.estrellas, () => palabras?.menear(despues), despues);
@@ -180,38 +177,6 @@ function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSig
   const mama = crearDibujoDePersonaje(flor ? MAMA_CON_FLOR : MAMA_SIN_FLOR, 'final-mama final-personaje-volteado', foto);
   // Si el dibujo de mamá con la flor faltara, sale con la olla de siempre: nunca una foto sin mamá.
   mama.addEventListener('error', () => (mama.src = direccionDePersonaje(MAMA_SIN_FLOR)), { once: true });
-}
-
-/**
- * Pone las estrellas una por una, cada una con su sonido, y al final el número grande.
- * Devuelve cuánto dura la cuenta, para que lo demás espere a que termine.
- */
-function contarEstrellas(fila: HTMLElement, total: number, despues: (ms: number, funcion: () => void) => void): number {
-  if (total <= 0) return 0;
-  const dibujadas = Math.min(total, MAXIMO_DE_ESTRELLAS_DIBUJADAS);
-  const pausa = Math.min(PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS, DURACION_MAXIMA_DE_LA_CUENTA_EN_MILISEGUNDOS / dibujadas);
-  // Van antes de la flor (si la hay): primero las estrellas, luego el número.
-  const renglon = crear('div', 'final-renglon-de-estrellas');
-  let porRenglonJuntoALaFoto = dibujadas;
-  if (dibujadas > MAXIMO_DE_ESTRELLAS_EN_UN_RENGLON) porRenglonJuntoALaFoto = Math.ceil(dibujadas / 2);
-  renglon.style.setProperty('--estrellas-dibujadas', String(dibujadas));
-  renglon.style.setProperty('--estrellas-junto-a-la-foto', String(porRenglonJuntoALaFoto));
-  const numero = crear('span', 'final-numero');
-  numero.textContent = String(total);
-  numero.hidden = true;
-  fila.prepend(renglon, numero);
-
-  for (let cual = 0; cual < dibujadas; cual++) {
-    despues(ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + cual * pausa, () => {
-      crearDibujoDeCosa('item_estrella', 'final-estrella', renglon);
-      tocarSonido('sfx_estrella', VOLUMEN_DE_CADA_ESTRELLA);
-    });
-  }
-  const duracion = dibujadas * pausa;
-  despues(ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + duracion, () => {
-    numero.hidden = false;
-  });
-  return duracion;
 }
 
 /**

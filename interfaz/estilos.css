@@ -1040,6 +1040,8 @@ body {
 }
 .final-estrellas {
   grid-area: estrellas;
+  /* Ocupa toda su celda: `estrellas-del-final.ts` mide su ancho para saber cuántas estrellas caben. */
+  justify-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1053,15 +1055,33 @@ body {
   min-height: 0;
 }
 .final-renglon-de-estrellas {
-  display: grid;
-  /* Las variables las pone `pantalla-del-final.ts`: debajo de la foto, todas en un renglón. */
-  grid-template-columns: repeat(var(--estrellas-dibujadas, 1), auto);
-  flex: 0 1 auto;
+  /* Los renglones los corta `estrellas-del-final.ts` con un salto, según cuántas caben. */
+  display: flex;
+  flex-wrap: wrap;
+  /* No se encoge: si algo no cupiera, empuja al número en vez de quedar debajo de él. */
+  flex: none;
   justify-content: center;
   gap: 2px;
-  min-width: 0;
+}
+/* Ocupa todo el ancho y nada de alto: lo que sigue empieza otro renglón. */
+.final-salto-de-renglon {
+  flex-basis: 100%;
+  height: 0;
+}
+/* Si ni en cuatro renglones caben de su tamaño, se achican lo justo (el lado lo calcula el código). */
+.final-estrellas-apretadas .final-estrella {
+  width: var(--lado-de-la-estrella);
+  height: var(--lado-de-la-estrella);
+}
+/* Las estrellas y el número están desde el principio, guardando su lugar, y salen uno por uno al contar.
+   Sin animación mientras esperan: así su brinco empieza justo cuando se enseñan. */
+.final-estrella.final-por-salir,
+.final-numero.final-por-salir {
+  visibility: hidden;
+  animation: none;
 }
 .final-estrella {
+  flex: none;
   width: clamp(30px, 7vh, 44px);
   height: clamp(30px, 7vh, 44px);
   animation: final-estrella 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
@@ -1072,9 +1092,6 @@ body {
   -webkit-text-stroke: 2px var(--tinta);
   paint-order: stroke fill;
   animation: final-estrella 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
-}
-.final-numero[hidden] {
-  display: none;
 }
 .final-flor {
   width: clamp(40px, 9vh, 56px);
@@ -1307,8 +1324,6 @@ body {
       'estrellas boton'
       'palabras palabras';
   }
-  /* Junto a la foto hay menos ancho: muchas estrellas van en dos renglones parejos. */
-  .final-renglon-de-estrellas { grid-template-columns: repeat(var(--estrellas-junto-a-la-foto, 1), auto); }
 }
 /* Ancha pero con altura de sobra: la foto de familia es la protagonista, grande a la izquierda. */
 @media (min-aspect-ratio: 3/2) and (min-height: 481px) {
