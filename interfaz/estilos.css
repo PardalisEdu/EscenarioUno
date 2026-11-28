@@ -423,7 +423,7 @@ body {
 }
 @keyframes girar-telefono {
   0%, 20% { transform: rotate(0); }
-  55%, 85% { transform: rotate(-90deg); }
+  55%, 85% { transform: rotate(90deg); }
   100% { transform: rotate(0); }
 }
 
@@ -846,6 +846,10 @@ body {
   gap: 10px;
   min-height: 48px;
   line-height: 1;
+}
+/* Sin estrellas ni flor el renglón queda vacío: no guarda lugar. */
+.final-estrellas:empty {
+  min-height: 0;
 }
 .final-renglon-de-estrellas {
   display: flex;
