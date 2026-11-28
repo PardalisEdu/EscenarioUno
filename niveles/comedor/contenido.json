@@ -14,13 +14,13 @@
     "sonidos": { "musica": "mus_fiesta" },
     "planos": {
       "plano_mesa": { "mira": "centro_comedor", "distancia": 12, "altura": 4, "giro": 0 },
-      "plano_entrada": { "mira": "centro_flor", "distancia": 10.5, "altura": 4.6, "giro": 10 },
-      "plano_primos": { "mira": "centro_primos", "distancia": 11, "altura": 4.6, "giro": 0 },
-      "plano_final": { "mira": "centro_comedor", "distancia": 12, "altura": 4, "giro": 0 },
-      "plano_foto": { "mira": "centro_comedor", "distancia": 11.6, "altura": 3.6, "giro": 0 },
-      "plano_flor": { "mira": "centro_flor", "distancia": 10.4, "altura": 5.0, "giro": 0 }
+      "plano_entrada": { "mira": "centro_comedor", "distancia": 10, "altura": 7.4, "giro": 12 },
+      "plano_primos": { "mira": "centro_comedor", "distancia": 10, "altura": 7.8, "giro": 0 },
+      "plano_final": { "mira": "centro_comedor", "distancia": 10.6, "altura": 7.8, "giro": 0 },
+      "plano_foto": { "mira": "centro_comedor", "distancia": 10, "altura": 7.2, "giro": 0 },
+      "plano_flor": { "mira": "centro_flor", "distancia": 7, "altura": 4.6, "giro": 8 }
     },
-    "fondo": "#3a2410"
+    "fondo": "#8fd1c0"
   },
   "cinematicas": {
     "final": {
@@ -397,7 +397,7 @@
           "texto": "Smile!",
           "trad": "¡Sonrían!",
           "en": "smile",
-          "es": "sonríe",
+          "es": "sonrían",
           "audio": "vo_bobby_smile",
           "con": "bobby_feliz",
           "reacciona": { "pardi": "pardi_feliz" }
