@@ -16,7 +16,7 @@
 //   { "precio": 5 }
 
 import type { Minijuego } from '../motor.ts';
-import { ponerCarta } from './cartas/carta.ts';
+import { acomodarLasDemas, ponerCarta } from './cartas/carta.ts';
 import { FORTUNAS } from './cartas/fortunas.ts';
 import { cancelarLaInvitacion, programarLaInvitacion, type Mesa } from './cartas/mesa.ts';
 import { crearVidente } from './cartas/vidente.ts';
@@ -78,9 +78,13 @@ function leerLasCartas(marco: Marco): Promise<LoQueSeVio | null> {
     mesa.seguir.addEventListener(
       'click',
       () => {
-        // Se apaga antes de la tarjeta del final: así no queda una segunda palomita detrás del velo.
+        // Se apaga antes de la tarjeta del final: así no queda una segunda palomita detrás del velo. `seTermino`
+        // detiene también la carta que se estuviera volteando, para que no hable encima de la tarjeta.
+        mesa.seTermino = true;
         mesa.seguir.disabled = true;
         mesa.seguir.classList.remove('mj-latir');
+        // La carta que estaba en grande regresa a su lugar: si no, se asomaría por un lado de la tarjeta del final.
+        acomodarLasDemas(mesa);
         cancelarLaInvitacion(mesa);
         terminar({ simbolos: mesa.simbolosVistos, palabras: mesa.palabrasVistas });
       },
@@ -125,6 +129,8 @@ function ponerLaMesa(marco: Marco): Mesa {
     palabrasVistas: [],
     turnoDeVoz: 0,
     invitacion: undefined,
+    volteandoUna: false,
+    seTermino: false,
   };
   const fortunasDeLaMesa = revolver(FORTUNAS).slice(0, CARTAS_EN_LA_MESA);
   fortunasDeLaMesa.forEach((fortuna, turno) => ponerCarta(mesa, mantel, fortuna, turno));

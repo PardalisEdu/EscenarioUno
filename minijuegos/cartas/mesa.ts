@@ -25,6 +25,13 @@ export interface Mesa {
   turnoDeVoz: number;
   /** El aviso que hará brincar una carta boca abajo, si hay uno pendiente. */
   invitacion: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Hay una carta en el suspenso del «veo, veo». Mientras tanto las otras no se voltean: si se pudiera, la
+   * primera se voltearía callada, sin que nadie oyera su fortuna ni su palabra en inglés.
+   */
+  volteandoUna: boolean;
+  /** Ya se tocó la palomita: nada de la mesa vuelve a moverse ni a hablar detrás de la tarjeta del final. */
+  seTermino: boolean;
 }
 
 /** Deja de esperar para invitar (alguien tocó algo, o ya se va a seguir). */
@@ -36,7 +43,7 @@ export function cancelarLaInvitacion(mesa: Mesa): void {
 /** Programa el brinquito de una carta boca abajo; se repite mientras nadie toque nada y queden cartas. */
 export function programarLaInvitacion(mesa: Mesa): void {
   cancelarLaInvitacion(mesa);
-  if (mesa.marco.senal.aborted) return;
+  if (mesa.marco.senal.aborted || mesa.seTermino) return;
   mesa.invitacion = setTimeout(() => {
     const bocaAbajo = mesa.cartas.filter((carta) => !carta.classList.contains(CLASE_DE_LA_CARTA_VOLTEADA));
     const elegida = bocaAbajo[Math.floor(mesa.marco.contexto.azar() * bocaAbajo.length)];
@@ -48,13 +55,14 @@ export function programarLaInvitacion(mesa: Mesa): void {
 
 /** Ya se oyó una fortuna completa: aparece la palomita para seguir. */
 export function habilitarLaPalomita(mesa: Mesa): void {
-  if (mesa.marco.senal.aborted) return;
+  if (mesa.marco.senal.aborted || mesa.seTermino) return;
   mesa.seguir.disabled = false;
   actualizarElLatido(mesa);
 }
 
 /** La palomita (si ya apareció) late cuando ya no quedan cartas por voltear: es hora de seguir. */
 export function actualizarElLatido(mesa: Mesa): void {
+  if (mesa.seTermino) return;
   const todasVolteadas = mesa.cartas.every((carta) => carta.classList.contains(CLASE_DE_LA_CARTA_VOLTEADA));
   mesa.seguir.classList.toggle('mj-latir', todasVolteadas && !mesa.seguir.disabled);
 }

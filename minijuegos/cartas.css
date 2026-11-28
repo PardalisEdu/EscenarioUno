@@ -74,6 +74,12 @@
 /* Al pasar el dedo (o llegar con el teclado), la carta se despega tantito del mantel. */
 .cartas-carta:not(.cartas-carta-volteada):hover,
 .cartas-carta:not(.cartas-carta-volteada):focus-visible { transform: translateZ(36px) rotateX(-10deg); }
+/* El anillo del foco sigue la forma de la carta: el botón es un rectángulo más grande que el dibujo y, con la
+   perspectiva, su `outline` quedaría chueco y corrido. Se dibuja con `box-shadow` en las caras (que no aplana el
+   giro 3D, a diferencia de `filter`), blanco y con el contorno café de los dibujos para verse sobre cualquier fondo. */
+/* `.mj` delante, para ganarle a la regla general del foco de comun/minijuegos.css. */
+.mj .cartas-carta:focus-visible { outline: none; }
+.mj .cartas-carta:focus-visible .cartas-cara { border-radius: 13% / 9.5%; box-shadow: 0 0 0 5px #fff, 0 0 0 10px var(--mj-tinta); }
 /* La carta elegida sube y se para de frente: gira hacia atrás lo mismo que el mantel está inclinado. */
 .cartas-carta-volteada { transform: translateZ(74px) rotateX(calc(var(--cartas-inclinacion) * -1)); }
 /* Mientras se dice su fortuna, se acerca todavía más y crece: es la carta que se está leyendo. */
