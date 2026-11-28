@@ -56,7 +56,7 @@ export const Rascadita: Minijuego = (contexto) => {
 
     const premio = sortearPremio(contexto.azar);
     const pantalla = armarLaPantalla(marco, premio);
-    void pantalla.tlacua.hablarMientras(marco.indicar(INDICACION, ['item_boleto']));
+    void pantalla.tlacua.hablarMientras(marco.indicar(INDICACION, ['item_boleto'], { clave: 'vo_tlacua_rasca_tu_boleto' }));
     const destapado = await rascar(marco, pantalla);
     if (!destapado) return;
 
@@ -67,8 +67,10 @@ export const Rascadita: Minijuego = (contexto) => {
     await mostrarResultado(marco, {
       estrellas: 0,
       cosas: [dibujoFinal],
-      palabras: [premio.enIngles],
+      // Sin `palabras`: Bobby acaba de nombrar el premio en inglés (decirElPremio) y repetirlo en la tarjeta
+      // sonaba a que el juego se trabó.
       frase: '¡Felicidades! ¡Es todo tuyo!',
+      claveDeLaFrase: 'vo_tlacua_es_todo_tuyo',
     });
     const otorgar = armarPremio({ loPropio: { premio: premio.nombre }, precio, estrellas: 0 });
     marco.terminar({ exito: true, otorgar });
