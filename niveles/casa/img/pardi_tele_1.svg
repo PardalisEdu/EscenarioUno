@@ -1,6 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <!-- cojín -->
-  <ellipse cx="80" cy="162" rx="70" ry="16" fill="#17b5b0" stroke="#572d09" stroke-width="5"/><path d="M24 163 Q80 176 136 163" fill="none" stroke="#8fdcd6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
   <!-- cola -->
   <path d="M49 148 C15 154 9 122 23 102" fill="none" stroke="#572d09" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="M49 148 C15 154 9 122 23 102" fill="none" stroke="#fed449" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M49 148 C15 154 9 122 23 102" fill="none" stroke="#572d09" stroke-width="12" stroke-dasharray="5 12" stroke-dashoffset="-13" stroke-linecap="butt"/><path d="M22.1 103.2 L23 102" fill="none" stroke="#572d09" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
   <!-- piernas -->
