@@ -14,7 +14,7 @@
     "planos": {
       "plano_mesa": { "mira": "centro_comedor", "distancia": 10.5, "altura": 3.4, "giro": 0 },
       "plano_entrada": { "mira": "mama_llega", "distancia": 9.5, "altura": 2.6, "giro": 10 },
-      "plano_primos": { "mira": "centro_primos", "distancia": 11, "altura": 1.8, "giro": -6 },
+      "plano_primos": { "mira": "centro_primos", "distancia": 12.5, "altura": 2.0, "giro": -6 },
       "plano_final": { "mira": "centro_comedor", "distancia": 13.5, "altura": 3.0, "giro": 0 },
       "plano_flor": { "mira": "frente_mama", "distancia": 10, "altura": 1.4, "giro": 12 }
     },
@@ -79,7 +79,7 @@
               "con": "pardi_flor",
               "reacciona": { "bobby": "bobby_feliz" }
             },
-            { "juntos": [{ "efecto": "magia" }, { "anima": "mama", "con": "mama_olla_flor", "repite": true }] },
+            { "juntos": [{ "sonido": "sfx_estrella" }, { "anima": "mama", "con": "mama_olla_flor", "repite": true }] },
             {
               "dice": "mama",
               "texto": "¡Ay, qué bonita! Me la pongo para cenar.",
