@@ -38,6 +38,12 @@ export function crearInterfaz(elemento: HTMLElement, juego: Juego): Interfaz {
   crearDibujoDeCosa('item_estrella', 'hud-pastilla-dibujo', estrellero);
   const estrellas = crear('span', 'hud-pastilla-numero', estrellero);
   const cuaderno = crearCuadernoDePalabras(derecha);
+  // Un botón tocado con el dedo o el ratón no se queda con el foco: si no, la barra espaciadora (que en el
+  // juego sigue el diálogo) también lo volvería a oprimir. Con teclado (`detail` 0) el foco se queda.
+  tablero.addEventListener('click', (evento) => {
+    const enfocado = document.activeElement;
+    if (evento.detail > 0 && enfocado instanceof HTMLElement && tablero.contains(enfocado)) enfocado.blur();
+  });
 
   let hayCinematica = false;
   let hayMinijuego = false;

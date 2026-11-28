@@ -301,8 +301,8 @@ body {
 /* Un circulito de papel pegado en la orilla del botón, con la listita o la casita. */
 .titulo-insignia {
   position: absolute;
-  right: -16%;
-  top: -16%;
+  right: -24%;
+  top: -24%;
   display: grid;
   place-items: center;
   width: 54%;
@@ -656,7 +656,8 @@ body {
 }
 .hud-palabras {
   box-sizing: border-box;
-  width: min(460px, 80vw);
+  width: fit-content;
+  max-width: min(460px, 80vw);
   max-height: 55vh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -672,9 +673,13 @@ body {
   display: none;
 }
 .hud-palabras-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+/* Dos fichas por renglón cuando hay muchas; con una sola, el panel es de su tamaño. */
+.hud-palabras-lista > .hud-ficha {
+  flex: 1 1 190px;
 }
 @keyframes hud-abrir {
   from { transform: scale(0.6); opacity: 0; }
