@@ -55,8 +55,10 @@ export const Tostadas: Minijuego = (contexto) => {
     const pago = await cobrar(marco, { precio, compra: 'item_tostadas', vendedor: VENDEDOR });
     if (!pago) return;
     const estrellas = contarEstrellas(tropiezos + tronadas);
-    const frase = tronadas === 0 ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
-    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase, palabras: ['crunchy'] });
+    const salieronEnteritas = tronadas === 0;
+    const frase = salieronEnteritas ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
+    const claveDeLaFrase = salieronEnteritas ? 'vo_pardi_tostadas_enteritas' : 'vo_pardi_ya_tenemos_las_tostadas';
+    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase, claveDeLaFrase, palabras: ['crunchy'] });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { tostadas: true }, precio, estrellas }) });
   }
 };

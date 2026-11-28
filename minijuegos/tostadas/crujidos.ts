@@ -42,9 +42,9 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDon
       void brinquito(bolsa.figura, marco.senal);
       hablarConDonArmando();
       if (cuantos === 1) {
-        void marco.decirEnDosIdiomas('¡Cronch! Se cuarteó una. Más despacito.', 'crunchy!');
+        void marco.decirEnDosIdiomas('¡Cronch! Se cuarteó una. Más despacito.', 'crunchy!', { claveEs: 'vo_armando_se_cuarteo', claveEn: 'vo_bobby_crunchy' });
       } else {
-        void marco.decir('¡Uy! Otra. Despacito, despacito.');
+        void marco.decir('¡Uy! Otra. Despacito, despacito.', 'es', 'vo_armando_otra');
       }
     },
     avisar() {
@@ -52,7 +52,7 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDon
       if (ahora - momentoDelUltimoAviso < RESPIRO_ENTRE_AVISOS_EN_MILISEGUNDOS) return;
       momentoDelUltimoAviso = ahora;
       hablarConDonArmando(DURACION_DE_DESPACITO_EN_MILISEGUNDOS);
-      void marco.decirEnDosIdiomas('¡Despacito!', 'slowly!');
+      void marco.decirEnDosIdiomas('¡Despacito!', 'slowly!', { claveEs: 'vo_armando_despacito', claveEn: 'vo_bobby_slowly' });
     },
     cuantos: () => cuantos,
   };

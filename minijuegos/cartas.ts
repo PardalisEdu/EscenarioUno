@@ -58,6 +58,7 @@ export const Cartas: Minijuego = (contexto) => {
       cosas: loQueSeVio.simbolos,
       palabras: loQueSeVio.palabras,
       frase: '¡Qué futuro tan bonito te espera!',
+      claveDeLaFrase: 'vo_lula_futuro_bonito',
     });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { fortuna: true }, precio, estrellas: 0 }) });
   }
@@ -69,7 +70,7 @@ export const Cartas: Minijuego = (contexto) => {
  */
 function leerLasCartas(marco: Marco): Promise<LoQueSeVio | null> {
   const mesa = ponerLaMesa(marco);
-  void mesa.lula.hablarMientras(marco.indicar(INDICACION, [DIBUJO_DEL_REVERSO])).then(() => {
+  void mesa.lula.hablarMientras(marco.indicar(INDICACION, [DIBUJO_DEL_REVERSO], { clave: 'vo_lula_toca_una_carta' })).then(() => {
     // Si nadie ha tocado una carta cuando acaba la indicación, una brincará pronto para invitar.
     if (mesa.turnoDeVoz === 0) programarLaInvitacion(mesa);
   });

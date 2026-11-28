@@ -92,7 +92,7 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
   bolsa.position.copy(LUGAR_DE_LA_BOLSA);
   bolsa.scale.setScalar(TAMANO_DE_LA_BOLSA);
   sobreLaMesa.figuras.add(bolsa);
-  puesto.indicar('Toca las verduras que están en la lista del mandado.', ['item_bolsa']);
+  puesto.indicar('Toca las verduras que están en la lista del mandado.', ['item_bolsa'], 'vo_tepo_toca_las_verduras');
 
   let faltanPorGuardar = VERDURAS_DE_LA_LISTA.length;
   let guardadas = 0;
@@ -110,7 +110,7 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
       toquesEquivocados += 1;
       void decirQueNo(enLaMesa.figura, marco.senal);
       marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
-      void puesto.hablarConTepo(`Eso es ${verdura.nombre}. No está en la lista.`);
+      void puesto.hablarConTepo(`Eso es ${verdura.nombre}. No está en la lista.`, `vo_tepo_no_esta_${nombreEnLaClave(verdura)}`);
       return;
     }
     void guardarEnLaBolsa(verdura, enLaMesa, enIngles);
@@ -122,7 +122,11 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
     faltanPorGuardar -= 1;
     // Cada verdura que se guarda suena una nota más arriba: se oye que la lista va avanzando.
     marco.sonar('sfx_pop', { tono: tonoDeLaRacha(guardadas) });
-    void voz.decirEnDosIdiomas(`¡${conMayusculaInicial(verdura.nombre)}!`, `${enIngles}!`);
+    // Pardi nombra lo que mete en la bolsa (quien juega es quien lo escoge) y Bobby lo repite en inglés.
+    void voz.decirEnDosIdiomas(`¡${conMayusculaInicial(verdura.nombre)}!`, `${enIngles}!`, {
+      claveEs: `vo_pardi_${nombreEnLaClave(verdura)}`,
+      claveEn: `vo_bobby_${enIngles}`,
+    });
 
     // Cada verdura tiene su lugar en la bolsa: se aparta ahora, antes del brinco, por si tocan otra mientras vuela.
     const lugarEnLaBolsa = LUGARES_DENTRO_DE_LA_BOLSA[guardadas % LUGARES_DENTRO_DE_LA_BOLSA.length]!; // el módulo lo deja en la lista
@@ -154,9 +158,14 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
   if (marco.senal.aborted) return toquesEquivocados;
   marco.sonar('sfx_bien');
   void brinquito(bolsa, marco.senal);
-  void puesto.hablarConTepo('¡Muy bien! Ya está todo lo de la lista.');
+  void puesto.hablarConTepo('¡Muy bien! Ya está todo lo de la lista.', 'vo_tepo_ya_esta_todo');
   await esperar(PAUSA_AL_COMPLETAR_LA_LISTA_EN_MILISEGUNDOS, marco.senal);
   return toquesEquivocados;
+}
+
+/** La verdura como va en la clave de una voz grabada: `item_chile_verde` → `chile_verde`. */
+function nombreEnLaClave(verdura: Verdura): string {
+  return verdura.clave.replace(/^item_/, '');
 }
 
 /**

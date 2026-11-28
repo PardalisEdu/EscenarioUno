@@ -54,7 +54,9 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
   let revisando = false;
   let tropiezos = 0;
   puesto.escena3d.alCambiarDeTamano(() => colocarPalomita(puesto, palomita, revisada));
-  marco.indicar('Busca la bolsa con menos tostadas rotas. Toca una bolsa para revisarla.', ['item_tostadas', 'item_tostada_rota2']);
+  marco.indicar('Busca la bolsa con menos tostadas rotas. Toca una bolsa para revisarla.', ['item_tostadas', 'item_tostada_rota2'], {
+    clave: 'vo_armando_busca_la_bolsa',
+  });
 
   return new Promise((terminar) => {
     for (const enElPuesto of puesto.bolsas) {
@@ -98,7 +100,7 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
         marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
         const frase = `¡Uy, esa trae ${cuantasRotas(laQueSeQuiere.bolsa.rotas())}! Cronch, cronch. Busca una con menos.`;
         puesto.hablarConDonArmando(duracionAlDecir(frase));
-        void marco.decir(frase);
+        void marco.decir(frase, 'es', `vo_armando_esa_trae_${laQueSeQuiere.bolsa.rotas()}`);
         return;
       }
       revisando = true;
@@ -107,7 +109,7 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       void brinquito(laQueSeQuiere.bolsa.figura, marco.senal);
       const frase = '¡Esa! No trae ninguna rota.';
       puesto.hablarConDonArmando(duracionAlDecir(frase));
-      void marco.decirEnDosIdiomas(frase, 'crunchy!');
+      void marco.decirEnDosIdiomas(frase, 'crunchy!', { claveEs: 'vo_armando_esa_no_trae_rotas', claveEn: 'vo_bobby_crunchy' });
       await esperar(PAUSA_AL_ESCOGER_BIEN_EN_MILISEGUNDOS, marco.senal);
       terminar({ elegida: laQueSeQuiere, tropiezos });
     }
@@ -136,11 +138,14 @@ async function moverLaCamara(puesto: Puesto, desde: Encuadre, hasta: Encuadre, s
   });
 }
 
-/** La voz cuenta las tostadas rotas de la bolsa mientras cada una brinca, y al final dice cuántas son. */
+/**
+ * Pardi cuenta las tostadas rotas de la bolsa mientras cada una brinca, y al final dice cuántas son: quien juega
+ * es quien revisa la bolsa.
+ */
 async function contarEnVozAlta(marco: Marco, enElPuesto: BolsaEnElPuesto): Promise<void> {
   const rotas = enElPuesto.bolsa.rotas();
   if (rotas === 0) {
-    await marco.decir('¡Esta no trae ninguna rota!');
+    await marco.decir('¡Esta no trae ninguna rota!', 'es', 'vo_pardi_ninguna_rota');
     return;
   }
   await enElPuesto.bolsa.contarRotas(async (cuantas) => {
@@ -148,9 +153,9 @@ async function contarEnVozAlta(marco: Marco, enElPuesto: BolsaEnElPuesto): Promi
     marco.sonar('sfx_crujido', { tono: tonoDeLaRacha(cuantas - 1) });
     const numero = numeroDeTostadas(cuantas);
     const conMayuscula = numero.charAt(0).toUpperCase() + numero.slice(1);
-    await Promise.race([marco.decir(`${conMayuscula}…`), esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS, marco.senal)]);
+    await Promise.race([marco.decir(`${conMayuscula}…`, 'es', `vo_pardi_rota_${cuantas}`), esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS, marco.senal)]);
   }, marco.senal);
-  void marco.decir(`Esta trae ${cuantasRotas(rotas)}.`);
+  void marco.decir(`Esta trae ${cuantasRotas(rotas)}.`, 'es', `vo_pardi_esta_trae_${rotas}`);
 }
 
 /** «trae dos rotas», o «no trae ninguna rota». */

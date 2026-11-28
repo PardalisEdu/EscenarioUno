@@ -100,7 +100,7 @@ export const Balero: Minijuego = (contexto) => {
 
     // La primera indicación es solo el primer paso; el segundo se dice cuando hace falta.
     const instruccion = `¡Ensarta el balero ${numeroEnEspanol(meta)} veces! Toca cuando pase por la luz.`;
-    void guajo.hablarMientras(marco.indicar(instruccion, ['item_balero', 'item_maiz']));
+    void guajo.hablarMientras(marco.indicar(instruccion, ['item_balero', 'item_maiz'], { clave: `vo_guajo_ensarta_${meta}_veces` }));
 
     const marcador: Marcador = {
       aciertos: 0,
@@ -159,7 +159,7 @@ export const Balero: Minijuego = (contexto) => {
 
     await esperar(PAUSA_ANTES_DEL_FINAL_EN_MILISEGUNDOS, marco.senal);
     const estrellas = contarEstrellas(marcador.fallos);
-    await mostrarResultado(marco, { estrellas, cosas: ['item_maiz'], frase: '¡Me ganaste! El maíz es tuyo.', palabras: ['corn'] });
+    await mostrarResultado(marco, { estrellas, cosas: ['item_maiz'], frase: '¡Me ganaste! El maíz es tuyo.', claveDeLaFrase: 'vo_guajo_me_ganaste', palabras: ['corn'] });
     // El maíz es regalo: por eso el precio es cero y no se descuenta dinero.
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { maiz: true }, precio: 0, estrellas }) });
   }

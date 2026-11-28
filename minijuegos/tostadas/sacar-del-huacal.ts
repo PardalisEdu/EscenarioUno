@@ -44,7 +44,7 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
   const crujidos = crearCrujidos(marco, elegida.bolsa, puesto.hablarConDonArmando);
   const vecinas = puesto.bolsas.filter((otra) => otra !== elegida && otra.lugar === 'huacal');
   const flecha = crearFlecha(puesto, elegida);
-  marco.indicar('Está apretadita. ¡Jálala para arriba, despacito!', ['item_bolsa']);
+  marco.indicar('Está apretadita. ¡Jálala para arriba, despacito!', ['item_bolsa'], { clave: 'vo_armando_jalala' });
 
   const fin = new AbortController();
   const senal = AbortSignal.any([marco.senal, fin.signal]);
@@ -144,7 +144,7 @@ function revisarRapidez(rapidez: number, crujidos: Crujidos): void {
 /** Ya libre, la bolsa brinca a la bolsa del mandado. */
 async function llevarALaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto): Promise<void> {
   marco.sonar('sfx_pop');
-  void marco.decir('¡Ya salió!');
+  void marco.decir('¡Ya salió!', 'es', 'vo_armando_ya_salio');
   const hasta = LUGAR_DE_LA_BOLSA_DEL_MANDADO.clone();
   hasta.y += ESPACIO_SOBRE_LA_MESA + ALTO_DE_LA_BOLSA;
   await brincarHasta(

@@ -18,6 +18,7 @@ import type { Marco } from '../comun/marco.ts';
 import { crearPersonaje } from '../comun/personaje.ts';
 import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
+import type { ClavesEnDosIdiomas } from './voz-en-dos-idiomas.ts';
 
 /** Lo que tarda en irse lo que había en la mesa. Debe coincidir con `verduleria-se-va` en el CSS. */
 const DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS = 320;
@@ -65,18 +66,19 @@ export interface Puesto {
   /**
    * Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo.
    * Si viene `decirloAsi`, Doña Tepo lo dice con esa función (ahora y al tocarla) en vez de decir `frase` de un
-   * jalón; `frase` sigue siendo lo que repite la franja.
+   * jalón; `frase` sigue siendo lo que repite la franja. `clave` es la de su voz grabada (`vo_tepo_…`).
    */
-  indicar(frase: string, dibujos: readonly string[], decirloAsi?: () => Promise<void>): void;
+  indicar(frase: string, dibujos: readonly string[], clave: string, decirloAsi?: () => Promise<void>): void;
   /** Doña Tepo da un brinquito (cuando se alegra o recibe algo). */
   brincarConTepo(): void;
   /**
    * Doña Tepo dice algo: brinca, pone su cara de hablar y se mece mientras dura la frase.
-   * La promesa termina cuando acaba de hablar.
+   * La promesa termina cuando acaba de hablar. `clave` es la de su voz grabada (`vo_tepo_…`): sin ella se oiría
+   * la voz del narrador.
    */
-  hablarConTepo(frase: string): Promise<void>;
+  hablarConTepo(frase: string, clave: string): Promise<void>;
   /** Doña Tepo dice la frase en español (con su cara de hablar) y luego el primo la repite en inglés. */
-  hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string): Promise<void>;
+  hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string, claves: ClavesEnDosIdiomas): Promise<void>;
   /**
    * Quita con suavidad lo que había sobre la mesa y entrega un espacio nuevo, vacío, para la fase siguiente.
    * `claseDeLaFase` es la clase de CSS que acomoda las cosas de HTML de esa fase.
@@ -103,6 +105,7 @@ export function armarPuesto(marco: Marco): Puesto {
   mesa3d.mundo.add(crearMantel());
 
   let ultimaIndicacion = '';
+  let claveDeLaUltimaIndicacion = '';
   let decirLaUltimaIndicacion: (() => Promise<void>) | undefined;
   let sobreLaMesa: SobreLaMesa | undefined;
 
@@ -119,17 +122,17 @@ export function armarPuesto(marco: Marco): Puesto {
     void personajeDeTepo.hablarMientras(Promise.all([voz, esperar(loQueTardaria, marco.senal)]));
   }
 
-  function hablarConTepo(frase: string): Promise<void> {
+  function hablarConTepo(frase: string, clave: string): Promise<void> {
     brincarConTepo();
-    const voz = marco.decir(frase);
+    const voz = marco.decir(frase, 'es', clave);
     moverLaBocaMientras(voz, frase);
     return voz;
   }
 
-  function hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string): Promise<void> {
+  function hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string, claves: ClavesEnDosIdiomas): Promise<void> {
     brincarConTepo();
     const empiezaElIngles = crearAviso<void>(marco.senal, undefined);
-    const todo = marco.decirEnDosIdiomas(enEspanol, enIngles, { alDecirIngles: () => empiezaElIngles.avisar() });
+    const todo = marco.decirEnDosIdiomas(enEspanol, enIngles, { ...claves, alDecirIngles: () => empiezaElIngles.avisar() });
     // Tepo solo habla el español: cierra la boca cuando empieza el inglés, o cuando todo termina si el inglés no se dijo.
     moverLaBocaMientras(Promise.race([empiezaElIngles.promesa, todo]), enEspanol);
     return todo;
@@ -143,7 +146,7 @@ export function armarPuesto(marco: Marco): Puesto {
         return;
       }
       if (ultimaIndicacion === '') return;
-      void hablarConTepo(ultimaIndicacion);
+      void hablarConTepo(ultimaIndicacion, claveDeLaUltimaIndicacion);
     },
     { signal: marco.senal },
   );
@@ -155,17 +158,18 @@ export function armarPuesto(marco: Marco): Puesto {
     brincarConTepo,
     hablarConTepo,
     hablarConTepoEnDosIdiomas,
-    indicar(frase, dibujos, decirloAsi) {
+    indicar(frase, dibujos, clave, decirloAsi) {
       if (marco.senal.aborted) return;
       ultimaIndicacion = frase;
+      claveDeLaUltimaIndicacion = clave;
       decirLaUltimaIndicacion = decirloAsi;
       if (decirloAsi !== undefined) {
-        void marco.indicar(frase, dibujos, { enVozAlta: false });
+        void marco.indicar(frase, dibujos, { enVozAlta: false, clave });
         void decirloAsi();
         return;
       }
       // Las indicaciones las da Doña Tepo: habla mientras la voz las dice.
-      moverLaBocaMientras(marco.indicar(frase, dibujos), frase);
+      moverLaBocaMientras(marco.indicar(frase, dibujos, { clave }), frase);
     },
     async cambiarLoDeLaMesa(claseDeLaFase) {
       if (sobreLaMesa !== undefined) {

@@ -57,7 +57,7 @@ export function atraparLosChiles(marco: Marco): Promise<number | null> {
   const fase = new AbortController();
   const partida = armarLaEscena(marco, fase.signal);
   // Sin dibujos en la franja: su lugar lo ocupan los contadores, que ya enseñan qué chiles hay que atrapar.
-  const indicacion = marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.');
+  const indicacion = marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.', [], { clave: 'vo_igu_atrapalos' });
   partida.voces.esperarA(indicacion);
   void partida.igu.hablarMientras(indicacion);
   void estornudar(partida, CHILES_DEL_PRIMER_ESTORNUDO, { sacudir: false });

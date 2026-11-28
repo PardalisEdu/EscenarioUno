@@ -12,7 +12,7 @@
 // Pagar una botana no da estrellas (el contador del mercado es para el mandado): la tarjeta del final es de premio.
 
 import type { Minijuego, ValorDeEstado } from '../motor.ts';
-import { cobrar, leerMonedas, type VendedorQueCobra } from './comun/cobro.ts';
+import { claveDeVoz, cobrar, leerMonedas, type VendedorQueCobra } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
 import { leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
@@ -41,6 +41,7 @@ export const Cobro: Minijuego = (contexto) => {
       estrellas: 0,
       cosas: [compra],
       frase: '¡Pagaste justo! ¡Provecho!',
+      claveDeLaFrase: claveDeVoz(vendedor, 'provecho'),
       palabras: palabra === undefined ? [] : [palabra],
     });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: leerLoQueOtorga(contexto.config), precio, estrellas: 0 }) });
