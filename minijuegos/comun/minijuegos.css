@@ -36,6 +36,10 @@
 .mj img { display: block; pointer-events: none; }
 .mj button { font: inherit; color: inherit; cursor: pointer; padding: 0; }
 .mj button:focus-visible { outline: 5px solid #fff; outline-offset: 3px; }
+/* Un texto que no se ve pero sí lee un lector de pantalla (por ejemplo, el nombre de una carta con su palabra en
+   inglés marcada con `lang="en"`, que un `aria-label` no puede llevar). */
+.mj-solo-para-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 
 /* --- La franja de arriba: qué hay que hacer, con dibujos --- */
 .mj-franja { display: flex; justify-content: center; padding: 12px 96px 0; min-height: 76px; }

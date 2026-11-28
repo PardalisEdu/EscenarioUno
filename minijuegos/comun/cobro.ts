@@ -7,6 +7,10 @@
 // La pantalla se ve con profundidad (todo con CSS, en comun/minijuegos.css): la charola y el monedero están
 // acostados como sobre una mesa, las monedas tienen canto y vuelan dando vueltas de un lado al otro.
 // Cada moneda tiene su hueco en el monedero: al irse deja el hueco marcado y, si regresa, vuelve a ese mismo.
+//
+// Con teclado o lector de pantalla: el monedero y la charola son grupos con nombre, cada moneda dice dónde está
+// («Moneda de dos» o «Quitar la moneda de dos») y, al poner una en la charola, el foco pasa a la siguiente del
+// monedero. Así, apretar Enter varias veces sigue pagando en vez de regresar la moneda que se acaba de poner.
 
 import type { Marco } from './marco.ts';
 import { conMayusculaInicial } from './mayuscula-inicial.ts';
@@ -121,12 +125,16 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
     vendedor = crearPersonaje(contexto, { reposo: porCobrar.vendedor.reposo, gesto: porCobrar.vendedor.habla }, 'mj-cobro-vendedor', mostrador);
   }
   const charola = crear('div', 'mj-charola', mostrador);
+  charola.setAttribute('role', 'group');
+  charola.setAttribute('aria-label', 'La charola');
   const monedasEnLaCharola = crear('div', 'mj-charola-monedas', charola);
   const cuenta = crear('div', 'mj-cuenta', charola);
   cuenta.textContent = '$0';
 
   // Abajo: el monedero, con un hueco para cada moneda.
   const monedero = crear('div', 'mj-monedero', pantalla);
+  monedero.setAttribute('role', 'group');
+  monedero.setAttribute('aria-label', 'Tu monedero');
 
   let total = 0;
   let yaSePago = false;
@@ -143,7 +151,9 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       const hueco = crear('div', 'mj-moneda-hueco', monedero);
       const moneda = crear('button', 'mj-moneda', hueco);
       moneda.type = 'button';
-      moneda.setAttribute('aria-label', `Moneda de ${numeroEnEspanol(valor)}`);
+      const nombreEnElMonedero = `Moneda de ${numeroEnEspanol(valor)}`;
+      const nombreEnLaCharola = `Quitar la moneda de ${numeroEnEspanol(valor)}`;
+      moneda.setAttribute('aria-label', nombreEnElMonedero);
       moneda.classList.add(valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA ? 'mj-moneda-dorada' : 'mj-moneda-plateada');
       const dibujo = crearImagen(contexto, `item_moneda${valor}`, 'mj-moneda-dibujo', moneda);
 
@@ -152,8 +162,10 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
         const salida = dibujo.getBoundingClientRect();
         // Al mover un botón de lugar el navegador le quita el foco; quien juega con teclado lo perdería en cada moneda.
         const teniaElFoco = document.activeElement === moneda;
+        const vaALaCharola = lugarNuevo === monedasEnLaCharola;
         lugarNuevo.append(moneda);
-        if (teniaElFoco) moneda.focus({ preventScroll: true });
+        moneda.setAttribute('aria-label', vaALaCharola ? nombreEnLaCharola : nombreEnElMonedero);
+        if (teniaElFoco) enfocarDespuesDeMudar(moneda, hueco, vaALaCharola);
         void volarDandoVueltas(
           {
             dibujo,
@@ -201,6 +213,18 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
         },
         { signal: marco.senal },
       );
+    }
+
+    /**
+     * Al poner una moneda en la charola, el foco pasa a la siguiente que siga en el monedero (dando la vuelta al
+     * llegar al final); si ya no queda ninguna, se queda en la que se movió. Al regresarla, se queda con ella.
+     */
+    function enfocarDespuesDeMudar(moneda: HTMLButtonElement, suHueco: Element, fueALaCharola: boolean): void {
+      const huecos = [...monedero.children];
+      const desde = huecos.indexOf(suHueco);
+      const enOrden = [...huecos.slice(desde + 1), ...huecos.slice(0, desde)];
+      const siguiente = fueALaCharola ? enOrden.map((hueco) => hueco.querySelector<HTMLButtonElement>('.mj-moneda')).find((otra) => otra !== null) : null;
+      (siguiente ?? moneda).focus({ preventScroll: true });
     }
 
     async function celebrarElPago(): Promise<void> {

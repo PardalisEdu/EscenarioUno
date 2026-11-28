@@ -66,6 +66,11 @@ export interface BolsaEnElPuesto {
   readonly aro: Vector3;
   /** El botón invisible que la cubre: con él se toca, se enfoca con el teclado y la nombra un lector de pantalla. */
   readonly boton: HTMLButtonElement;
+  /**
+   * Cómo la nombra un lector de pantalla («Bolsa colgada 2», «Bolsa del huacal 1»): cada una distinta, para saber
+   * cuál se revisó. Nunca se escribe en pantalla.
+   */
+  readonly nombre: string;
   /** Qué tan chueca cuelga (en radianes; positivo, el fondo hacia la derecha) y qué tan rápido cambia. */
   angulo: number;
   velocidadAngular: number;
@@ -104,15 +109,19 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
 
   const lugares = lugaresDeLasBolsas();
   const bolsas = revolver(ROTAS_DE_CADA_BOLSA).map((rotas, indice) => {
-    const { lugar, aro } = lugares[indice]!; // hay tantos lugares como bolsas
-    return ponerBolsa(escena3d, capa, { rotas, lugar, aro });
+    const { lugar, aro, nombre } = lugares[indice]!; // hay tantos lugares como bolsas
+    return ponerBolsa(escena3d, capa, { rotas, lugar, aro, nombre });
   });
   mecerLasColgadas(escena3d, bolsas);
   return { escena3d, capa, bolsas, bolsaDelMandado, hablarConDonArmando: donArmando.hablar };
 }
 
 /** Coloca una bolsa en la escena, en su lugar, con su botón encima. */
-function ponerBolsa(escena3d: Escena3D, capa: HTMLElement, datos: { rotas: number; lugar: LugarDeLaBolsa; aro: Vector3 }): BolsaEnElPuesto {
+function ponerBolsa(
+  escena3d: Escena3D,
+  capa: HTMLElement,
+  datos: { rotas: number; lugar: LugarDeLaBolsa; aro: Vector3; nombre: string },
+): BolsaEnElPuesto {
   const bolsa = crearBolsaDeTostadas(datos.rotas);
   bolsa.figura.position.copy(datos.aro);
   escena3d.mundo.add(bolsa.figura);
@@ -121,18 +130,24 @@ function ponerBolsa(escena3d: Escena3D, capa: HTMLElement, datos: { rotas: numbe
   }
   const boton = crear('button', 'tostadas-bolsa', capa);
   boton.type = 'button';
-  boton.setAttribute('aria-label', 'Bolsa de tostadas');
+  boton.setAttribute('aria-label', datos.nombre);
   const centro = datos.aro.clone();
   centro.y -= CENTRO_DEL_CUERPO;
   ponerEncima(escena3d, boton, { centro, ancho: ANCHO_DE_LA_BOLSA, alto: ALTO_DEL_CUERPO });
-  return { bolsa, lugar: datos.lugar, aro: datos.aro, boton, angulo: 0, velocidadAngular: 0, tomada: false };
+  return { bolsa, lugar: datos.lugar, aro: datos.aro, boton, nombre: datos.nombre, angulo: 0, velocidadAngular: 0, tomada: false };
 }
 
-function lugaresDeLasBolsas(): { lugar: LugarDeLaBolsa; aro: Vector3 }[] {
-  const colgadas = X_DE_LAS_BOLSAS_COLGADAS.map((x) => ({ lugar: 'colgada' as const, aro: new Vector3(x, ALTURA_DE_LOS_AROS_COLGADOS, 0) }));
-  const enElHuacal = [-1, 0, 1].map((lado) => ({
+/** Los seis lugares, de izquierda a derecha en cada parte del puesto, con el nombre que oye un lector de pantalla. */
+function lugaresDeLasBolsas(): { lugar: LugarDeLaBolsa; aro: Vector3; nombre: string }[] {
+  const colgadas = X_DE_LAS_BOLSAS_COLGADAS.map((x, indice) => ({
+    lugar: 'colgada' as const,
+    aro: new Vector3(x, ALTURA_DE_LOS_AROS_COLGADOS, 0),
+    nombre: `Bolsa colgada ${indice + 1}`,
+  }));
+  const enElHuacal = [-1, 0, 1].map((lado, indice) => ({
     lugar: 'huacal' as const,
     aro: new Vector3(X_DEL_HUACAL + lado * SEPARACION_EN_EL_HUACAL, FONDO_DE_LAS_BOLSAS_DEL_HUACAL + ALTO_DE_LA_BOLSA, 0),
+    nombre: `Bolsa del huacal ${indice + 1}`,
   }));
   return [...colgadas, ...enElHuacal];
 }
