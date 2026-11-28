@@ -1,8 +1,9 @@
 // La pantalla del final: aparece cuando la familia ya está comiendo el pozole.
 // Una foto de familia (la misma que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla enfrente,
-// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una (`estrellas-del-final.ts`), confeti y una voz que
-// felicita. Junto a las estrellas, el botón para jugar otra vez, que sale hasta que acaba la fiesta para que un
-// toque suelto no reinicie la aventura; abajo, las palabras en inglés que se aprendieron (`palabras-del-final.ts`).
+// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una (`estrellas-del-final.ts`),
+// confeti y una voz que felicita. Junto a las estrellas, el botón para jugar otra vez, que sale hasta que acaba la
+// fiesta para que un toque suelto no reinicie la aventura; abajo, las palabras en inglés que se aprendieron
+// (`palabras-del-final.ts`).
 //
 // El comedor termina con un destello de cámara justo antes de llegar aquí: por eso la pantalla entra desde
 // blanco y la foto es una foto instantánea que se va revelando, de clarita y sepia a todo color. Si no hubo
