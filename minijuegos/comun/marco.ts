@@ -44,8 +44,10 @@ export interface Marco {
    * Muestra en la franja de arriba qué hay que hacer: unos dibujos (claves de assets) y lo dice en voz alta.
    * El texto no se escribe en pantalla: solo se oye. Tocar la franja lo vuelve a decir. La promesa termina
    * cuando acaba de decirlo (sirve, por ejemplo, para que un personaje hable mientras tanto).
+   * Con `{ enVozAlta: false }` solo cambia la franja: es para quien dice la indicación a su manera (por ejemplo,
+   * en partes, enseñando un botón con cada parte). Tocar la franja la dice completa.
    */
-  indicar(frase: string, dibujos?: readonly string[]): Promise<void>;
+  indicar(frase: string, dibujos?: readonly string[], opciones?: { readonly enVozAlta?: boolean }): Promise<void>;
   /** Toca un sonido corto de los assets del nivel; `opciones` lo hace más agudo o más bajito. */
   sonar(clave: string, opciones?: OpcionesDeSonido): void;
   /**
@@ -107,6 +109,22 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   salir.setAttribute('aria-label', 'Salir');
   salir.addEventListener('click', () => terminar({ exito: false }), { signal: contexto.senal });
 
+  // Enter y Espacio sobre un botón del minijuego son para ese botón. Sin esto, los controles del motor (que
+  // escuchan en `window` para hablar con quien está cerca) le quitan la tecla con `preventDefault` y el botón
+  // nunca se activa: con teclado no se podría pagar ni tocar la palomita.
+  // Se detiene en `document` y no en el minijuego: así la tecla todavía llega a los minijuegos que la escuchan
+  // en `document` con un botón enfocado (subir la bolsa del huacal con Espacio, lanzar el balero), y solo deja de
+  // llegar a `window`, que está después.
+  document.addEventListener(
+    'keydown',
+    (evento) => {
+      const esTeclaDeActivar = evento.key === 'Enter' || evento.key === ' ';
+      const esBotonDelMinijuego = evento.target instanceof HTMLButtonElement && elemento.contains(evento.target);
+      if (esTeclaDeActivar && esBotonDelMinijuego) evento.stopPropagation();
+    },
+    { signal: contexto.senal },
+  );
+
   // Si el motor cierra el minijuego (por ejemplo, al destruir el juego), se termina sin premio.
   contexto.senal.addEventListener('abort', () => terminar({ exito: false }), { once: true });
 
@@ -148,7 +166,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       opciones.alDecirIngles?.();
       await decir(enIngles, 'en', opciones.claveEn);
     },
-    indicar(frase, dibujos = []) {
+    indicar(frase, dibujos = [], opciones = {}) {
       ultimaIndicacion = frase;
       dibujosDeLaFranja.replaceChildren();
       for (const clave of dibujos) {
@@ -156,6 +174,7 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       }
       crearImagen(contexto, 'item_bocina', 'mj-franja-bocina', dibujosDeLaFranja);
       franja.classList.toggle('mj-franja-vacia', dibujos.length === 0);
+      if (opciones.enVozAlta === false) return Promise.resolve();
       return decir(frase);
     },
     sonar(clave, opciones) {

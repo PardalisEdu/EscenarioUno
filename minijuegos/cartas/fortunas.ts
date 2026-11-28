@@ -9,6 +9,8 @@ export interface Fortuna {
   readonly frase: string;
   /** El símbolo en inglés, para Bobby. */
   readonly enIngles: string;
+  /** Cómo se llama la carta en español. No se dice ni se escribe: es el nombre que oye un lector de pantalla. */
+  readonly nombre: string;
   /** Las claves de los audios grabados: la fortuna de Madame Lula y la palabra de Bobby. */
   readonly clave: string;
   readonly claveEnIngles: string;
@@ -19,6 +21,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'carta_sol',
     frase: 'Uuuh... veo un sol enorme: ¡hoy va a ser un día brillante!',
     enIngles: 'sun!',
+    nombre: 'Carta del sol',
     clave: 'vo_lula_fortuna_sol',
     claveEnIngles: 'vo_bobby_sun',
   },
@@ -26,6 +29,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'item_estrella',
     frase: 'Uuuh... veo que hoy vas a brillar como una estrellita.',
     enIngles: 'star!',
+    nombre: 'Carta de la estrella',
     clave: 'vo_lula_fortuna_estrella',
     claveEnIngles: 'vo_bobby_star',
   },
@@ -33,6 +37,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'carta_corazon',
     frase: 'Uuuh... veo un abrazo gigante de tu mamá.',
     enIngles: 'heart!',
+    nombre: 'Carta del corazón',
     clave: 'vo_lula_fortuna_corazon',
     claveEnIngles: 'vo_bobby_heart',
   },
@@ -40,6 +45,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'carta_trebol',
     frase: 'Uuuh... ¡un trébol de cuatro hojas! Qué buena suerte.',
     enIngles: 'clover!',
+    nombre: 'Carta del trébol',
     clave: 'vo_lula_fortuna_trebol',
     claveEnIngles: 'vo_bobby_clover',
   },
@@ -47,6 +53,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'carta_arcoiris',
     frase: 'Uuuh... veo muchos colores: algo muy bonito te espera.',
     enIngles: 'rainbow!',
+    nombre: 'Carta del arcoíris',
     clave: 'vo_lula_fortuna_arcoiris',
     claveEnIngles: 'vo_bobby_rainbow',
   },
@@ -54,6 +61,7 @@ export const FORTUNAS: readonly Fortuna[] = [
     dibujo: 'item_pozole',
     frase: 'Uuuh... veo una olla humeante: ¡hoy hay pozole!',
     enIngles: 'soup!',
+    nombre: 'Carta del pozole',
     clave: 'vo_lula_fortuna_pozole',
     claveEnIngles: 'vo_bobby_soup',
   },

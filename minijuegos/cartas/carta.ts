@@ -4,9 +4,12 @@
 //   2. Se voltea, se acerca en grande y suelta destellos.
 //   3. Madame Lula dice la fortuna, todavía viendo, y luego Bobby dice el símbolo en inglés, brincando.
 // Tocar otra vez una carta volteada repite su fortuna. Si se toca otra carta a media fortuna, la nueva toma la
-// palabra y la anterior se acomoda en su lugar.
+// palabra y la anterior se acomoda en su lugar: su fortuna ya se estaba oyendo.
+// Durante el suspenso, en cambio, las otras cartas solo brincan tantito y no se voltean: así ninguna carta queda
+// boca arriba sin que se haya dicho su fortuna.
+// Cuando ya se tocó la palomita para seguir, la carta que se estuviera volteando se queda quieta y callada.
 
-import { crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
 import { lanzarDestellos } from './destellos.ts';
 import type { Fortuna } from './fortunas.ts';
 import { cancelarLaInvitacion, estaVolteada, marcarComoVolteada, programarLaInvitacion, actualizarElLatido, habilitarLaPalomita, type Mesa } from './mesa.ts';
@@ -21,6 +24,7 @@ const TIEMPO_MINIMO_DE_LA_FORTUNA_EN_MILISEGUNDOS = 1400;
 const CLASE_DEL_LUGAR_EN_SUSPENSO = 'cartas-carta-por-voltear';
 const CLASE_DE_LA_CARTA_QUE_HABLA = 'cartas-carta-hablando';
 const CLASE_DE_BOBBY_QUE_BRINCA = 'cartas-bobby-brinca';
+const CLASE_DE_LA_CARTA_QUE_INVITA = 'cartas-carta-invita';
 
 /**
  * Pone una carta boca abajo en el mantel. `turno` es en qué lugar la reparte Madame Lula (0 = la primera):
@@ -45,7 +49,7 @@ export function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna, tu
       // Una animación de una sola vez se quita al acabar: si se quedara, volvería a empezar cuando otra
       // (el bamboleo, por ejemplo) se le pusiera y se le quitara.
       if (evento.animationName === 'cartas-repartir') carta.classList.add('cartas-carta-repartida');
-      if (evento.animationName === 'cartas-invita') carta.classList.remove('cartas-carta-invita');
+      if (evento.animationName === 'cartas-invita') carta.classList.remove(CLASE_DE_LA_CARTA_QUE_INVITA);
     },
     { signal: marco.senal },
   );
@@ -53,8 +57,14 @@ export function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna, tu
   carta.addEventListener(
     'click',
     () => {
+      if (mesa.seTermino) return;
       cancelarLaInvitacion(mesa);
       if (lugar.classList.contains(CLASE_DEL_LUGAR_EN_SUSPENSO)) return; // ya se está volteando
+      if (mesa.volteandoUna) {
+        // Otra carta está en su suspenso: esta solo brinca, para que se note que sí se tocó.
+        animar(carta, CLASE_DE_LA_CARTA_QUE_INVITA);
+        return;
+      }
       if (estaVolteada(carta)) {
         void decirLaFortuna(mesa, carta, fortuna);
         return;
@@ -70,6 +80,7 @@ async function voltearConSuspenso(mesa: Mesa, lugar: HTMLElement, carta: HTMLBut
   mesa.turnoDeVoz += 1;
   const miTurno = mesa.turnoDeVoz;
   acomodarLasDemas(mesa);
+  mesa.volteandoUna = true;
   lugar.classList.add(CLASE_DEL_LUGAR_EN_SUSPENSO);
   await mesa.vidente.verMientras(
     Promise.all([
@@ -78,12 +89,13 @@ async function voltearConSuspenso(mesa: Mesa, lugar: HTMLElement, carta: HTMLBut
     ]),
   );
   lugar.classList.remove(CLASE_DEL_LUGAR_EN_SUSPENSO);
-  if (marco.senal.aborted) return;
+  mesa.volteandoUna = false;
+  if (marco.senal.aborted || mesa.seTermino) return;
 
-  // Se voltea aunque otra carta haya tomado la palabra: ya la habían tocado. Solo su fortuna se calla.
+  // Se voltea aunque otra carta haya tomado la palabra (tocando una ya volteada): ya la habían tocado.
   marcarComoVolteada(carta);
   lugar.classList.add('cartas-lugar-con-carta-levantada');
-  carta.setAttribute('aria-label', fortuna.enIngles);
+  nombrarLaCarta(carta, fortuna);
   mesa.simbolosVistos.push(fortuna.dibujo);
   mesa.palabrasVistas.push(fortuna.enIngles);
   marco.sonarVariado('sfx_carta');
@@ -110,18 +122,31 @@ async function decirLaFortuna(mesa: Mesa, carta: HTMLButtonElement, fortuna: For
     ]),
   );
   habilitarLaPalomita(mesa);
-  if (miTurno !== mesa.turnoDeVoz || marco.senal.aborted) return;
+  if (miTurno !== mesa.turnoDeVoz || marco.senal.aborted || mesa.seTermino) return;
 
   mesa.bobby.elemento.classList.add(CLASE_DE_BOBBY_QUE_BRINCA);
   await mesa.bobby.hablarMientras(marco.decir(fortuna.enIngles, 'en', fortuna.claveEnIngles));
   mesa.bobby.elemento.classList.remove(CLASE_DE_BOBBY_QUE_BRINCA);
-  if (miTurno !== mesa.turnoDeVoz || marco.senal.aborted) return;
+  if (miTurno !== mesa.turnoDeVoz || marco.senal.aborted || mesa.seTermino) return;
 
   carta.classList.remove(CLASE_DE_LA_CARTA_QUE_HABLA);
   programarLaInvitacion(mesa);
 }
 
+/**
+ * El nombre de la carta volteada para un lector de pantalla: en español y, con su idioma marcado para que se
+ * pronuncie bien, la palabra en inglés que dice Bobby («Carta del sol, sun»). Va en un texto que no se ve.
+ */
+function nombrarLaCarta(carta: HTMLButtonElement, fortuna: Fortuna): void {
+  carta.removeAttribute('aria-label');
+  const nombre = crear('span', 'mj-solo-para-lectores', carta);
+  nombre.append(`${fortuna.nombre}, `);
+  const enIngles = crear('span', '', nombre);
+  enIngles.lang = 'en';
+  enIngles.textContent = fortuna.enIngles.replace(/!$/, '');
+}
+
 /** Solo una carta en grande a la vez: la que hablaba antes se acomoda en su lugar. */
-function acomodarLasDemas(mesa: Mesa): void {
+export function acomodarLasDemas(mesa: Mesa): void {
   for (const otra of mesa.cartas) otra.classList.remove(CLASE_DE_LA_CARTA_QUE_HABLA);
 }

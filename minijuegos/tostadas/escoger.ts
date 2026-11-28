@@ -76,6 +76,8 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       await contarEnVozAlta(marco, enElPuesto);
       if (marco.senal.aborted) return;
       enElPuesto.bolsa.ponerEtiqueta(enElPuesto.bolsa.rotas());
+      // La etiqueta que se ve con el número también la oye un lector de pantalla.
+      enElPuesto.boton.setAttribute('aria-label', `${enElPuesto.nombre}: ${loQueTrae(enElPuesto.bolsa.rotas())}`);
       void brinquito(enElPuesto.bolsa.figura, marco.senal);
       await esperar(PAUSA_DE_CERCA_EN_MILISEGUNDOS * 2, marco.senal);
       await moverLaCamara(puesto, deCerca, ENCUADRE_DEL_PUESTO, marco.senal);
@@ -149,6 +151,12 @@ async function contarEnVozAlta(marco: Marco, enElPuesto: BolsaEnElPuesto): Promi
     await Promise.race([marco.decir(`${conMayuscula}…`), esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS, marco.senal)]);
   }, marco.senal);
   void marco.decir(`Esta trae ${cuantasRotas(rotas)}.`);
+}
+
+/** «trae dos rotas», o «no trae ninguna rota». */
+function loQueTrae(rotas: number): string {
+  if (rotas === 0) return 'no trae ninguna rota';
+  return `trae ${cuantasRotas(rotas)}`;
 }
 
 /** «una rota», «dos rotas»… En femenino, porque son tostadas. */

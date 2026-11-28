@@ -1,5 +1,5 @@
 // La pantalla del boleto de la «Rascadita»: Don Tlacua a la izquierda, el boleto grande en medio, la tabla de
-// premios a la derecha y Bobby, de papel, asomado en la esquina de abajo.
+// premios a la derecha y Bobby, de papel, junto a Don Tlacua.
 //
 // Don Tlacua y Bobby son personajes vivos (comun/personaje.ts): respiran mientras esperan y ponen su cara de
 // hablar cuando les toca decir algo (rascadita/voces.ts).
@@ -32,8 +32,11 @@ export function armarLaPantalla(marco: Marco, premio: Premio): PantallaDelBoleto
   const escena = crear('div', 'rascadita-escena', marco.area);
   // Cada personaje va dentro de su «lugar», que es el que respira: así respirar no le gana a los brincos
   // ni al mecerse al hablar, que se le ponen a la imagen.
-  // Bobby se para delante de la cola de Don Tlacua, en el mismo grupo: así nunca le tapa la cara ni las patas.
+  // Bobby se para a la izquierda de Don Tlacua, en el mismo grupo y delante de la punta de su cola: así nunca le
+  // tapa la cara ni las patas. Va primero para quedar a la izquierda.
   const personajes = crear('div', 'rascadita-personajes', escena);
+  const lugarDeBobby = crear('div', 'rascadita-bobby-lugar', personajes);
+  const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'rascadita-bobby', lugarDeBobby);
   const lugarDeTlacua = crear('div', 'rascadita-tlacua-lugar', personajes);
   const tlacua = crearPersonaje(marco.contexto, { reposo: 'spr_tlacua', gesto: 'tlacua_habla' }, 'rascadita-tlacua', lugarDeTlacua);
 
@@ -51,9 +54,6 @@ export function armarLaPantalla(marco: Marco, premio: Premio): PantallaDelBoleto
   ladearConElDedo(marco, escena, boleto);
 
   const tabla = crearTablaDePremios(marco, escena);
-
-  const lugarDeBobby = crear('div', 'rascadita-bobby-lugar', personajes);
-  const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'rascadita-bobby', lugarDeBobby);
 
   return {
     escena,

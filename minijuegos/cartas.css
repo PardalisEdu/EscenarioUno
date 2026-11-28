@@ -12,12 +12,14 @@
 /* Mientras ve el futuro (cartas/vidente.ts), con los ojos cerrados, se mece despacito de lado a lado. */
 .cartas-lula-viendo { animation: cartas-adivina 1.6s ease-in-out infinite; }
 
-/* Bobby, de papel, abajo a la derecha: solo habla para decir el símbolo en inglés, y brinca al decirlo. */
+/* Bobby, de papel, a la derecha y parado en el mismo piso que Madame Lula, debajo de la palomita (comparten la
+   tercera columna). Se voltea para mirar las cartas: los dibujos miran a la derecha. Solo habla para decir el
+   símbolo en inglés, y brinca al decirlo. */
 .cartas-bobby-lugar {
-  position: absolute; right: 1.5cqw; bottom: 0; z-index: 2; pointer-events: none;
-  transform-origin: 50% 100%; animation: cartas-respira 3s 0.8s ease-in-out infinite;
+  grid-column: 3; grid-row: 1; align-self: end; justify-self: center; pointer-events: none;
+  transform: scaleX(-1); transform-origin: 50% 100%; animation: cartas-respira 3s 0.8s ease-in-out infinite;
 }
-.cartas-bobby { display: block; height: 22cqh; width: auto; transform-origin: 50% 100%; }
+.cartas-bobby { display: block; height: min(var(--mj-altura-del-primo), 15cqw); width: auto; transform-origin: 50% 100%; }
 .cartas-bobby-brinca { animation: cartas-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* La mesa, mirada un poco desde arriba: el mantel está acostado (`rotate: x`) y `perspective`, en la escena,
@@ -74,6 +76,12 @@
 /* Al pasar el dedo (o llegar con el teclado), la carta se despega tantito del mantel. */
 .cartas-carta:not(.cartas-carta-volteada):hover,
 .cartas-carta:not(.cartas-carta-volteada):focus-visible { transform: translateZ(36px) rotateX(-10deg); }
+/* El anillo del foco sigue la forma de la carta: el botón es un rectángulo más grande que el dibujo y, con la
+   perspectiva, su `outline` quedaría chueco y corrido. Se dibuja con `box-shadow` en las caras (que no aplana el
+   giro 3D, a diferencia de `filter`), blanco y con el contorno café de los dibujos para verse sobre cualquier fondo. */
+/* `.mj` delante, para ganarle a la regla general del foco de comun/minijuegos.css. */
+.mj .cartas-carta:focus-visible { outline: none; }
+.mj .cartas-carta:focus-visible .cartas-cara { border-radius: 13% / 9.5%; box-shadow: 0 0 0 5px #fff, 0 0 0 10px var(--mj-tinta); }
 /* La carta elegida sube y se para de frente: gira hacia atrás lo mismo que el mantel está inclinado. */
 .cartas-carta-volteada { transform: translateZ(74px) rotateX(calc(var(--cartas-inclinacion) * -1)); }
 /* Mientras se dice su fortuna, se acerca todavía más y crece: es la carta que se está leyendo. */
@@ -106,8 +114,9 @@
   animation: cartas-destello 0.8s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
 }
 
-/* La palomita para seguir: guarda su lugar desde el principio y aparece al voltear la primera carta. */
-.cartas-seguir { transition: opacity 0.3s, scale 0.3s; }
+/* La palomita para seguir: guarda su lugar desde el principio y aparece al voltear la primera carta.
+   Va a media altura de la tercera columna, encima de la cabeza de Bobby. */
+.cartas-seguir { grid-column: 3; grid-row: 1; align-self: center; justify-self: center; z-index: 1; transition: opacity 0.3s, scale 0.3s; }
 .cartas-seguir:disabled { opacity: 0; scale: 0.4; pointer-events: none; }
 
 @keyframes cartas-adivina { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
