@@ -41,7 +41,7 @@ const PASO_MAXIMO_EN_SEGUNDOS = 0.05;
 
 /** Devuelve cuántas tostadas se cuartearon en el camino. */
 export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto): Promise<number> {
-  const crujidos = crearCrujidos(marco, elegida.bolsa);
+  const crujidos = crearCrujidos(marco, elegida.bolsa, puesto.hablarConDonArmando);
   const gancho = crearGancho();
   gancho.position.copy(LUGAR_INICIAL_DEL_GANCHO);
   puesto.escena3d.mundo.add(gancho);
@@ -206,13 +206,14 @@ function seguirAlDedo(puesto: Puesto, objetivo: Vector3, senal: AbortSignal): vo
 
 /**
  * El gancho de Don Armando: un palo largo de madera con un garfio de fierro en la punta. Su origen es el lugar
- * donde descansa el aro al engancharlo. El palo se va hacia abajo y hacia quien juega, para pasar por delante de la mesa.
+ * donde descansa el aro al engancharlo. El palo se va hacia abajo y se aleja de quien juega, por detrás de la
+ * bolsa enganchada: si viniera hacia la cámara, se dibujaría encima de la bolsa y la taparía.
  */
 function crearGancho(): Group {
   const gancho = new Group();
   const garfio = [new Vector3(0.18, -0.35, 0), new Vector3(0.18, 0.05, 0), new Vector3(0.1, 0.17, 0), new Vector3(-0.02, 0.16, 0), new Vector3(-0.1, 0.06, 0)];
   gancho.add(pieza(formaDeTubo(garfio, 0.035), '#8d8f99'));
-  const palo = [new Vector3(0.18, -0.3, 0), new Vector3(0.45, -4, 2.2), new Vector3(0.75, -8, 4.4)];
+  const palo = [new Vector3(0.18, -0.3, 0), new Vector3(0.3, -2.5, -0.8), new Vector3(0.45, -6, -1.6)];
   gancho.add(pieza(formaDeTubo(palo, 0.07), COLORES.maderaOscura));
   return gancho;
 }

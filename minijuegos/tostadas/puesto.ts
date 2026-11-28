@@ -49,6 +49,12 @@ const RAPIDEZ_DEL_VAIVEN_EN_REPOSO = 1.3;
 export const GRAVEDAD = 9.8;
 const AMORTIGUAMIENTO_POR_SEGUNDO = 1.6;
 
+/** Lo que dura la boca de Don Armando moviéndose si no se pide otra cosa: más o menos una frase corta. */
+const DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS = 1500;
+/** Cuánto sube Don Armando al mecerse mientras habla (en unidades del mundo) y qué tan rápido. */
+const VAIVEN_AL_HABLAR = 0.05;
+const RAPIDEZ_DEL_VAIVEN_AL_HABLAR = 9;
+
 /** Lo que se ve del puesto completo. Al revisar una bolsa, la cámara se acerca y luego regresa a este encuadre. */
 export const ENCUADRE_DEL_PUESTO = { mira: new Vector3(1.1, 2.0, 0), desde: new Vector3(0, 0.18, 1), ancho: 10, alto: 5.3 };
 
@@ -72,6 +78,8 @@ export interface Puesto {
   readonly capa: HTMLElement;
   readonly bolsas: readonly BolsaEnElPuesto[];
   readonly bolsaDelMandado: Group;
+  /** Don Armando pone su cara de hablar y se mece un momento, mientras dice algo. */
+  hablarConDonArmando(milisegundos?: number): void;
 }
 
 /** `senal` apaga la escena: se dispara al terminar esta parte (para pasar a pagar) o al cerrar el minijuego. */
@@ -82,7 +90,12 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
   const escena3d = crearEscena3D(lugarDeLaEscena, ENCUADRE_DEL_PUESTO, senal);
   const capa = crear('div', 'tostadas-capa', lugarDeLaEscena);
 
-  escena3d.mundo.add(crearMesa(), crearPalo(), crearHuacal(), crearDonArmando(marco.contexto.assets.url('spr_armando')));
+  const donArmando = crearDonArmando(
+    escena3d,
+    { reposo: marco.contexto.assets.url('spr_armando'), habla: marco.contexto.assets.url('armando_habla') },
+    senal,
+  );
+  escena3d.mundo.add(crearMesa(), crearPalo(), crearHuacal(), donArmando.figura);
   const bolsaDelMandado = crearBolsa();
   bolsaDelMandado.scale.setScalar(TAMANO_DE_LA_BOLSA_DEL_MANDADO);
   bolsaDelMandado.position.copy(LUGAR_DE_LA_BOLSA_DEL_MANDADO);
@@ -94,7 +107,7 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
     return ponerBolsa(escena3d, capa, { rotas, lugar, aro });
   });
   mecerLasColgadas(escena3d, bolsas);
-  return { escena3d, capa, bolsas, bolsaDelMandado };
+  return { escena3d, capa, bolsas, bolsaDelMandado, hablarConDonArmando: donArmando.hablar };
 }
 
 /** Coloca una bolsa en la escena, en su lugar, con su botón encima. */
@@ -144,26 +157,82 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
   });
 }
 
+/** Don Armando dentro de la escena: su figura y cómo hacerlo hablar. */
+interface DonArmandoDePapel {
+  readonly figura: Mesh;
+  /** Pone su cara de hablar durante `milisegundos` (si no se dice, lo que dura una frase corta). */
+  hablar(milisegundos?: number): void;
+}
+
 /**
  * Don Armando, de papel como todos los personajes del juego: su dibujo puesto en un rectángulo, parado detrás
  * de la mesa a la izquierda. Está en la escena (y no encima, en HTML) para que las bolsas pasen por delante de él.
+ *
+ * Tiene dos dibujos: el normal y el de hablar. Al hablar se pone el de hablar y se mece tantito (sin mecerse con
+ * «menos movimiento»). No se turnan los dos dibujos: el de hablar también levanta la mano, y turnarlos rápido
+ * la haría parpadear.
+ * `senal` suelta los dibujos de la tarjeta de video cuando el puesto se apaga.
  */
-function crearDonArmando(direccionDelDibujo: string): Mesh {
+function crearDonArmando(escena3d: Escena3D, direcciones: { reposo: string; habla: string }, senal: AbortSignal): DonArmandoDePapel {
   const ALTO_DE_DON_ARMANDO = 2.5;
   // `alphaTest` recorta lo transparente del dibujo: sin él se vería un rectángulo alrededor.
   const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.1 });
   const donArmando = new Mesh(new PlaneGeometry(1, 1), material);
   donArmando.scale.set(ALTO_DE_DON_ARMANDO, ALTO_DE_DON_ARMANDO, 1);
   donArmando.position.set(-3.05, ALTO_DE_DON_ARMANDO / 2 - 0.35, -1.0);
-  const imagen = new Image();
-  imagen.addEventListener('load', () => {
-    material.map = dibujoNitido(imagen);
-    material.needsUpdate = true;
+
+  let dibujoNormal: CanvasTexture | undefined;
+  let dibujoHablando: CanvasTexture | undefined;
+  // Un dibujo que termina de cargar cuando el puesto ya se apagó no se sube a la tarjeta de video: nadie lo soltaría.
+  cargarDibujo(direcciones.reposo, (imagen) => {
+    if (senal.aborted) return;
+    dibujoNormal = dibujoNitido(imagen);
     // El rectángulo toma la forma del dibujo, para que no se vea estirado.
     donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
   });
-  imagen.src = direccionDelDibujo;
-  return donArmando;
+  cargarDibujo(direcciones.habla, (imagen) => {
+    if (senal.aborted) return;
+    dibujoHablando = dibujoNitido(imagen);
+  });
+  senal.addEventListener(
+    'abort',
+    () => {
+      dibujoNormal?.dispose();
+      dibujoHablando?.dispose();
+    },
+    { once: true },
+  );
+
+  function ponerDibujo(dibujo: CanvasTexture | undefined): void {
+    if (dibujo === undefined || material.map === dibujo) return;
+    material.map = dibujo;
+    material.needsUpdate = true;
+  }
+
+  // Mientras habla tiene puesto su dibujo de hablar (boca abierta y la mano arriba) y se mece tantito, cada cuadro.
+  const alturaNormal = donArmando.position.y;
+  const conVaiven = !pideMenosMovimiento();
+  let hablaHasta = 0;
+  escena3d.enCadaCuadro((momento) => {
+    const estaHablando = performance.now() < hablaHasta;
+    ponerDibujo(estaHablando ? dibujoHablando : dibujoNormal);
+    const vaiven = estaHablando && conVaiven ? VAIVEN_AL_HABLAR * Math.abs(Math.sin(momento.segundos * RAPIDEZ_DEL_VAIVEN_AL_HABLAR)) : 0;
+    donArmando.position.y = alturaNormal + vaiven;
+  });
+
+  return {
+    figura: donArmando,
+    hablar(milisegundos = DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS) {
+      hablaHasta = Math.max(hablaHasta, performance.now() + milisegundos);
+    },
+  };
+}
+
+/** Carga un dibujo y avisa cuando ya se puede pintar. */
+function cargarDibujo(direccion: string, alCargar: (imagen: HTMLImageElement) => void): void {
+  const imagen = new Image();
+  imagen.addEventListener('load', () => alCargar(imagen), { once: true });
+  imagen.src = direccion;
 }
 
 /**

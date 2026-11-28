@@ -13,6 +13,8 @@ const CRUJIDOS_MAXIMOS = 2;
 const RESPIRO_ENTRE_CRUJIDOS_EN_MILISEGUNDOS = 1000;
 /** «¡Despacito!» se dice a lo más cada tanto, para no repetirlo a cada rato. */
 const RESPIRO_ENTRE_AVISOS_EN_MILISEGUNDOS = 4500;
+/** «¡Despacito!» es cortito: la boca se mueve poco. */
+const DURACION_DE_DESPACITO_EN_MILISEGUNDOS = 700;
 
 export interface Crujidos {
   /** Cuartea una tostada, si ya pasó el respiro desde la anterior y no se llegó al máximo. */
@@ -22,7 +24,8 @@ export interface Crujidos {
   cuantos(): number;
 }
 
-export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas): Crujidos {
+/** `hablarConDonArmando` le mueve la boca a Don Armando mientras dice lo suyo. */
+export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDonArmando: (milisegundos?: number) => void): Crujidos {
   let cuantos = 0;
   let momentoDelUltimoCrujido = -Infinity;
   let momentoDelUltimoAviso = -Infinity;
@@ -37,6 +40,7 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas): Crujidos {
       momentoDelUltimoAviso = ahora;
       marco.sonar('sfx_crujido');
       void brinquito(bolsa.figura, marco.senal);
+      hablarConDonArmando();
       if (cuantos === 1) {
         void marco.decirEnDosIdiomas('¡Cronch! Se cuarteó una. Más despacito.', 'crunchy!');
       } else {
@@ -47,6 +51,7 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas): Crujidos {
       const ahora = performance.now();
       if (ahora - momentoDelUltimoAviso < RESPIRO_ENTRE_AVISOS_EN_MILISEGUNDOS) return;
       momentoDelUltimoAviso = ahora;
+      hablarConDonArmando(DURACION_DE_DESPACITO_EN_MILISEGUNDOS);
       void marco.decirEnDosIdiomas('¡Despacito!', 'slowly!');
     },
     cuantos: () => cuantos,

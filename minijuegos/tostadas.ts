@@ -30,6 +30,8 @@ const TROPIEZOS_PARA_TRES_ESTRELLAS = 1;
 const TROPIEZOS_PARA_DOS_ESTRELLAS = 3;
 /** Un momento para ver la bolsa ya guardada antes de pasar a pagar. */
 const PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS = 1400;
+/** Don Armando también cobra: se ve junto a la charola y habla al decir el precio. */
+const VENDEDOR = { reposo: 'spr_armando', habla: 'armando_habla' };
 
 export const Tostadas: Minijuego = (contexto) => {
   const { marco, resultado } = abrirMarco(contexto, 'naranja');
@@ -50,11 +52,11 @@ export const Tostadas: Minijuego = (contexto) => {
     await esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS, marco.senal);
     finDelPuesto.abort();
 
-    const pago = await cobrar(marco, { precio, compra: 'item_tostadas' });
+    const pago = await cobrar(marco, { precio, compra: 'item_tostadas', vendedor: VENDEDOR });
     if (!pago) return;
     const estrellas = contarEstrellas(tropiezos + tronadas);
     const frase = tronadas === 0 ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
-    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase });
+    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase, palabras: ['crunchy'] });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { tostadas: true }, precio, estrellas }) });
   }
 };

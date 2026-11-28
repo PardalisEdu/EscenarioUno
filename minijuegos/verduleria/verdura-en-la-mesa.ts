@@ -7,6 +7,7 @@
 // o enfocarla con el teclado, se levanta.
 
 import { Box3, Group, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import type { Momento } from '../comun/escena3d/escena.ts';
 import { pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import { ponerEncima } from '../comun/escena3d/encima.ts';
@@ -47,6 +48,10 @@ export interface LugarDeLaVerdura {
 export interface VerduraEnLaMesa {
   /** La figura. Su `position` es el punto de la mesa donde se apoya. */
   readonly figura: Group;
+  /** La verdura dentro de la figura (la que se mece y se levanta). */
+  readonly verdura: Object3D;
+  /** Su sombra sobre la mesa. */
+  readonly sombra: Object3D;
   readonly boton: HTMLButtonElement;
   /** Deja de mecerse y de levantarse (para cuando la verdura sale volando o ya fue elegida). */
   soltar(): void;
@@ -91,7 +96,7 @@ export function ponerVerduraEnLaMesa(puesto: Puesto, sobreLaMesa: SobreLaMesa, l
     verdura.position.y += (alturaDeseada - verdura.position.y) * avance;
   });
 
-  return { figura, boton, soltar: dejarDeMecer };
+  return { figura, verdura, sombra, boton, soltar: dejarDeMecer };
 }
 
 /** El radio de la sombra de una figura: se mide cuánto ocupa la figura sobre la mesa, a lo ancho y a lo hondo. */

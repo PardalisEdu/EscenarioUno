@@ -143,6 +143,15 @@
 .verduleria-pieza:not(.verduleria-pieza-billete) .verduleria-pieza-dibujo { filter: drop-shadow(0 5px 0 #c58f1c) drop-shadow(0 3px 0 var(--mj-tinta)); }
 /* Una pieza ya contada se levanta y se rodea de blanco. */
 .verduleria-pieza-contada { transform: translateY(-6px); box-shadow: 0 0 0 6px #fff6e0, 0 0 0 10px var(--mj-tinta); }
+/* La que falta por contar late, para que se note sin leer que hay que tocarla. Usa `scale` (no `transform`)
+   para no pelearse con la animación de llegar ni con la de brincar. */
+.verduleria-latir { animation: verduleria-latir 1.1s ease-in-out infinite; }
+.verduleria-pieza.verduleria-llega.verduleria-latir { animation: verduleria-llegar 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) backwards, verduleria-latir 1.1s ease-in-out 0.45s infinite; }
+@keyframes verduleria-latir { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+
+/* Antes de pagar, la charola del cambio no está: no hay cambio de algo que todavía no se paga.
+   Guarda su lugar (visibility) para que el ticket y el billete no brinquen cuando llega. */
+.verduleria-charola-oculta { visibility: hidden; }
 
 .verduleria-acciones { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 20px); min-width: clamp(96px, 16vw, 200px); }
 .verduleria-billete {
@@ -152,8 +161,15 @@
 .verduleria-billete:disabled { animation: none; }
 .verduleria-billete-dibujo { width: 100%; height: auto; filter: drop-shadow(0 6px 0 rgb(87 45 9 / 0.5)); }
 @keyframes verduleria-llamar { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) scale(1.08); } }
-.verduleria-boton-completo { background: #8fd97c; }
-.verduleria-boton-falta { background: var(--mj-acento); }
+/* Con `.mj-boton` en el selector: con una sola clase el fondo de `.mj-boton` gana si al empaquetar queda después. */
+.mj-boton.verduleria-boton-completo { background: #8fd97c; }
+.mj-boton.verduleria-boton-falta { background: var(--mj-acento); }
+
+@media (prefers-reduced-motion: reduce) {
+  .verduleria-latir, .verduleria-pieza.verduleria-llega.verduleria-latir { animation: none; }
+  /* Sin latir, la pieza por contar se distingue con un anillo amarillo quieto. */
+  .verduleria-latir { box-shadow: 0 0 0 6px var(--mj-acento), 0 0 0 10px var(--mj-tinta); }
+}
 
 /* Pantallas bajitas (un teléfono acostado): la hojita se hace más chica para no tapar los huacales. */
 @media (max-height: 520px) {
