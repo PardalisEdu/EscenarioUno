@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- «el cambio»: tres monedas apiladas, vistas tantito desde arriba. No llevan número: cuánto es se cuenta. -->
+  <!-- la de abajo -->
+  <path d="M12 72 V80 A30 11 0 0 0 72 80 V72" fill="#d9a22b" stroke="#572d09" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="42" cy="72" rx="30" ry="11" fill="#f6c343" stroke="#572d09" stroke-width="5"/>
+  <!-- la de en medio, recorrida a la derecha -->
+  <path d="M26 56 V64 A30 11 0 0 0 86 64 V56" fill="#d9a22b" stroke="#572d09" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="56" cy="56" rx="30" ry="11" fill="#f6c343" stroke="#572d09" stroke-width="5"/>
+  <!-- la de arriba, con su centro plateado como las monedas de verdad -->
+  <path d="M16 38 V47 A31 12 0 0 0 78 47 V38" fill="#d9a22b" stroke="#572d09" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="47" cy="38" rx="31" ry="12" fill="#f6c343" stroke="#572d09" stroke-width="5"/>
+  <ellipse cx="47" cy="38" rx="20" ry="7" fill="#c9c9d1" stroke="#572d09" stroke-width="3.5"/>
+  <!-- un brillo -->
+  <path d="M30 33 Q38 29 46 29" fill="none" stroke="#fff6e0" stroke-width="4" stroke-linecap="round"/>
+</svg>

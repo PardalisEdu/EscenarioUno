@@ -17,7 +17,7 @@
 import type { Minijuego } from '../motor.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
-import { esperar, leerNumero } from './comun/piezas.ts';
+import { leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 import { descolgar } from './tostadas/descolgar.ts';
 import { escogerLaBolsa } from './tostadas/escoger.ts';
@@ -30,6 +30,8 @@ const TROPIEZOS_PARA_TRES_ESTRELLAS = 1;
 const TROPIEZOS_PARA_DOS_ESTRELLAS = 3;
 /** Un momento para ver la bolsa ya guardada antes de pasar a pagar. */
 const PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS = 1400;
+/** Don Armando también cobra: se ve junto a la charola y habla al decir el precio. */
+const VENDEDOR = { reposo: 'spr_armando', habla: 'armando_habla' };
 
 export const Tostadas: Minijuego = (contexto) => {
   const { marco, resultado } = abrirMarco(contexto, 'naranja');
@@ -47,14 +49,16 @@ export const Tostadas: Minijuego = (contexto) => {
     const sacar = elegida.lugar === 'colgada' ? descolgar : sacarDelHuacal;
     const tronadas = await sacar(marco, puesto, elegida);
     if (marco.senal.aborted) return;
-    await esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS);
     finDelPuesto.abort();
 
-    const pago = await cobrar(marco, { precio, compra: 'item_tostadas' });
+    const pago = await cobrar(marco, { precio, compra: 'item_tostadas', vendedor: VENDEDOR });
     if (!pago) return;
     const estrellas = contarEstrellas(tropiezos + tronadas);
-    const frase = tronadas === 0 ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
-    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase });
+    const salieronEnteritas = tronadas === 0;
+    const frase = salieronEnteritas ? '¡Una bolsa de tostadas enteritas!' : '¡Ya tenemos las tostadas!';
+    const claveDeLaFrase = salieronEnteritas ? 'vo_pardi_tostadas_enteritas' : 'vo_pardi_ya_tenemos_las_tostadas';
+    await mostrarResultado(marco, { estrellas, cosas: ['item_tostadas'], frase, claveDeLaFrase, palabras: ['crunchy'] });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { tostadas: true }, precio, estrellas }) });
   }
 };

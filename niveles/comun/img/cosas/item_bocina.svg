@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- la bocina: una caja y su cono, mirando a la derecha -->
+  <path d="M14 38 H30 L52 20 V80 L30 62 H14 Z" fill="#fed449" stroke="#572d09" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M30 40 V60" fill="none" stroke="#572d09" stroke-width="5" stroke-linecap="round"/>
+  <!-- las ondas del sonido -->
+  <path d="M64 38 C70 44 70 56 64 62" fill="none" stroke="#572d09" stroke-width="7" stroke-linecap="round"/>
+  <path d="M75 28 C87 40 87 60 75 72" fill="none" stroke="#572d09" stroke-width="7" stroke-linecap="round"/>
+</svg>

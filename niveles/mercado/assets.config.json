@@ -38,7 +38,13 @@
     "juega_sube_y_baja": 1,
     "juega_arenero": 2,
     "juega_burbujas": 3,
-    "fuente": 4
+    "fuente": 4,
+    "coli_habla": 8,
+    "letrero_verduras": 2,
+    "letrero_tostadas": 2,
+    "letrero_maiz": 2,
+    "letrero_chiles": 2,
+    "pinatas_baila": 6
   },
   "secuencia": {
     "spr_tepo": [1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1],
@@ -64,6 +70,11 @@
     "parque_paletero": [1, 2, 1, 2, 1, 1, 1, 3, 1, 1],
     "parque_globero": [1, 1, 2, 1, 2, 1, 1, 1, 3, 1, 1, 1],
     "gente_nina_globo": [1, 2, 1, 2, 1, 3],
-    "juega_pelota": [3, 1, 2, 1]
+    "juega_pelota": [3, 1, 2, 1],
+    "letrero_verduras": [1, 2, 1, 3],
+    "letrero_tostadas": [1, 2, 1, 3],
+    "letrero_maiz": [1, 2, 1, 3],
+    "letrero_chiles": [1, 2, 1, 3],
+    "pinatas_baila": [1, 3, 2, 3, 1, 3, 2, 3]
   }
 }

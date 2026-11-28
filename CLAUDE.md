@@ -47,8 +47,9 @@ servir esa copia.
    excepción es el cuaderno de palabras (`interfaz/cuaderno-de-palabras.ts`), pensado para repasar con una persona adulta.
 3. **El inglés nunca es requisito para avanzar.** Entra por Bobby, que nombra lo que ve con una o dos palabras;
    Pardi lo repite a su manera. Nada de frases largas ni de traducir como en un salón.
-4. **El dinero nunca falta.** Mamá da 100 pesos; el mandado cuesta 70 y los antojos opcionales 20. Si cambias un
-   precio, comprueba que siga alcanzando para terminar.
+4. **El dinero nunca falta.** Mamá da 100 pesos; el mandado cuesta 65 y los antojos opcionales 20. Si cambias un
+   precio, comprueba que siga alcanzando para terminar, y que en la verdulería siga habiendo un billete de 50
+   aunque se compre al último (una prueba lo revisa).
 
 ## Arquitectura
 
@@ -79,8 +80,9 @@ Cosas de este escenario que no se ven leyendo un solo archivo:
 - **Un puesto son tres piezas en fila hacia la cámara:** el fondo (`puesto_…`, y≈150), el vendedor (capa `npcs`,
   y≈245, fuera del piso) y el mostrador (`mostrador_…`, y≈300). Así el vendedor queda detrás de su mesa; al tocarlo,
   Pardi camina a la orilla del piso más cercana. El piso empieza en y≥352.
-- **El mercado tiene dos partes:** el pasillo de los puestos (y de 352 a 890) y, más abajo, el parque (hasta
-  y≈2390). El mandado se hace todo en el pasillo; el parque es para pasear.
+- **El mercado tiene dos partes:** el pasillo de los puestos (y de 352 a 890) y, más abajo, el parque (de
+  y 1850 a 2290, y se baja por el camino de la izquierda). El mandado se hace todo en el pasillo; el parque es para
+  pasear.
 - **La gente que no vende es decorado, no `npcs`:** los clientes y quienes están en el parque (`img/gente/`) van en
   la capa `decorado` como `parado`, para que no se les pueda atravesar. Los que se tocan llevan `id` y su diálogo
   está en `interactivos` (solo hablan Pardi y Bobby). Nada alto en medio del parque: tapa a Pardi
@@ -121,22 +123,28 @@ Todos se arman con las piezas de `minijuegos/comun/`:
 
 - `marco.ts` — `abrirMarco(contexto, tema)`: fondo, botón de salir, franja de indicaciones y la voz.
   `marco.decirEnDosIdiomas(es, en)` espera a que termine el español antes del inglés; una frase nueva corta la anterior.
+- **Lo que se mueve o cuenta el tiempo solo va con el reloj del juego del marco:** `marco.enCadaCuadro` (no
+  `requestAnimationFrame`), `marco.esperar` (no `setTimeout`) y `marco.milisegundosDeJuego()` (no `performance.now()`).
+  Así, con el juego en pausa (teléfono de pie, pestaña oculta), nada cae, nada se pierde y nadie habla.
 - `resultado.ts` — `mostrarResultado` (la tarjeta de «cuánto sacamos», 1–3 estrellas; una estrella también es
   felicitación) y `armarPremio`, que entrega `{ resta: precio }` y `{ suma: estrellas }` para que el motor haga la cuenta.
 - `cobro.ts` — `cobrar(marco, { precio, compra })`: pagar contando monedas.
+- `teclas-de-movimiento.ts` — `direccionDeLaTecla(evento)`: lo que se mueve con el teclado acepta W, A, S y D igual
+  que las flechas (por `evento.code`, como al caminar en el mercado).
 - `piezas.ts`, `numeros.ts`, `minijuegos.css` (clases `mj-…`).
 
 Figuras con volumen (el balero, las verduras, los chiles, las bolsas de tostadas): se dibujan con Three.js, la
 librería del motor, que aquí es dependencia directa.
 
-- `comun/escena3d/` — `crearEscena3D(padre, encuadre, senal)` pone un lienzo transparente con su cámara y lo suelta
-  todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color plano y contorno de tinta;
-  `materiales.ts` tiene la paleta `COLORES`; `movimientos.ts`, `confeti.ts` y `texturas.ts`, lo que su nombre dice.
+- `comun/escena3d/` — `crearEscena3D(padre, encuadre, marco)` pone un lienzo transparente con su cámara, lo dibuja con
+  el reloj del juego y lo suelta todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color
+  plano y contorno de tinta; `materiales.ts` tiene la paleta `COLORES`; `movimientos.ts`, `confeti.ts` y `texturas.ts`, lo que su nombre dice.
 - `comun/modelos/` — las figuras, una por archivo, armadas con esas piezas (sin archivos de modelos).
   `crearVerdura(clave)` entrega la figura de un `item_…`.
 - **Lo que se toca sigue siendo un botón de HTML**, invisible, puesto sobre la figura con `ponerEncima`
   (`escena3d/encima.ts`): así funcionan el teclado y los lectores de pantalla. El ejemplo es
-  `verduleria/verdura-en-la-mesa.ts`.
+  `verduleria/verdura-en-la-mesa.ts`. Lo de HTML que va encima de una figura se recoloca con
+  `escena3d.alMoverseLaCamara` (al cambiar el tamaño y en cada `encuadrar`), no con `alCambiarDeTamano`.
 - `piezaTransparente` (`piezas3d.ts`) es para lo que deja ver su interior, como el celofán de las bolsas de tostadas.
   `escena3d.encuadrar(encuadre)` mueve la cámara (tostadas la acerca para revisar una bolsa).
 - Los personajes dentro de una escena van de papel: su dibujo en un rectángulo (ver `crearDonArmando` en
@@ -152,9 +160,20 @@ que coincidan). `config` viene del nivel y no es confiable: se revisa antes de u
 
 ### Interfaz (`interfaz/`)
 
-Se ve solo en el mercado y se esconde en cinemáticas y minijuegos. Lee el estado con `juego.estado` y se entera de
-los cambios por los eventos `estado`, `minijuego`, `cinematica`, `nivel` y `palabra`. El evento `estado` no se emite
-al empezar un nivel, por eso también se pinta en `nivel` y al crearse.
+Se ve solo en el mercado y se esconde en cinemáticas y minijuegos; durante un diálogo (evento `dialogo`, también los
+comentarios de zona) se encoge y se desvanece para no tapar ningún globo. Lee el estado con `juego.estado` y se entera
+de los cambios por los eventos `estado`, `minijuego`, `dialogo`, `cinematica`, `nivel` y `palabra`. El evento
+`estado` no se emite al empezar un nivel, por eso también se pinta en `nivel` y al crearse. Lo que cambió mientras no
+se veía completa se festeja al volver, en fila (`festejos-del-tablero.ts`); el `fin` de `minijuego` trae `cambios`
+para saber qué fue obra del minijuego.
+
+- **Voz y sonido:** nada de `speechSynthesis` ni `new Audio` sueltos. Lo que dice un personaje va por `decir` /
+  `decirSeguido` de `interfaz/sonido.ts` (usa `juego.decir`, con la voz de `interfaz/voces.ts`, que debe coincidir con
+  `meta.personajes.<id>.voz` de los niveles) y lleva su clave `vo_<quien>_<algo>`; los sonidos, `tocarSonido`.
+  Así respetan la bocina (`boton-de-sonido.ts`, abajo a la izquierda) y nunca se enciman con las líneas del juego.
+- **Pausa:** con la pestaña escondida pausa el motor (`pausarAlOcultar`); el sitio solo pausa con el teléfono de pie
+  (`pausa-automatica.ts`).
+- **Sin trucos con el DOM del motor:** `#interfaz` va encima de `#juego`; nada de subir o bajar capas internas.
 
 ## Reglas de código
 
@@ -165,13 +184,13 @@ del motor (`node_modules/@pardalis/escenario-engine/AGENTS.md` §4); lo esencial
 - Nombres completos; constantes `MAYUSCULAS_CON_GUION_BAJO` con su unidad (`PAUSA_EN_MILISEGUNDOS`); sin números mágicos.
 - Cada archivo empieza con un comentario que dice qué hace. Los comentarios explican el **porqué**.
 - Funciones cortas, retornos tempranos, sin ternarios anidados, sin `any`; `as` y `!` solo tras comprobar y con comentario.
-- **Todo se limpia:** cada oyente lleva `{ signal: marco.senal }`; las pausas se hacen con `esperar(ms, senal)`.
+- **Todo se limpia:** cada oyente lleva `{ signal: marco.senal }`; las pausas se hacen con `marco.esperar(ms)`.
 - Sin dependencias nuevas sin acordarlo.
 - Commits en español con prefijo (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 
 ## Si algo falta en el motor
 
-No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los once que ya se pidieron y
+No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los veinticinco que ya se pidieron y
 resolvieron, y dónde los aprovecha el escenario, están en `docs/PENDIENTES-DEL-MOTOR.md`. Para actualizar el motor
 se cambia el commit fijado en `package.json`.
 

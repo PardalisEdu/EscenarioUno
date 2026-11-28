@@ -1,11 +1,13 @@
 // Minijuego «Cartas»: la carpa de Madame Lula, la tecolota vidente. Lee el futuro con sus cartas
 // y SIEMPRE dice cosas bonitas: no hay cartas malas.
 //
-// 1. Se paga la lectura contando monedas.
-// 2. Sobre la mesa hay tres cartas boca abajo. Al tocar una, se voltea y enseña un símbolo; Madame Lula dice
-//    la fortuna y Bobby dice el símbolo en inglés. Las otras dos también se pueden voltear por curiosidad.
-//    Después de la primera aparece la palomita para seguir.
-// Final: la tarjeta con tres estrellas y los símbolos que se vieron. Otorga `fortuna: true`.
+// 1. Se paga la lectura contando monedas, con Madame Lula cobrando.
+// 2. Sobre la mesa hay tres cartas boca abajo. Al tocar una, se bambolea con suspenso, se voltea y enseña un
+//    símbolo; Madame Lula dice la fortuna con los ojos cerrados y Bobby dice el símbolo en inglés
+//    (cartas/carta.ts). Las otras dos también se pueden voltear por curiosidad.
+//    Cuando termina la primera fortuna aparece la palomita para seguir; late cuando ya se voltearon las tres.
+// Final: la tarjeta de premio con los símbolos que se vieron (sin estrellas: el contador del mercado no suma
+//        aquí). Otorga `fortuna: true`.
 //
 // La mesa se ve con profundidad (todo con CSS, en cartas.css): el mantel está acostado, Madame Lula reparte
 // las cartas una por una y la carta elegida se levanta de la mesa, se para de frente y da la vuelta.
@@ -14,27 +16,26 @@
 //   { "precio": 5 }
 
 import type { Minijuego } from '../motor.ts';
+import { acomodarLasDemas, ponerCarta } from './cartas/carta.ts';
 import { FORTUNAS } from './cartas/fortunas.ts';
-import type { Fortuna } from './cartas/fortunas.ts';
+import { cancelarLaInvitacion, programarLaInvitacion, type Mesa } from './cartas/mesa.ts';
+import { crearVidente } from './cartas/vidente.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
 import type { Marco } from './comun/marco.ts';
-import { animar, crear, crearBotonConDibujo, crearImagen, leerNumero, revolver } from './comun/piezas.ts';
+import { crearPersonaje, precargarCuadros } from './comun/personaje.ts';
+import { crear, crearBotonConDibujo, leerNumero, revolver } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
 const PRECIO_POR_DEFECTO = 5;
 const CARTAS_EN_LA_MESA = 3;
 const DIBUJO_DEL_REVERSO = 'carta_reverso';
+const INDICACION = 'Toca una carta y te diré tu fortuna.';
 
-/** Lo que comparten las cartas de la mesa mientras se juega. */
-interface Mesa {
-  readonly marco: Marco;
-  readonly lula: HTMLImageElement;
-  readonly seguir: HTMLButtonElement;
-  /** Los dibujos de los símbolos ya vistos, en el orden en que se voltearon. */
-  readonly simbolosVistos: string[];
-  /** Cuántas fortunas se han dicho. Sirve para que Bobby no hable si ya empezó otra fortuna. */
-  fortunasDichas: number;
+/** Lo que se vio en la mesa: los dibujos de los símbolos y sus nombres en inglés, en el mismo orden. */
+interface LoQueSeVio {
+  readonly simbolos: readonly string[];
+  readonly palabras: readonly string[];
 }
 
 export const Cartas: Minijuego = (contexto) => {
@@ -45,91 +46,94 @@ export const Cartas: Minijuego = (contexto) => {
   return resultado;
 
   async function jugar(): Promise<void> {
-    const pago = await cobrar(marco, { precio, compra: DIBUJO_DEL_REVERSO });
+    const vendedor = { reposo: 'spr_lula', habla: 'lula_habla' };
+    const pago = await cobrar(marco, { precio, compra: DIBUJO_DEL_REVERSO, vendedor });
     if (!pago) return;
 
-    const simbolosVistos = await leerLasCartas(marco);
-    if (simbolosVistos === null) return;
+    const loQueSeVio = await leerLasCartas(marco);
+    if (loQueSeVio === null) return;
 
-    await mostrarResultado(marco, { estrellas: 3, cosas: simbolosVistos, frase: '¡Qué futuro tan bonito te espera!' });
+    await mostrarResultado(marco, {
+      estrellas: 0,
+      cosas: loQueSeVio.simbolos,
+      palabras: loQueSeVio.palabras,
+      frase: '¡Qué futuro tan bonito te espera!',
+      claveDeLaFrase: 'vo_lula_futuro_bonito',
+    });
     marco.terminar({ exito: true, otorgar: armarPremio({ loPropio: { fortuna: true }, precio, estrellas: 0 }) });
   }
 };
 
 /**
  * Pone la mesa y deja voltear cartas hasta que el jugador toca la palomita.
- * Devuelve los dibujos de los símbolos vistos, o `null` si el minijuego se cerró antes.
+ * Devuelve lo que se vio, o `null` si el minijuego se cerró antes.
  */
-function leerLasCartas(marco: Marco): Promise<string[] | null> {
-  marco.area.replaceChildren();
-  const escena = crear('div', 'cartas-escena', marco.area);
-  const lula = crearImagen(marco.contexto, 'spr_lula', 'cartas-lula', escena);
-  const mantel = crear('div', 'cartas-mantel', escena);
-  const seguir = crearBotonConDibujo(marco.contexto, 'item_palomita', 'Seguir', escena);
-  seguir.classList.add('mj-boton-grande', 'cartas-seguir');
-  seguir.disabled = true; // aparece al voltear la primera carta
-
-  const mesa: Mesa = { marco, lula, seguir, simbolosVistos: [], fortunasDichas: 0 };
-  const fortunasDeLaMesa = revolver(FORTUNAS).slice(0, CARTAS_EN_LA_MESA);
-  fortunasDeLaMesa.forEach((fortuna, turno) => ponerCarta(mesa, mantel, fortuna, turno));
-  marco.indicar('Toca una carta y Madame Lula te dirá tu fortuna.', [DIBUJO_DEL_REVERSO]);
+function leerLasCartas(marco: Marco): Promise<LoQueSeVio | null> {
+  const mesa = ponerLaMesa(marco);
+  void mesa.lula.hablarMientras(marco.indicar(INDICACION, [DIBUJO_DEL_REVERSO], { clave: 'vo_lula_toca_una_carta' })).then(() => {
+    // Si nadie ha tocado una carta cuando acaba la indicación, una brincará pronto para invitar.
+    if (mesa.turnoDeVoz === 0) programarLaInvitacion(mesa);
+  });
 
   return new Promise((terminar) => {
-    seguir.addEventListener('click', () => terminar(mesa.simbolosVistos), { once: true, signal: marco.senal });
-    marco.senal.addEventListener('abort', () => terminar(null), { once: true });
+    mesa.seguir.addEventListener(
+      'click',
+      () => {
+        // Se apaga antes de la tarjeta del final: así no queda una segunda palomita detrás del velo. `seTermino`
+        // detiene también la carta que se estuviera volteando, para que no hable encima de la tarjeta.
+        mesa.seTermino = true;
+        mesa.seguir.disabled = true;
+        mesa.seguir.classList.remove('mj-latir');
+        // La carta que estaba en grande regresa a su lugar: si no, se asomaría por un lado de la tarjeta del final.
+        acomodarLasDemas(mesa);
+        cancelarLaInvitacion(mesa);
+        terminar({ simbolos: mesa.simbolosVistos, palabras: mesa.palabrasVistas });
+      },
+      { once: true, signal: marco.senal },
+    );
+    marco.senal.addEventListener(
+      'abort',
+      () => {
+        cancelarLaInvitacion(mesa);
+        terminar(null);
+      },
+      { once: true },
+    );
   });
 }
 
-/**
- * Una carta boca abajo: un botón con dos caras (el reverso y el símbolo) que gira al tocarlo.
- * `turno` es en qué lugar la reparte Madame Lula (0 = la primera): las cartas llegan una tras otra.
- */
-function ponerCarta(mesa: Mesa, mantel: HTMLElement, fortuna: Fortuna, turno: number): void {
-  const { marco } = mesa;
-  // El «lugar» se queda pegado al mantel y lleva la sombra; la carta, adentro, es la que se levanta.
-  const lugar = crear('div', 'cartas-lugar', mantel);
-  lugar.style.setProperty('--cartas-turno', String(turno));
-  const carta = crear('button', 'cartas-carta', lugar);
-  carta.type = 'button';
-  carta.setAttribute('aria-label', 'Carta boca abajo');
-  const giro = crear('div', 'cartas-giro', carta);
-  crearImagen(marco.contexto, DIBUJO_DEL_REVERSO, 'cartas-cara cartas-reverso', giro);
-  const frente = crear('div', 'cartas-cara cartas-frente', giro);
-  crearImagen(marco.contexto, fortuna.dibujo, 'cartas-simbolo', frente);
+/** Madame Lula a la izquierda, el mantel con las cartas en medio, la palomita a la derecha y Bobby abajo. */
+function ponerLaMesa(marco: Marco): Mesa {
+  marco.area.replaceChildren();
+  const escena = crear('div', 'cartas-escena', marco.area);
+  // Cada personaje respira en su «lugar»; la imagen de adentro es la que se mece al hablar o al ver.
+  const lugarDeLula = crear('div', 'cartas-lula-lugar', escena);
+  const lula = crearPersonaje(marco.contexto, { reposo: 'spr_lula', gesto: 'lula_habla' }, 'cartas-lula', lugarDeLula);
+  // Su pose de ver el futuro se pone después, en vidente.ts: se pide desde ya para que no parpadee.
+  precargarCuadros(marco.contexto, ['lula_ve']);
+  const mantel = crear('div', 'cartas-mantel', escena);
+  const seguir = crearBotonConDibujo(marco.contexto, 'item_palomita', 'Seguir', escena);
+  seguir.classList.add('mj-boton-grande', 'cartas-seguir');
+  seguir.disabled = true; // aparece cuando termina la primera fortuna
+  const lugarDeBobby = crear('div', 'cartas-bobby-lugar', escena);
+  const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'cartas-bobby', lugarDeBobby);
 
-  carta.addEventListener(
-    'click',
-    () => {
-      const yaEstabaVolteada = carta.classList.contains('cartas-carta-volteada');
-      if (yaEstabaVolteada) {
-        // Tocar otra vez una carta volteada repite su fortuna: sirve para oírla de nuevo.
-        animar(carta, 'cartas-carta-saluda');
-      } else {
-        carta.classList.add('cartas-carta-volteada');
-        lugar.classList.add('cartas-lugar-con-carta-levantada');
-        carta.setAttribute('aria-label', fortuna.enIngles);
-        mesa.simbolosVistos.push(fortuna.dibujo);
-        marco.sonar('sfx_carta');
-        mesa.seguir.disabled = false;
-      }
-      void decirLaFortuna(mesa, fortuna);
-    },
-    { signal: marco.senal },
-  );
-}
-
-/** Madame Lula cierra los ojos y dice la fortuna; luego Bobby dice el símbolo en inglés. */
-async function decirLaFortuna(mesa: Mesa, fortuna: Fortuna): Promise<void> {
-  const { marco, lula } = mesa;
-  mesa.fortunasDichas += 1;
-  const estaFortuna = mesa.fortunasDichas;
-
-  lula.src = marco.contexto.assets.url('lula_ve');
-  animar(lula, 'cartas-lula-adivina');
-  await marco.decir(fortuna.frase);
-
-  // Si mientras tanto se volteó otra carta, Madame Lula ya está con esa: aquí no se interrumpe nada.
-  if (mesa.fortunasDichas !== estaFortuna || marco.senal.aborted) return;
-  lula.src = marco.contexto.assets.url('spr_lula');
-  void marco.decir(fortuna.enIngles, 'en');
+  const mesa: Mesa = {
+    marco,
+    escena,
+    lula,
+    vidente: crearVidente(lula),
+    bobby,
+    seguir,
+    cartas: [],
+    simbolosVistos: [],
+    palabrasVistas: [],
+    turnoDeVoz: 0,
+    invitacion: undefined,
+    volteandoUna: false,
+    seTermino: false,
+  };
+  const fortunasDeLaMesa = revolver(FORTUNAS).slice(0, CARTAS_EN_LA_MESA);
+  fortunasDeLaMesa.forEach((fortuna, turno) => ponerCarta(mesa, mantel, fortuna, turno));
+  return mesa;
 }

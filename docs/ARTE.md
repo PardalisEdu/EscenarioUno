@@ -94,6 +94,28 @@ lo tapa. Por eso los árboles están solo en las orillas, la fuente es bajita y 
 los caminos sino junto a una banca o en el pasto. Al agregar algo al parque hay que caminar a su alrededor y ver
 que no esconda a Pardi.
 
+Con esta cámara, una figura de 2 a 2.5 m se ve enorme y cortada por abajo cuando Pardi está de 4 a 8 m detrás de
+ella (más arriba en el mapa), y se vuelve un fantasma transparente sobre él cuando está a menos de 3 m. Solo deja
+de verse cuando queda a más de unos 8 m delante de él (ya junto a la cámara). Por eso el mapa sigue estas reglas:
+
+- **Los clientes del pasillo** están pegados a los mostradores, entre puesto y puesto, con los pies antes de donde
+  empieza el piso (y < 352): Pardi siempre pasa por delante de ellos.
+- **Al parque se baja por un solo camino**, el de la izquierda (x de 990 a 1190). Los otros dos caminos que salen
+  del pasillo están cerrados con un arbusto y el pasto de arriba del parque no se pisa: ahí solo hay cosas bajitas
+  (arbustos, una banca vacía, la fuente y los jardines).
+- **La gente del parque está en una fila** con los pies en y≈1835, justo donde empieza la parte de abajo del piso
+  (y de 1850 a 2290). Pardi siempre camina por delante de ella: ningún lugar del piso queda entre la cámara y la
+  gente. Desde el pasillo (y ≤ 1000) la fila está a más de 8 m y no asoma. En la fila nadie se pone a menos de
+  unos 4.5 m del camino de bajada (de x≈560 a x≈1630 no hay nadie), porque desde el camino asomaría enorme por
+  abajo de la pantalla. Frente a la fuente la fila se abre (x de 2080 a 2400) y el piso sube hasta ella, para
+  poder llegar a verla.
+- **El piso del parque termina en y≈2290.** Más abajo, en una pantalla 4:3 la cámara ve más allá del suelo.
+  Por la misma razón la fila de abajo, fuera del piso, solo lleva cosas bajitas (arbustos).
+- **A los lados del parque** el piso es más angosto (3 m menos de cada lado) para que Pardi no llegue junto a los
+  árboles. Los árboles no bajan de y≈2250: más abajo asomarían enormes por la orilla de la pantalla.
+- **Para revisarlo** hay que caminar todo el piso del parque en 1280×720, 844×390 y 1024×768 y ver que nadie se
+  vuelva transparente ni aparezca enorme y cortado por abajo.
+
 ## Figuras con volumen (en los minijuegos)
 
 El balero, las verduras, los chiles, la bolsa y la canasta no son dibujos: son figuras en tres dimensiones que se

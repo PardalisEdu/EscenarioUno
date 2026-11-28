@@ -5,7 +5,7 @@
 // Las medidas están en unidades del mundo. El origen (el punto 0, 0, 0) es el nudo del cordón en el palito:
 // «y» crece hacia arriba, «x» hacia la derecha y «z» hacia quien juega.
 
-import { CylinderGeometry, Group, Mesh, TorusGeometry } from 'three';
+import { BackSide, CylinderGeometry, Group, Mesh, TorusGeometry } from 'three';
 import { COLORES, colorPlano, colorSinLuz } from '../comun/escena3d/materiales.ts';
 import { formaDeBola, formaDeTorno, pieza, sombraDePiso } from '../comun/escena3d/piezas3d.ts';
 import { texturaDeFranjas } from '../comun/escena3d/texturas.ts';
@@ -104,12 +104,22 @@ export interface Luz {
   readonly figura: Group;
   /** Prende o apaga la luz. Apagada se ve tenue; prendida, brillante. */
   encender(encendida: boolean): void;
+  /** El círculo del piso late despacito, para que la mirada lo encuentre. Se llama en cada cuadro. */
+  latir(segundos: number): void;
 }
 
-const OPACIDAD_DEL_RAYO_APAGADO = 0.3;
-const OPACIDAD_DEL_RAYO_ENCENDIDO = 0.7;
-const OPACIDAD_DEL_CIRCULO_APAGADO = 0.45;
+/**
+ * El rayo es del amarillo fuerte de la paleta, que sí resalta sobre el fondo rojo del puesto.
+ * Apagado se sigue viendo, para que quien juega sepa siempre dónde está la luz.
+ */
+const OPACIDAD_DEL_RAYO_APAGADO = 0.35;
+const OPACIDAD_DEL_RAYO_ENCENDIDO = 0.85;
+const OPACIDAD_DEL_CIRCULO_APAGADO = 0.55;
 const OPACIDAD_DEL_CIRCULO_ENCENDIDO = 1;
+/** El latido del círculo: cuántas veces por segundo y cuánto crece de más. Prendido late más fuerte. */
+const LATIDOS_POR_SEGUNDO = 1.4;
+const CRECIDA_DEL_LATIDO_APAGADO = 0.05;
+const CRECIDA_DEL_LATIDO_ENCENDIDO = 0.14;
 /** A qué distancia abajo del nudo empieza la luz del vaivén: debajo de la mano, para no taparla. */
 const INICIO_DE_LA_LUZ_DEL_VAIVEN = 1.25;
 /** Hasta qué altura sube la columna de luz que marca dónde va a caer el barrilito. */
@@ -135,13 +145,19 @@ export function crearLuzDeDondeCae(radio: number): Luz {
 function crearLuz(radioArriba: number, radioAbajo: number, alturaDeArriba: number): Luz {
   const altoDelRayo = alturaDeArriba - ALTURA_DEL_PISO;
   // Un cilindro sin tapas (`true`): solo se ve su pared, como un rayo de luz.
-  const colorDelRayo = colorSinLuz(COLORES.amarilloClaro, OPACIDAD_DEL_RAYO_APAGADO);
+  const colorDelRayo = colorSinLuz(COLORES.amarillo, OPACIDAD_DEL_RAYO_APAGADO);
+  // Solo se pinta la pared de atrás del rayo: la de enfrente pasaría por encima de la mano y del palito
+  // y los dejaría deslavados. Tampoco aparta a nadie de la vista (`depthWrite`): es luz, no una pared.
+  colorDelRayo.side = BackSide;
+  colorDelRayo.depthWrite = false;
   const rayo = new Mesh(new CylinderGeometry(radioArriba, radioAbajo, altoDelRayo, LADOS_DE_LO_REDONDO, 1, true), colorDelRayo);
   rayo.position.y = alturaDeArriba - altoDelRayo / 2;
 
   const circulo = sombraDePiso(radioAbajo);
   const colorDelCirculo = colorSinLuz(COLORES.amarilloClaro, OPACIDAD_DEL_CIRCULO_APAGADO);
+  colorDelCirculo.depthWrite = false;
   circulo.material = colorDelCirculo;
+  let estaEncendida = false;
   // Tantito arriba del piso, para que la tarima no lo tape.
   circulo.position.y = ALTURA_DEL_PISO + 0.01;
 
@@ -150,8 +166,15 @@ function crearLuz(radioArriba: number, radioAbajo: number, alturaDeArriba: numbe
   return {
     figura,
     encender(encendida) {
+      estaEncendida = encendida;
       colorDelRayo.opacity = encendida ? OPACIDAD_DEL_RAYO_ENCENDIDO : OPACIDAD_DEL_RAYO_APAGADO;
       colorDelCirculo.opacity = encendida ? OPACIDAD_DEL_CIRCULO_ENCENDIDO : OPACIDAD_DEL_CIRCULO_APAGADO;
+    },
+    latir(segundos) {
+      const crecida = estaEncendida ? CRECIDA_DEL_LATIDO_ENCENDIDO : CRECIDA_DEL_LATIDO_APAGADO;
+      // El seno va y viene entre -1 y 1; pasado a «de 0 a 1», el círculo nunca se hace más chico que la luz.
+      const latido = (1 + Math.sin(segundos * LATIDOS_POR_SEGUNDO * 2 * Math.PI)) / 2;
+      circulo.scale.setScalar(1 + crecida * latido);
     },
   };
 }

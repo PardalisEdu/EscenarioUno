@@ -219,8 +219,8 @@
      "id": 8,
      "name": "Mesita",
      "type": "parado",
-     "x": 880,
-     "y": 560,
+     "x": 950,
+     "y": 640,
      "width": 200,
      "height": 60,
      "rotation": 0,
@@ -230,6 +230,24 @@
        "name": "asset",
        "type": "string",
        "value": "mesita"
+      }
+     ]
+    },
+    {
+     "id": 18,
+     "name": "Cojín",
+     "type": "parado",
+     "x": 400,
+     "y": 420,
+     "width": 140,
+     "height": 16,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "asset",
+       "type": "string",
+       "value": "cojin"
       }
      ]
     }
@@ -266,6 +284,11 @@
        "name": "mira",
        "type": "string",
        "value": "izquierda"
+      },
+      {
+       "name": "anima",
+       "type": "string",
+       "value": "pardi_tele"
       }
      ]
     }
@@ -333,8 +356,8 @@
      "id": 14,
      "name": "bobby_entra",
      "type": "punto",
-     "x": 980,
-     "y": 360,
+     "x": 1000,
+     "y": 300,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -359,6 +382,90 @@
      "type": "punto",
      "x": 520,
      "y": 500,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 19,
+     "name": "bobby_ve_lista",
+     "type": "punto",
+     "x": 1040,
+     "y": 425,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 20,
+     "name": "ver_lista",
+     "type": "punto",
+     "x": 857,
+     "y": 221,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 21,
+     "name": "ver_puerta",
+     "type": "punto",
+     "x": 880,
+     "y": 360,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 22,
+     "name": "ver_mama",
+     "type": "punto",
+     "x": 707,
+     "y": 221,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 23,
+     "name": "ver_pardi",
+     "type": "punto",
+     "x": 569,
+     "y": 153,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 24,
+     "name": "ver_pardi_sentado",
+     "type": "punto",
+     "x": 505,
+     "y": 192,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 25,
+     "name": "ver_bobby",
+     "type": "punto",
+     "x": 895,
+     "y": 272,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -410,7 +517,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 18,
+ "nextobjectid": 26,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.11.0",

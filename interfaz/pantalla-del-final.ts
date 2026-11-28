@@ -1,42 +1,230 @@
 // La pantalla del final: aparece cuando la familia ya está comiendo el pozole.
-// Enseña las estrellas que se juntaron, las palabras en inglés que se aprendieron y un botón para jugar otra vez.
+// Una foto de familia (la misma que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla enfrente,
+// y la familia en la mesa detrás), las estrellas que se juntaron contadas una por una (`estrellas-del-final.ts`),
+// confeti y una voz que felicita. Junto a las estrellas, el botón para jugar otra vez, que sale hasta que acaba la
+// fiesta para que un toque suelto no reinicie la aventura; abajo, las palabras en inglés que se aprendieron
+// (`palabras-del-final.ts`).
+//
+// El comedor termina con un destello de cámara justo antes de llegar aquí: por eso la pantalla entra desde
+// blanco y la foto es una foto instantánea que se va revelando, de clarita y sepia a todo color. Si no hubo
+// destello, el blanco del principio hace de flash y se ve igual de bien.
+//
+// La música de fiesta es la del comedor, que el motor sigue tocando debajo de esta pantalla (respeta el
+// volumen y la bocina). Aquí no se toca otra: antes sonaban dos copias encimadas.
 
-import { crearFichaDePalabra } from './cuaderno-de-palabras.ts';
 import type { Palabra } from './cuaderno-de-palabras.ts';
-import { crear, crearDibujoDeCosa, crearDibujoDePersonaje } from './elementos.ts';
+import {
+  crear,
+  crearBoton,
+  crearDibujo,
+  crearDibujoDeCosa,
+  crearDibujoDePersonaje,
+  direccionDePersonaje,
+  prefiereMenosMovimiento,
+  reiniciarAnimacion,
+} from './elementos.ts';
+import { ICONO_OTRA_VEZ } from './iconos.ts';
+import { contarEstrellas } from './estrellas-del-final.ts';
+import { crearPalabrasDelFinal } from './palabras-del-final.ts';
+import { callarLaInterfaz, decir, decirSeguido } from './sonido.ts';
+import { numeroEnEspanol } from '../minijuegos/comun/numeros.ts';
 
 export interface DatosDelFinal {
   readonly estrellas: number;
+  /** Si le llevaron una flor a mamá: entonces sale con su flor en la foto. */
+  readonly flor: boolean;
   readonly palabras: readonly Palabra[];
   /** Qué hacer cuando el jugador toca «jugar otra vez». */
   readonly alJugarOtraVez: () => void;
 }
 
-export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal): HTMLElement {
-  const pantalla = crear('div', 'final', padre);
+export interface PantallaDelFinal {
+  readonly elemento: HTMLElement;
+  /** Detiene los temporizadores y los toques. Se puede llamar más de una vez. */
+  destruir(): void;
+}
+
+/** La tarjeta aparece con un fundido; la cuenta empieza cuando ya se ve. */
+const ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS = 900;
+/** El botón de jugar otra vez sale hasta que pasa la fiesta, y nunca antes de este tiempo. */
+const ESPERA_ANTES_DE_JUGAR_OTRA_VEZ_EN_MILISEGUNDOS = 4000;
+/** Al principio la pantalla no acepta toques: el último toque del comedor no debe caer aquí. */
+const ESPERA_ANTES_DE_ACEPTAR_TOQUES_EN_MILISEGUNDOS = 1000;
+/** Si la voz del navegador no avisa que terminó (o no hay voz), las fichas se menean de todos modos. */
+const ESPERA_MAXIMA_DE_LA_VOZ_EN_MILISEGUNDOS = 5000;
+/** Cuánto más espera el botón de jugar otra vez después de la cuenta, para que se oiga la felicitación. */
+const MARGEN_TRAS_LA_CUENTA_EN_MILISEGUNDOS = 1000;
+const PIEZAS_DE_CONFETI = 40;
+/** Cada papelito empieza a caer en otro momento, cae a otro ritmo, gira otro tanto y se desvía un poco. */
+const RETRASO_MAXIMO_DEL_PAPELITO_EN_SEGUNDOS = 1.2;
+const CAIDA_MINIMA_DEL_PAPELITO_EN_SEGUNDOS = 2;
+const CAIDA_VARIABLE_DEL_PAPELITO_EN_SEGUNDOS = 1.4;
+const GIRO_MINIMO_DEL_PAPELITO_EN_GRADOS = 360;
+const GIRO_VARIABLE_DEL_PAPELITO_EN_GRADOS = 720;
+const DESVIO_MAXIMO_DEL_PAPELITO_EN_PIXELES = 160;
+const PORCENTAJE_COMPLETO = 100;
+/** El confeti cae y se quita: así no queda trabajando por siempre. */
+const DURACION_DEL_CONFETI_EN_MILISEGUNDOS = 4000;
+const COLORES_DEL_CONFETI = ['#e8338b', '#fed449', '#17b5b0', '#5db648', '#f58220', '#8e4fc1'];
+/** Mamá con la olla, como en el comedor; con la flor si se la llevaron. */
+const MAMA_CON_FLOR = 'mama_olla_flor_1';
+const MAMA_SIN_FLOR = 'mama_olla_1';
+/** La familia sentada a la mesa: el mismo dibujo que se ve detrás de los tres en el comedor. */
+const MESA_DE_LA_FAMILIA = '/niveles/comedor/img/mesa_familia_1.svg';
+
+export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal): PantallaDelFinal {
+  const pantalla = crear('div', 'final final-quieta', padre);
   const tarjeta = crear('div', 'final-tarjeta', pantalla);
+  const cierre = new AbortController();
+  const temporizadores = new Set<ReturnType<typeof setTimeout>>();
+  const despues = (milisegundos: number, funcion: () => void): void => {
+    const temporizador = setTimeout(() => {
+      temporizadores.delete(temporizador);
+      funcion();
+    }, milisegundos);
+    temporizadores.add(temporizador);
+  };
 
-  const primos = crear('div', 'final-primos', tarjeta);
-  crearDibujoDePersonaje('pardi_feliz_1', 'final-personaje', primos);
-  crearDibujoDeCosa('item_pozole', 'final-pozole', primos);
-  crearDibujoDePersonaje('bobby_feliz_1', 'final-personaje final-personaje-volteado', primos);
-
-  const estrellas = crear('div', 'final-estrellas', tarjeta);
-  crearDibujoDeCosa('item_estrella', 'final-estrella', estrellas);
-  crear('span', 'final-numero', estrellas).textContent = String(datos.estrellas);
-
-  if (datos.palabras.length > 0) {
-    const palabras = crear('div', 'final-palabras', tarjeta);
-    for (const palabra of datos.palabras) {
-      palabras.append(crearFichaDePalabra(palabra));
-    }
+  crearFotoDeFamilia(tarjeta, datos.flor, cierre.signal);
+  // Las estrellas, las palabras y el botón van juntos: debajo de la foto, o a su derecha en pantallas anchas.
+  const resto = crear('div', 'final-resto', tarjeta);
+  const filaDeEstrellas = crear('div', 'final-estrellas', resto);
+  if (datos.flor) {
+    crearDibujoDeCosa('item_flor', 'final-flor', filaDeEstrellas);
   }
+  const otraVez = crearBoton('final-otra-vez', 'Jugar otra vez', resto);
+  otraVez.innerHTML = ICONO_OTRA_VEZ;
+  otraVez.hidden = true;
+  otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true, signal: cierre.signal });
+  const palabras = crearPalabrasDelFinal(resto, datos.palabras, cierre.signal);
 
-  const otraVez = crear('button', 'final-otra-vez', tarjeta);
-  otraVez.type = 'button';
-  otraVez.setAttribute('aria-label', 'Jugar otra vez');
-  otraVez.textContent = '↻';
-  otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true });
+  if (!prefiereMenosMovimiento()) {
+    echarConfeti(pantalla);
+    despues(DURACION_DEL_CONFETI_EN_MILISEGUNDOS, () => pantalla.querySelector('.final-confeti')?.remove());
+  }
+  despues(ESPERA_ANTES_DE_ACEPTAR_TOQUES_EN_MILISEGUNDOS, () => pantalla.classList.remove('final-quieta'));
 
-  return pantalla;
+  const cuenta = contarEstrellas(filaDeEstrellas, datos.estrellas, ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS, despues);
+  const duracionDeLaCuenta = cuenta.duracionEnMilisegundos;
+  // Las fichas se acomodan cuando ya están en la página (hay que medirlas), otra vez al terminar la cuenta y
+  // cada vez que cambia el tamaño de la ventana (un teléfono que se gira); las estrellas, antes que ellas.
+  requestAnimationFrame(() => palabras?.ajustar());
+  addEventListener(
+    'resize',
+    () => {
+      cuenta.acomodar();
+      palabras?.ajustar();
+    },
+    { signal: cierre.signal },
+  );
+  despues(ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + duracionDeLaCuenta, () => {
+    palabras?.ajustar();
+    felicitar(datos.estrellas, () => palabras?.menear(despues), despues);
+  });
+  const esperaDelBoton = Math.max(
+    ESPERA_ANTES_DE_JUGAR_OTRA_VEZ_EN_MILISEGUNDOS,
+    ESPERA_ANTES_DE_CONTAR_EN_MILISEGUNDOS + duracionDeLaCuenta + MARGEN_TRAS_LA_CUENTA_EN_MILISEGUNDOS,
+  );
+  despues(esperaDelBoton, () => {
+    otraVez.hidden = false;
+    otraVez.classList.add('final-otra-vez-sale');
+  });
+
+  return {
+    elemento: pantalla,
+    destruir() {
+      if (cierre.signal.aborted) return;
+      cierre.abort();
+      callarLaInterfaz();
+      for (const temporizador of temporizadores) {
+        clearTimeout(temporizador);
+      }
+    },
+  };
+}
+
+/**
+ * La foto instantánea, igual a la que se acaba de tomar en el comedor: Pardi, Bobby y mamá con la olla (volteada,
+ * mirando a los primos) enfrente, y detrás la familia sentada a la mesa. Se revela sola con CSS
+ * (`final-revelar`). Los primos se pueden tocar.
+ */
+function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSignal): void {
+  const marco = crear('div', 'final-polaroid', tarjeta);
+  const foto = crear('div', 'final-foto', marco);
+  crearDibujo(MESA_DE_LA_FAMILIA, 'final-mesa', foto);
+
+  const pardi = crearBoton('final-primo', 'Pardi', foto);
+  crearDibujoDePersonaje('pardi_feliz_1', 'final-personaje', pardi);
+  pardi.addEventListener(
+    'click',
+    () => {
+      reiniciarAnimacion(pardi, 'final-primo-brinca');
+      void decir({ quien: 'pardi', texto: '¡Gracias por jugar!', idioma: 'es', clave: 'vo_pardi_gracias_por_jugar' });
+    },
+    { signal: senal },
+  );
+
+  const bobby = crearBoton('final-primo', 'Bobby', foto);
+  crearDibujoDePersonaje('bobby_feliz_1', 'final-personaje', bobby);
+  bobby.addEventListener(
+    'click',
+    () => {
+      reiniciarAnimacion(bobby, 'final-primo-brinca');
+      void decir({ quien: 'bobby', texto: 'Bye bye!', idioma: 'en', clave: 'vo_bobby_bye_bye' });
+    },
+    { signal: senal },
+  );
+
+  const mama = crearDibujoDePersonaje(flor ? MAMA_CON_FLOR : MAMA_SIN_FLOR, 'final-mama final-personaje-volteado', foto);
+  // Si el dibujo de mamá con la flor faltara, sale con la olla de siempre: nunca una foto sin mamá.
+  mama.addEventListener('error', () => (mama.src = direccionDePersonaje(MAMA_SIN_FLOR)), { once: true });
+}
+
+/**
+ * Mamá felicita en español y luego Bobby, cortito, en inglés. Al terminar avisa con `alTerminar` (o al pasar
+ * el tiempo máximo, por si la voz nunca avisa o un toque en un primo cortó la felicitación).
+ */
+function felicitar(estrellas: number, alTerminar: () => void, despues: (ms: number, funcion: () => void) => void): void {
+  let yaTermino = false;
+  const terminar = (): void => {
+    if (yaTermino) return;
+    yaTermino = true;
+    alTerminar();
+  };
+  void decirSeguido([
+    { quien: 'mama', texto: fraseDeFelicitacion(estrellas), idioma: 'es', clave: claveDeLaFelicitacion(estrellas) },
+    { quien: 'bobby', texto: 'Great job!', idioma: 'en', clave: 'vo_bobby_great_job' },
+  ]).then(terminar);
+  despues(ESPERA_MAXIMA_DE_LA_VOZ_EN_MILISEGUNDOS, terminar);
+}
+
+/**
+ * La voz grabada de la felicitación: cada cantidad de estrellas es una grabación distinta. El número va pegado
+ * (`estrellas7`) porque una clave que termina en `_7` se tomaría como cuadro de una animación.
+ */
+function claveDeLaFelicitacion(estrellas: number): string {
+  if (estrellas <= 0) return 'vo_mama_lo_lograron';
+  return `vo_mama_lo_lograron_estrellas${estrellas}`;
+}
+
+function fraseDeFelicitacion(estrellas: number): string {
+  if (estrellas <= 0) return '¡Lo lograron! ¡Qué rico pozole!';
+  if (estrellas === 1) return '¡Lo lograron! Juntaron una estrella.';
+  return `¡Lo lograron! Juntaron ${numeroEnEspanol(estrellas)} estrellas.`;
+}
+
+/** Papelitos de colores que caen desde arriba, cada uno con su lugar, su ritmo y su giro. */
+function echarConfeti(pantalla: HTMLElement): void {
+  const confeti = crear('div', 'final-confeti', pantalla);
+  confeti.setAttribute('aria-hidden', 'true');
+  for (let numero = 0; numero < PIEZAS_DE_CONFETI; numero++) {
+    const pieza = crear('span', 'final-papelito', confeti);
+    const desvio = (Math.random() - 0.5) * DESVIO_MAXIMO_DEL_PAPELITO_EN_PIXELES;
+    pieza.style.left = `${Math.random() * PORCENTAJE_COMPLETO}%`;
+    pieza.style.background = COLORES_DEL_CONFETI[numero % COLORES_DEL_CONFETI.length] ?? '#e8338b';
+    pieza.style.animationDelay = `${Math.random() * RETRASO_MAXIMO_DEL_PAPELITO_EN_SEGUNDOS}s`;
+    pieza.style.animationDuration = `${CAIDA_MINIMA_DEL_PAPELITO_EN_SEGUNDOS + Math.random() * CAIDA_VARIABLE_DEL_PAPELITO_EN_SEGUNDOS}s`;
+    pieza.style.setProperty('--giro', `${GIRO_MINIMO_DEL_PAPELITO_EN_GRADOS + Math.random() * GIRO_VARIABLE_DEL_PAPELITO_EN_GRADOS}deg`);
+    pieza.style.setProperty('--desvio', `${desvio}px`);
+  }
 }

@@ -2,6 +2,7 @@
 // asomándose y la mesa con su mantel) y el cambio suave de lo que hay sobre la mesa entre una fase y otra.
 //
 // Doña Tepo también es un botón: al tocarla repite la última indicación, porque quien juega todavía no lee.
+// Cuando ella habla, pone su cara de hablar y se mece (comun/personaje.ts): así se nota quién está diciendo las cosas.
 //
 // La mesa tiene volumen: es una escena en tres dimensiones (comun/escena3d/) con el mantel de cuadritos visto
 // en perspectiva. Cada fase pone ahí sus figuras (las verduras, la bolsa) y, encima, lo que es de papel o
@@ -14,7 +15,10 @@ import { colorSinLuz } from '../comun/escena3d/materiales.ts';
 import { aparecer, irse } from '../comun/escena3d/movimientos.ts';
 import { texturaDeCuadritos } from '../comun/escena3d/texturas.ts';
 import type { Marco } from '../comun/marco.ts';
-import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { crearPersonaje } from '../comun/personaje.ts';
+import { animar, crear, crearImagen } from '../comun/piezas.ts';
+import { crearAviso } from './aviso.ts';
+import type { ClavesEnDosIdiomas } from './voz-en-dos-idiomas.ts';
 
 /** Lo que tarda en irse lo que había en la mesa. Debe coincidir con `verduleria-se-va` en el CSS. */
 const DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS = 320;
@@ -39,6 +43,10 @@ const TONOS_DEL_MANTEL = { claro: '#fff0e4', medio: '#f9bbcb', oscuro: '#f495b9'
 const LADO_DEL_MANTEL = 60;
 const LADO_DE_UN_CUADRITO = 0.6;
 const CUARTO_DE_VUELTA = Math.PI / 2;
+/** Más o menos lo que tarda la voz en decir cada letra: sirve para mover la boca aunque no haya voz. */
+const MILISEGUNDOS_POR_LETRA_AL_HABLAR = 55;
+/** Sin voz, la boca no se mueve más que esto aunque la frase sea larga. */
+const MAXIMO_DE_BOCA_SIN_VOZ_EN_MILISEGUNDOS = 2600;
 
 /** Lo que hay sobre la mesa en una fase: lo de HTML y las figuras con volumen. Los dos se cambian juntos. */
 export interface SobreLaMesa {
@@ -55,10 +63,22 @@ export interface Puesto {
   readonly tepo: HTMLElement;
   /** La escena con volumen de la mesa. El piso (y = 0) es el mantel. */
   readonly mesa3d: Escena3D;
-  /** Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo. */
-  indicar(frase: string, dibujos: readonly string[]): void;
-  /** Doña Tepo da un brinquito (cuando habla o se alegra). */
+  /**
+   * Dice qué hay que hacer (con dibujos en la franja) y lo recuerda para repetirlo al tocar a Doña Tepo.
+   * Si viene `decirloAsi`, Doña Tepo lo dice con esa función (ahora y al tocarla) en vez de decir `frase` de un
+   * jalón; `frase` sigue siendo lo que repite la franja. `clave` es la de su voz grabada (`vo_tepo_…`).
+   */
+  indicar(frase: string, dibujos: readonly string[], clave: string, decirloAsi?: () => Promise<void>): void;
+  /** Doña Tepo da un brinquito (cuando se alegra o recibe algo). */
   brincarConTepo(): void;
+  /**
+   * Doña Tepo dice algo: brinca, pone su cara de hablar y se mece mientras dura la frase.
+   * La promesa termina cuando acaba de hablar. `clave` es la de su voz grabada (`vo_tepo_…`): sin ella se oiría
+   * la voz del narrador.
+   */
+  hablarConTepo(frase: string, clave: string): Promise<void>;
+  /** Doña Tepo dice la frase en español (con su cara de hablar) y luego el primo la repite en inglés. */
+  hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string, claves: ClavesEnDosIdiomas): Promise<void>;
   /**
    * Quita con suavidad lo que había sobre la mesa y entrega un espacio nuevo, vacío, para la fase siguiente.
    * `claseDeLaFase` es la clase de CSS que acomoda las cosas de HTML de esa fase.
@@ -78,24 +98,55 @@ export function armarPuesto(marco: Marco): Puesto {
   const tepo = crear('button', 'verduleria-tepo', escena);
   tepo.type = 'button';
   tepo.setAttribute('aria-label', 'Doña Tepo: repetir la indicación');
-  const dibujoDeTepo = crearImagen(marco.contexto, 'spr_tepo', 'verduleria-tepo-dibujo', tepo);
+  const personajeDeTepo = crearPersonaje(marco.contexto, { reposo: 'spr_tepo', gesto: 'tepo_habla' }, 'verduleria-tepo-dibujo', tepo);
+  const dibujoDeTepo = personajeDeTepo.elemento;
   const mesa = crear('div', 'verduleria-mesa', escena);
-  const mesa3d = crearEscena3D(crear('div', 'verduleria-mesa-3d', mesa), ENCUADRE_DE_LA_MESA, marco.senal);
+  const mesa3d = crearEscena3D(crear('div', 'verduleria-mesa-3d', mesa), ENCUADRE_DE_LA_MESA, marco);
   mesa3d.mundo.add(crearMantel());
 
   let ultimaIndicacion = '';
+  let claveDeLaUltimaIndicacion = '';
+  let decirLaUltimaIndicacion: (() => Promise<void>) | undefined;
   let sobreLaMesa: SobreLaMesa | undefined;
 
   function brincarConTepo(): void {
     animar(dibujoDeTepo, 'mj-brinco');
   }
 
+  /**
+   * Tepo pone su cara de hablar mientras dure `voz`, pero nunca menos de lo que tardaría en decir `frase`:
+   * sin voz sintetizada la voz termina al instante, y la boca no se movería nunca.
+   */
+  function moverLaBocaMientras(voz: Promise<void>, frase: string): void {
+    const loQueTardaria = Math.min(frase.length * MILISEGUNDOS_POR_LETRA_AL_HABLAR, MAXIMO_DE_BOCA_SIN_VOZ_EN_MILISEGUNDOS);
+    void personajeDeTepo.hablarMientras(Promise.all([voz, marco.esperar(loQueTardaria)]));
+  }
+
+  function hablarConTepo(frase: string, clave: string): Promise<void> {
+    brincarConTepo();
+    const voz = marco.decir(frase, 'es', clave);
+    moverLaBocaMientras(voz, frase);
+    return voz;
+  }
+
+  function hablarConTepoEnDosIdiomas(enEspanol: string, enIngles: string, claves: ClavesEnDosIdiomas): Promise<void> {
+    brincarConTepo();
+    const empiezaElIngles = crearAviso<void>(marco.senal, undefined);
+    const todo = marco.decirEnDosIdiomas(enEspanol, enIngles, { ...claves, alDecirIngles: () => empiezaElIngles.avisar() });
+    // Tepo solo habla el español: cierra la boca cuando empieza el inglés, o cuando todo termina si el inglés no se dijo.
+    moverLaBocaMientras(Promise.race([empiezaElIngles.promesa, todo]), enEspanol);
+    return todo;
+  }
+
   tepo.addEventListener(
     'click',
     () => {
+      if (decirLaUltimaIndicacion !== undefined) {
+        void decirLaUltimaIndicacion();
+        return;
+      }
       if (ultimaIndicacion === '') return;
-      brincarConTepo();
-      marco.decir(ultimaIndicacion);
+      void hablarConTepo(ultimaIndicacion, claveDeLaUltimaIndicacion);
     },
     { signal: marco.senal },
   );
@@ -105,23 +156,33 @@ export function armarPuesto(marco: Marco): Puesto {
     tepo,
     mesa3d,
     brincarConTepo,
-    indicar(frase, dibujos) {
+    hablarConTepo,
+    hablarConTepoEnDosIdiomas,
+    indicar(frase, dibujos, clave, decirloAsi) {
       if (marco.senal.aborted) return;
       ultimaIndicacion = frase;
-      marco.indicar(frase, dibujos);
+      claveDeLaUltimaIndicacion = clave;
+      decirLaUltimaIndicacion = decirloAsi;
+      if (decirloAsi !== undefined) {
+        void marco.indicar(frase, dibujos, { enVozAlta: false, clave });
+        void decirloAsi();
+        return;
+      }
+      // Las indicaciones las da Doña Tepo: habla mientras la voz las dice.
+      moverLaBocaMientras(marco.indicar(frase, dibujos, { clave }), frase);
     },
     async cambiarLoDeLaMesa(claseDeLaFase) {
       if (sobreLaMesa !== undefined) {
         sobreLaMesa.elemento.classList.add('verduleria-se-va');
-        void irse(sobreLaMesa.figuras, marco.senal);
-        await esperar(DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS, marco.senal);
+        void irse(sobreLaMesa.figuras, marco);
+        await marco.esperar(DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS);
         sobreLaMesa.elemento.remove();
       }
       const figuras = new Group();
       mesa3d.mundo.add(figuras);
       sobreLaMesa = { elemento: crear('div', `verduleria-sobre-la-mesa verduleria-llega ${claseDeLaFase}`, mesa), figuras };
       // Las figuras se agregan justo después de esta llamada, en el mismo instante: por eso ya aparecen creciendo.
-      void aparecer(figuras, marco.senal);
+      void aparecer(figuras, marco);
       brincarConTepo();
       return sobreLaMesa;
     },

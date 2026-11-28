@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 120">
+  <!-- La manita de Pardi que señala: enseña, sin palabras, que el palito se arrastra hasta la luz. -->
+  <!-- Las rayitas de movimiento, a los lados -->
+  <path d="M10 64 Q4 74 10 84" fill="none" stroke="#fff6e0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M100 64 Q106 74 100 84" fill="none" stroke="#fff6e0" stroke-width="6" stroke-linecap="round"/>
+  <!-- El dedo que señala, hacia arriba -->
+  <path d="M46 62 L46 18 Q46 8 55 8 Q64 8 64 18 L64 62 Z" fill="#fed449" stroke="#572d09" stroke-width="6" stroke-linejoin="round"/>
+  <!-- La palma con los deditos doblados -->
+  <path d="M30 60 Q30 50 40 50 L82 50 Q90 50 90 60 L90 90 Q90 112 66 112 L50 112 Q30 112 30 92 Z" fill="#fed449" stroke="#572d09" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M64 50 L64 70" fill="none" stroke="#572d09" stroke-width="4" stroke-linecap="round"/>
+  <path d="M77 50 L77 70" fill="none" stroke="#572d09" stroke-width="4" stroke-linecap="round"/>
+  <!-- El pulgar, doblado sobre la palma -->
+  <path d="M30 74 Q18 70 18 82 Q18 92 32 94 L46 92" fill="#ffe27b" stroke="#572d09" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- El brillo de la uña -->
+  <path d="M51 20 Q55 14 59 20" fill="none" stroke="#fff6e0" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -10,6 +10,7 @@
 import { AmbientLight, DirectionalLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material, Object3D, Texture } from 'three';
 import { crear } from '../piezas.ts';
+import type { RelojDelJuego } from '../reloj.ts';
 import { ajustarContornoALaCamara } from './materiales.ts';
 
 /** Qué parte del mundo se ve y desde dónde. */
@@ -29,11 +30,14 @@ export interface Encuadre {
   readonly aperturaEnGrados?: number;
 }
 
-/** El momento de un cuadro, para las animaciones que nunca terminan (mecerse, girar despacito). */
+/**
+ * El momento de un cuadro, para las animaciones que nunca terminan (mecerse, girar despacito).
+ * Los segundos son del juego: no corren mientras está en pausa.
+ */
 export interface Momento {
-  /** Segundos desde que se creó la escena. */
+  /** Segundos de juego desde que se creó la escena. */
   readonly segundos: number;
-  /** Segundos desde el cuadro anterior. */
+  /** Segundos de juego desde el cuadro anterior. */
   readonly segundosDesdeElCuadroAnterior: number;
 }
 
@@ -52,8 +56,18 @@ export interface Escena3D {
    * Devuelve una función que, al llamarla, hace que ya no se le llame más.
    */
   enCadaCuadro(alAvanzar: (momento: Momento) => void): () => void;
-  /** Llama a `alCambiar` cada vez que el lienzo cambia de tamaño (y una vez al principio). */
+  /**
+   * Llama a `alCambiar` cada vez que el lienzo cambia de tamaño (y una vez al principio). Sirve para lo que depende
+   * de la forma de la pantalla, como escoger otro encuadre. Para poner algo del DOM encima de una figura se usa
+   * `alMoverseLaCamara`: el tamaño no es lo único que cambia dónde se ve una figura.
+   */
   alCambiarDeTamano(alCambiar: () => void): void;
+  /**
+   * Llama a `alMoverse` cada vez que cambia dónde se ve el mundo en el lienzo: al cambiar de tamaño el lienzo y al
+   * mover la cámara con `encuadrar` (y una vez al principio). Aquí se recoloca lo de HTML que va encima de las
+   * figuras, para que siga a su figura también mientras la cámara se acerca o se aleja.
+   */
+  alMoverseLaCamara(alMoverse: () => void): void;
   /** En qué punto del lienzo se ve un punto del mundo. Sirve para poner un botón del DOM encima de una figura. */
   puntoEnElLienzo(posicionEnElMundo: Vector3): PuntoDelLienzo;
   /** Cuántos píxeles mide en el lienzo algo de ese tamaño que esté en ese punto del mundo. */
@@ -66,8 +80,8 @@ export interface Escena3D {
   puntoDelMundoEn(fraccionX: number, fraccionY: number): Vector3;
   /**
    * Mueve la cámara a otro encuadre, de golpe (para un movimiento suave, se llama en cada cuadro con un encuadre
-   * un poco más cerca del final). La apertura se queda la del principio. Lo de HTML que se haya puesto encima de
-   * las figuras no se mueve con la cámara: conviene esconderlo mientras la cámara no esté en el encuadre de siempre.
+   * un poco más cerca del final). La apertura se queda la del principio. Lo de HTML que se puso encima de las
+   * figuras con `alMoverseLaCamara` se recoloca en ese momento.
    */
   encuadrar(nuevoEncuadre: Encuadre): void;
 }
@@ -84,13 +98,14 @@ const LUZ_DEL_SOL = 0.28 * Math.PI;
 /** La luz llega de arriba, de la izquierda y de enfrente: así la sombra queda abajo a la derecha, como en los dibujos. */
 const DE_DONDE_VIENE_EL_SOL = new Vector3(-0.5, 1, 0.8);
 const GRADOS_POR_RADIAN = 180 / Math.PI;
-const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 /**
- * Crea la escena dentro de `padre` (el lienzo lo llena por completo) y empieza a dibujarla.
- * Cuando `senal` se dispara, deja de dibujar y suelta la memoria de la tarjeta de video.
+ * Crea la escena dentro de `padre` (el lienzo lo llena por completo) y empieza a dibujarla en cada cuadro del
+ * reloj del juego (normalmente, el marco): mientras el juego está en pausa no se mueve nada, y el lienzo se queda
+ * con el último cuadro. Cuando la señal del reloj se dispara, deja de dibujar y suelta la memoria de la tarjeta de video.
  */
-export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, senal: AbortSignal): Escena3D {
+export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, reloj: RelojDelJuego): Escena3D {
+  const { senal } = reloj;
   let encuadre = encuadreInicial;
   const lienzo = crear('canvas', 'mj-lienzo-3d', padre);
   // `alpha` deja el lienzo transparente donde no hay figuras: se ve el fondo del minijuego.
@@ -108,6 +123,14 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
 
   const loQueSeMueveSiempre: ((momento: Momento) => void)[] = [];
   const losQueSiguenElTamano: (() => void)[] = [];
+  const losQueSiguenALaCamara: (() => void)[] = [];
+
+  /** Vuelve a poner lo de HTML encima de sus figuras, con la cámara como está ahora. */
+  function seguirALaCamara(): void {
+    for (const alMoverse of losQueSiguenALaCamara) {
+      alMoverse();
+    }
+  }
 
   function acomodarAlTamano(): void {
     const ancho = padre.clientWidth;
@@ -120,6 +143,8 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
     for (const alCambiar of losQueSiguenElTamano) {
       alCambiar();
     }
+    // Después de los del tamaño: alguno pudo escoger otro encuadre, y lo de encima debe quedar con la cámara final.
+    seguirALaCamara();
     // Se dibuja de una vez: al cambiar de tamaño el lienzo se borra, y sin esto parpadearía.
     dibujante.render(mundo, camara);
   }
@@ -127,28 +152,23 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
   vigilanteDelTamano.observe(padre);
   acomodarAlTamano();
 
-  const inicio = performance.now();
-  let cuadroAnterior = inicio;
-  let cuadroPedido = requestAnimationFrame(dibujarCuadro);
+  let segundosDesdeQueSeCreo = 0;
+  const dejarDeDibujar = reloj.enCadaCuadro(dibujarCuadro);
 
-  function dibujarCuadro(ahora: number): void {
-    const momento: Momento = {
-      segundos: (ahora - inicio) / MILISEGUNDOS_POR_SEGUNDO,
-      segundosDesdeElCuadroAnterior: (ahora - cuadroAnterior) / MILISEGUNDOS_POR_SEGUNDO,
-    };
-    cuadroAnterior = ahora;
+  function dibujarCuadro(segundosDesdeElCuadroAnterior: number): void {
+    segundosDesdeQueSeCreo += segundosDesdeElCuadroAnterior;
+    const momento: Momento = { segundos: segundosDesdeQueSeCreo, segundosDesdeElCuadroAnterior };
     // Se recorre una copia: lo que se mueve puede quitarse a sí mismo de la lista cuando termina.
     for (const alAvanzar of [...loQueSeMueveSiempre]) {
       alAvanzar(momento);
     }
     dibujante.render(mundo, camara);
-    cuadroPedido = requestAnimationFrame(dibujarCuadro);
   }
 
   senal.addEventListener(
     'abort',
     () => {
-      cancelAnimationFrame(cuadroPedido);
+      dejarDeDibujar();
       vigilanteDelTamano.disconnect();
       soltarFiguras(mundo);
       dibujante.dispose();
@@ -171,6 +191,10 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
     alCambiarDeTamano(alCambiar) {
       losQueSiguenElTamano.push(alCambiar);
       alCambiar();
+    },
+    alMoverseLaCamara(alMoverse) {
+      losQueSiguenALaCamara.push(alMoverse);
+      alMoverse();
     },
     puntoEnElLienzo(posicionEnElMundo) {
       // `project` convierte el punto a «de -1 a 1» en cada dirección de la pantalla, con el 1 de «y» hacia arriba.
@@ -196,6 +220,9 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
     encuadrar(nuevoEncuadre) {
       encuadre = nuevoEncuadre;
       colocarCamara(camara, encuadre, tangenteDeMediaApertura);
+      // Sin esto, los botones invisibles se quedan donde se veían las figuras con la cámara anterior: si la
+      // pantalla cambió de tamaño con la cámara de cerca, ya no se podría tocar cada bolsa donde se ve.
+      seguirALaCamara();
     },
   };
 }

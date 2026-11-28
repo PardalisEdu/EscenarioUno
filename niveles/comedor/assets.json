@@ -15,6 +15,10 @@
     "ancho": 220,
     "alto": 250
   },
+  "sfx_camara": {
+    "tipo": "audio",
+    "archivo": "sonido/sfx_camara.wav"
+  },
   "telon_comedor": {
     "tipo": "imagen",
     "archivo": "img/telon_comedor.svg",

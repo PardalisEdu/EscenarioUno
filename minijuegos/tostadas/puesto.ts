@@ -8,6 +8,7 @@
 // Medidas en unidades del mundo: la mesa está en y = 0, «x» crece a la derecha y «z» hacia quien juega.
 
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
+import type { CuadrosDeAsset } from '../../motor.ts';
 import { crearEscena3D } from '../comun/escena3d/escena.ts';
 import type { Escena3D } from '../comun/escena3d/escena.ts';
 import { ponerEncima } from '../comun/escena3d/encima.ts';
@@ -17,8 +18,11 @@ import { formaDeCaja, formaDeTubo, pieza } from '../comun/escena3d/piezas3d.ts';
 import { crearBolsa } from '../comun/modelos/bolsa.ts';
 import type { Marco } from '../comun/marco.ts';
 import { crear, revolver } from '../comun/piezas.ts';
+import { conOtraSenal } from '../comun/reloj.ts';
 import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, ANCHO_DE_LA_BOLSA, CENTRO_DEL_CUERPO, crearBolsaDeTostadas } from './bolsa-de-tostadas.ts';
 import type { BolsaDeTostadas } from './bolsa-de-tostadas.ts';
+import { cuerpoDeLaBolsa, cuerpoQueSeVe, seEnciman } from './choques.ts';
+import type { CuerpoDeBolsa } from './choques.ts';
 
 export type LugarDeLaBolsa = 'colgada' | 'huacal';
 
@@ -28,7 +32,7 @@ const ROTAS_DE_CADA_BOLSA = [0, 1, 2, 2, 3, 4];
 const ALTURA_DEL_PALO = 4.45;
 const X_DE_LAS_BOLSAS_COLGADAS = [-2.35, -1.1, 0.15];
 /** El aro de una bolsa colgada queda tantito abajo del palo, apretado por la pinza. */
-const ALTURA_DE_LOS_AROS_COLGADOS = ALTURA_DEL_PALO - 0.18;
+export const ALTURA_DE_LOS_AROS_COLGADOS = ALTURA_DEL_PALO - 0.18;
 const X_DEL_HUACAL = 4.6;
 const ANCHO_DEL_HUACAL = 2.75;
 const ALTO_DEL_HUACAL = 0.45;
@@ -48,6 +52,20 @@ const RAPIDEZ_DEL_VAIVEN_EN_REPOSO = 1.3;
 /** Cómo se mece una bolsa colgada al empujarla: qué tan fuerte la regresa al centro y qué tan pronto se calma. */
 export const GRAVEDAD = 9.8;
 const AMORTIGUAMIENTO_POR_SEGUNDO = 1.6;
+/**
+ * Lo más que se mece una bolsa colgada por un empujón, en radianes (unos 17°). Al llegar a la orilla rebota
+ * suavecito. Las tres cuelgan a la misma profundidad: si una topa con su vecina, también rebota (choques.ts).
+ */
+const COLUMPIO_MAXIMO_DE_LAS_COLGADAS = 0.3;
+/** Qué parte de su rapidez conserva una bolsa al rebotar en la orilla de su columpio (y se regresa). */
+const REBOTE_EN_LA_ORILLA_DEL_COLUMPIO = 0.3;
+
+/** Lo que dura la boca de Don Armando moviéndose si no se pide otra cosa: más o menos una frase corta. */
+const DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS = 1500;
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
+/** Cuánto sube Don Armando al mecerse mientras habla (en unidades del mundo) y qué tan rápido. */
+const VAIVEN_AL_HABLAR = 0.05;
+const RAPIDEZ_DEL_VAIVEN_AL_HABLAR = 9;
 
 /** Lo que se ve del puesto completo. Al revisar una bolsa, la cámara se acerca y luego regresa a este encuadre. */
 export const ENCUADRE_DEL_PUESTO = { mira: new Vector3(1.1, 2.0, 0), desde: new Vector3(0, 0.18, 1), ancho: 10, alto: 5.3 };
@@ -59,6 +77,11 @@ export interface BolsaEnElPuesto {
   readonly aro: Vector3;
   /** El botón invisible que la cubre: con él se toca, se enfoca con el teclado y la nombra un lector de pantalla. */
   readonly boton: HTMLButtonElement;
+  /**
+   * Cómo la nombra un lector de pantalla («Bolsa colgada 2», «Bolsa del huacal 1»): cada una distinta, para saber
+   * cuál se revisó. Nunca se escribe en pantalla.
+   */
+  readonly nombre: string;
   /** Qué tan chueca cuelga (en radianes; positivo, el fondo hacia la derecha) y qué tan rápido cambia. */
   angulo: number;
   velocidadAngular: number;
@@ -72,6 +95,8 @@ export interface Puesto {
   readonly capa: HTMLElement;
   readonly bolsas: readonly BolsaEnElPuesto[];
   readonly bolsaDelMandado: Group;
+  /** Don Armando mueve la boca y se mece un momento, mientras dice algo. */
+  hablarConDonArmando(milisegundos?: number): void;
 }
 
 /** `senal` apaga la escena: se dispara al terminar esta parte (para pasar a pagar) o al cerrar el minijuego. */
@@ -79,10 +104,16 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
   marco.area.replaceChildren();
   const pantalla = crear('div', 'tostadas-pantalla', marco.area);
   const lugarDeLaEscena = crear('div', 'tostadas-escena', pantalla);
-  const escena3d = crearEscena3D(lugarDeLaEscena, ENCUADRE_DEL_PUESTO, senal);
+  // La escena va con el reloj del juego, pero se apaga con la señal del puesto.
+  const escena3d = crearEscena3D(lugarDeLaEscena, ENCUADRE_DEL_PUESTO, conOtraSenal(marco, senal));
   const capa = crear('div', 'tostadas-capa', lugarDeLaEscena);
 
-  escena3d.mundo.add(crearMesa(), crearPalo(), crearHuacal(), crearDonArmando(marco.contexto.assets.url('spr_armando')));
+  const donArmando = crearDonArmando(
+    escena3d,
+    { reposo: marco.contexto.assets.cuadros('spr_armando'), habla: marco.contexto.assets.cuadros('armando_habla') },
+    senal,
+  );
+  escena3d.mundo.add(crearMesa(), crearPalo(), crearHuacal(), donArmando.figura);
   const bolsaDelMandado = crearBolsa();
   bolsaDelMandado.scale.setScalar(TAMANO_DE_LA_BOLSA_DEL_MANDADO);
   bolsaDelMandado.position.copy(LUGAR_DE_LA_BOLSA_DEL_MANDADO);
@@ -90,15 +121,19 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
 
   const lugares = lugaresDeLasBolsas();
   const bolsas = revolver(ROTAS_DE_CADA_BOLSA).map((rotas, indice) => {
-    const { lugar, aro } = lugares[indice]!; // hay tantos lugares como bolsas
-    return ponerBolsa(escena3d, capa, { rotas, lugar, aro });
+    const { lugar, aro, nombre } = lugares[indice]!; // hay tantos lugares como bolsas
+    return ponerBolsa(escena3d, capa, { rotas, lugar, aro, nombre });
   });
   mecerLasColgadas(escena3d, bolsas);
-  return { escena3d, capa, bolsas, bolsaDelMandado };
+  return { escena3d, capa, bolsas, bolsaDelMandado, hablarConDonArmando: donArmando.hablar };
 }
 
 /** Coloca una bolsa en la escena, en su lugar, con su botón encima. */
-function ponerBolsa(escena3d: Escena3D, capa: HTMLElement, datos: { rotas: number; lugar: LugarDeLaBolsa; aro: Vector3 }): BolsaEnElPuesto {
+function ponerBolsa(
+  escena3d: Escena3D,
+  capa: HTMLElement,
+  datos: { rotas: number; lugar: LugarDeLaBolsa; aro: Vector3; nombre: string },
+): BolsaEnElPuesto {
   const bolsa = crearBolsaDeTostadas(datos.rotas);
   bolsa.figura.position.copy(datos.aro);
   escena3d.mundo.add(bolsa.figura);
@@ -107,18 +142,24 @@ function ponerBolsa(escena3d: Escena3D, capa: HTMLElement, datos: { rotas: numbe
   }
   const boton = crear('button', 'tostadas-bolsa', capa);
   boton.type = 'button';
-  boton.setAttribute('aria-label', 'Bolsa de tostadas');
+  boton.setAttribute('aria-label', datos.nombre);
   const centro = datos.aro.clone();
   centro.y -= CENTRO_DEL_CUERPO;
   ponerEncima(escena3d, boton, { centro, ancho: ANCHO_DE_LA_BOLSA, alto: ALTO_DEL_CUERPO });
-  return { bolsa, lugar: datos.lugar, aro: datos.aro, boton, angulo: 0, velocidadAngular: 0, tomada: false };
+  return { bolsa, lugar: datos.lugar, aro: datos.aro, boton, nombre: datos.nombre, angulo: 0, velocidadAngular: 0, tomada: false };
 }
 
-function lugaresDeLasBolsas(): { lugar: LugarDeLaBolsa; aro: Vector3 }[] {
-  const colgadas = X_DE_LAS_BOLSAS_COLGADAS.map((x) => ({ lugar: 'colgada' as const, aro: new Vector3(x, ALTURA_DE_LOS_AROS_COLGADOS, 0) }));
-  const enElHuacal = [-1, 0, 1].map((lado) => ({
+/** Los seis lugares, de izquierda a derecha en cada parte del puesto, con el nombre que oye un lector de pantalla. */
+function lugaresDeLasBolsas(): { lugar: LugarDeLaBolsa; aro: Vector3; nombre: string }[] {
+  const colgadas = X_DE_LAS_BOLSAS_COLGADAS.map((x, indice) => ({
+    lugar: 'colgada' as const,
+    aro: new Vector3(x, ALTURA_DE_LOS_AROS_COLGADOS, 0),
+    nombre: `Bolsa colgada ${indice + 1}`,
+  }));
+  const enElHuacal = [-1, 0, 1].map((lado, indice) => ({
     lugar: 'huacal' as const,
     aro: new Vector3(X_DEL_HUACAL + lado * SEPARACION_EN_EL_HUACAL, FONDO_DE_LAS_BOLSAS_DEL_HUACAL + ALTO_DE_LA_BOLSA, 0),
+    nombre: `Bolsa del huacal ${indice + 1}`,
   }));
   return [...colgadas, ...enElHuacal];
 }
@@ -132,38 +173,155 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
   const largoDelPendulo = CENTRO_DEL_CUERPO;
   escena3d.enCadaCuadro((momento) => {
     const paso = Math.min(momento.segundosDesdeElCuadroAnterior, 0.05);
+    // Todas las colgadas estorban, también la que trae el gancho; solo las que nadie tiene se mecen aquí.
+    const colgadas = bolsas.filter((enElPuesto) => enElPuesto.lugar === 'colgada');
     bolsas.forEach((enElPuesto, indice) => {
       if (enElPuesto.lugar !== 'colgada' || enElPuesto.tomada) return;
+      const anguloAntes = enElPuesto.angulo;
+      const yaSeEncimaba = seEncimaConOtra(escena3d, enElPuesto, colgadas);
       // La fórmula del péndulo: la gravedad lo regresa al centro y el aire lo va frenando.
       const aceleracion = -(GRAVEDAD / largoDelPendulo) * Math.sin(enElPuesto.angulo) - AMORTIGUAMIENTO_POR_SEGUNDO * enElPuesto.velocidadAngular;
       enElPuesto.velocidadAngular += aceleracion * paso;
       enElPuesto.angulo += enElPuesto.velocidadAngular * paso;
+      detenerEnLaOrilla(enElPuesto, COLUMPIO_MAXIMO_DE_LAS_COLGADAS);
+      // Una colgada empujada contra su vecina (o contra la enganchada) se topa con ella y rebota, en vez de atravesarla. (Si ya se
+      // encimaban, se deja mover: regresarla la dejaría atorada ahí.)
+      if (!yaSeEncimaba && seEncimaConOtra(escena3d, enElPuesto, colgadas)) {
+        enElPuesto.angulo = anguloAntes;
+        enElPuesto.velocidadAngular = -enElPuesto.velocidadAngular * REBOTE_EN_LA_ORILLA_DEL_COLUMPIO;
+      }
       const vaiven = conVaiven ? VAIVEN_EN_REPOSO * Math.sin(momento.segundos * RAPIDEZ_DEL_VAIVEN_EN_REPOSO + indice * 2) : 0;
       enElPuesto.bolsa.figura.rotation.z = enElPuesto.angulo + vaiven;
     });
   });
 }
 
+/** Verdadero si `bolsa` se encima con alguna de las `otras`. */
+function seEncimaConOtra(escena3d: Escena3D, bolsa: BolsaEnElPuesto, otras: readonly BolsaEnElPuesto[]): boolean {
+  const cuerpo = dondeSeVe(escena3d, bolsa);
+  return otras.some((otra) => otra !== bolsa && seEnciman(cuerpo, dondeSeVe(escena3d, otra)));
+}
+
+/**
+ * Dónde se ve una colgada ahora: en su pinza o, si la tiene el gancho, donde la dibujó el gancho (adelantada hacia
+ * la cámara, choques.ts).
+ */
+function dondeSeVe(escena3d: Escena3D, bolsa: BolsaEnElPuesto): CuerpoDeBolsa {
+  if (bolsa.tomada) return cuerpoQueSeVe(escena3d, bolsa.bolsa.figura.position, bolsa.bolsa.figura.rotation.z);
+  return cuerpoDeLaBolsa(bolsa.aro, bolsa.angulo);
+}
+
+/**
+ * Si una bolsa se columpió más allá de `maximo` (en radianes), se queda en la orilla y rebota suavecito hacia
+ * el otro lado, como si topara con la mano de Don Armando.
+ */
+export function detenerEnLaOrilla(bolsa: BolsaEnElPuesto, maximo: number): void {
+  if (Math.abs(bolsa.angulo) <= maximo) return;
+  bolsa.angulo = Math.sign(bolsa.angulo) * maximo;
+  bolsa.velocidadAngular = -bolsa.velocidadAngular * REBOTE_EN_LA_ORILLA_DEL_COLUMPIO;
+}
+
+/** Don Armando dentro de la escena: su figura y cómo hacerlo hablar. */
+interface DonArmandoDePapel {
+  readonly figura: Mesh;
+  /** Mueve la boca durante `milisegundos` (si no se dice, lo que dura una frase corta). */
+  hablar(milisegundos?: number): void;
+}
+
+/** Las dos animaciones de Don Armando, con sus cuadros y su ritmo (de `assets.cuadros`). */
+interface AnimacionesDeDonArmando {
+  readonly reposo: CuadrosDeAsset;
+  readonly habla: CuadrosDeAsset;
+}
+
 /**
  * Don Armando, de papel como todos los personajes del juego: su dibujo puesto en un rectángulo, parado detrás
  * de la mesa a la izquierda. Está en la escena (y no encima, en HTML) para que las bolsas pasen por delante de él.
+ *
+ * Está vivo como en el mercado: cada cuadro de la escena se pone el dibujo que toca de su animación, con el
+ * ritmo de `assets.config.json`. En reposo respira y parpadea (`spr_armando`); al hablar mueve la boca y la mano
+ * (`armando_habla`) y se mece tantito (sin mecerse con «menos movimiento»).
+ * `senal` suelta los dibujos de la tarjeta de video cuando el puesto se apaga.
  */
-function crearDonArmando(direccionDelDibujo: string): Mesh {
+function crearDonArmando(escena3d: Escena3D, animaciones: AnimacionesDeDonArmando, senal: AbortSignal): DonArmandoDePapel {
   const ALTO_DE_DON_ARMANDO = 2.5;
   // `alphaTest` recorta lo transparente del dibujo: sin él se vería un rectángulo alrededor.
   const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.1 });
   const donArmando = new Mesh(new PlaneGeometry(1, 1), material);
   donArmando.scale.set(ALTO_DE_DON_ARMANDO, ALTO_DE_DON_ARMANDO, 1);
   donArmando.position.set(-3.05, ALTO_DE_DON_ARMANDO / 2 - 0.35, -1.0);
-  const imagen = new Image();
-  imagen.addEventListener('load', () => {
-    material.map = dibujoNitido(imagen);
+
+  // Cada dibujo distinto se carga una sola vez, aunque la secuencia lo repita.
+  const dibujos = new Map<string, CanvasTexture>();
+  const primerDibujo = animaciones.reposo.urls[0];
+  const todas = new Set([...animaciones.reposo.urls, ...animaciones.habla.urls]);
+  for (const direccion of todas) {
+    // Un dibujo que termina de cargar cuando el puesto ya se apagó no se sube a la tarjeta de video: nadie lo soltaría.
+    cargarDibujo(direccion, (imagen) => {
+      if (senal.aborted) return;
+      dibujos.set(direccion, dibujoNitido(imagen));
+      // El rectángulo toma la forma del dibujo, para que no se vea estirado.
+      if (direccion === primerDibujo) donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
+    });
+  }
+  senal.addEventListener(
+    'abort',
+    () => {
+      for (const dibujo of dibujos.values()) dibujo.dispose();
+    },
+    { once: true },
+  );
+
+  function ponerDibujo(direccion: string | undefined): void {
+    const dibujo = direccion === undefined ? undefined : dibujos.get(direccion);
+    // Mientras un cuadro no ha cargado se queda el que ya estaba: mejor eso que un instante vacío.
+    if (dibujo === undefined || material.map === dibujo) return;
+    material.map = dibujo;
     material.needsUpdate = true;
-    // El rectángulo toma la forma del dibujo, para que no se vea estirado.
-    donArmando.scale.x = ALTO_DE_DON_ARMANDO * (imagen.naturalWidth / imagen.naturalHeight);
+  }
+
+  const alturaNormal = donArmando.position.y;
+  const conVaiven = !pideMenosMovimiento();
+  /** Hasta qué segundo de la escena (tiempo de juego) mueve la boca. */
+  let hablaHasta = 0;
+  let segundosDeLaEscena = 0;
+  // Cada animación empieza desde su primer cuadro: se guarda cuándo empezó la que está puesta.
+  let estabaHablando = false;
+  let inicioDeLaAnimacion = 0;
+  escena3d.enCadaCuadro((momento) => {
+    segundosDeLaEscena = momento.segundos;
+    const estaHablando = segundosDeLaEscena < hablaHasta;
+    if (estaHablando !== estabaHablando) {
+      estabaHablando = estaHablando;
+      inicioDeLaAnimacion = momento.segundos;
+    }
+    const animacion = estaHablando ? animaciones.habla : animaciones.reposo;
+    ponerDibujo(cuadroQueToca(animacion, momento.segundos - inicioDeLaAnimacion));
+    const vaiven = estaHablando && conVaiven ? VAIVEN_AL_HABLAR * Math.abs(Math.sin(momento.segundos * RAPIDEZ_DEL_VAIVEN_AL_HABLAR)) : 0;
+    donArmando.position.y = alturaNormal + vaiven;
   });
-  imagen.src = direccionDelDibujo;
-  return donArmando;
+
+  return {
+    figura: donArmando,
+    hablar(milisegundos = DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS) {
+      hablaHasta = Math.max(hablaHasta, segundosDeLaEscena + milisegundos / MILISEGUNDOS_POR_SEGUNDO);
+    },
+  };
+}
+
+/** La dirección del cuadro de una animación que toca ver cuando lleva `segundos` andando. */
+function cuadroQueToca(animacion: CuadrosDeAsset, segundos: number): string | undefined {
+  const { urls, cuadrosPorSegundo } = animacion;
+  if (urls.length === 0) return undefined;
+  if (cuadrosPorSegundo <= 0) return urls[0];
+  return urls[Math.floor(segundos * cuadrosPorSegundo) % urls.length];
+}
+
+/** Carga un dibujo y avisa cuando ya se puede pintar. */
+function cargarDibujo(direccion: string, alCargar: (imagen: HTMLImageElement) => void): void {
+  const imagen = new Image();
+  imagen.addEventListener('load', () => alCargar(imagen), { once: true });
+  imagen.src = direccion;
 }
 
 /**

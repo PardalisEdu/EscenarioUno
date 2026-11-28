@@ -1,89 +1,93 @@
 // Fase 1 del minijuego «Chiles»: la lluvia de chiles y la canasta que los atrapa.
-// Arma la escena (Doña Igu, el cielo, los contadores, la canasta) y lleva el paso del juego cuadro por cuadro.
+// Arma la escena (Doña Igu, Bobby, el cielo, los contadores, la canasta) y lleva el paso del juego cuadro por cuadro.
 // Los chiles y la canasta son figuras con volumen; dónde se dibujan lo resuelve cielo.ts.
+// Lo que se festeja (un chile atrapado, el final) está en festejos.ts; los estornudos, en estornudos.ts.
 //
-// Nunca castiga y siempre se puede terminar: los chiles que hacen falta siguen cayendo sin límite.
+// Nunca castiga y siempre se puede terminar: los chiles que hacen falta siguen cayendo sin límite,
+// y los de un contador ya lleno hacen «puf» en el aire en vez de rebotar en la canasta.
 
 import type { Marco } from '../comun/marco.ts';
-import { animar, crear, crearImagen, enteroAlAzar } from '../comun/piezas.ts';
+import { crearPersonaje } from '../comun/personaje.ts';
+import { animar, crear } from '../comun/piezas.ts';
 import { crearCanasta } from './canasta.ts';
-import type { Canasta } from './canasta.ts';
 import { crearCielo } from './cielo.ts';
-import type { Cielo } from './cielo.ts';
 import { CHILES_POR_TIPO, crearContadores } from './contadores.ts';
 import type { Contadores } from './contadores.ts';
-import { despedirCosa, moverCosa, soltarCosa, TIPOS_DE_CHILE } from './lluvia.ts';
-import type { CosaQueCae, Despedida, TipoDeChile } from './lluvia.ts';
+import { estornudar } from './estornudos.ts';
+import { celebrarLaAtrapada, festejarElFinal } from './festejos.ts';
+import { ALTURA_A_LA_QUE_TOCA_EL_PISO, despedirCosa, moverCosa, soltarCosa } from './lluvia.ts';
+import type { CosaQueCae, Despedida, Estorbo, TipoDeChile } from './lluvia.ts';
+import { elegirUnChileQueFalte } from './partida.ts';
+import type { Partida } from './partida.ts';
+import { crearVoces } from './voces.ts';
 
 const SEGUNDOS_ENTRE_COSAS = 1.1;
+/** La lluvia empieza después de los chiles del primer estornudo, para que no se junten tantos a la vez. */
+const SEGUNDOS_ANTES_DE_LA_LLUVIA = 3;
 /** Una de cada tantas cosas que caen es un estorbo (jitomate, chile verde o flor). */
 const CADA_CUANTAS_COSAS_CAE_UN_ESTORBO = 4;
-/** Si el navegador se atora (o la pestaña se oculta), el juego no da un salto: avanza a lo más esto por cuadro. */
+/** Si el navegador se atora, el juego no da un salto: avanza a lo más esto por cuadro (la pausa ya no cuenta). */
 const SEGUNDOS_MAXIMOS_POR_CUADRO = 0.05;
 /** Cuánto más abajo de la boca de la canasta todavía se puede atrapar algo (fracción del alto del cielo). */
 const TOLERANCIA_BAJO_LA_BOCA = 0.08;
-/** A esta altura las cosas tocan el piso y desaparecen. */
-const ALTURA_DEL_PISO = 0.94;
+/** El primer estornudo avienta tantos chiles; el segundo, que llega a la mitad del juego, tantos. */
+const CHILES_DEL_PRIMER_ESTORNUDO = 4;
+const CHILES_DEL_SEGUNDO_ESTORNUDO = 2;
+const ATRAPADOS_PARA_EL_SEGUNDO_ESTORNUDO = 5;
 /** Bobby dice su palabra en inglés cuando se han atrapado estos chiles en total. */
-const ATRAPADOS_PARA_QUE_HABLE_BOBBY: Readonly<Record<number, string>> = { 3: 'chili!', 7: 'hot!' };
+const ATRAPADOS_PARA_QUE_HABLE_BOBBY: Readonly<Record<number, string>> = { 3: 'Chili!', 7: 'Hot!' };
+const CLAVES_DE_LO_QUE_DICE_BOBBY: Readonly<Record<number, string>> = { 3: 'vo_bobby_chili', 7: 'vo_bobby_hot' };
 
 const NOMBRE_DE_CADA_CHILE: Readonly<Record<TipoDeChile, string>> = {
   guajillo: '¡Chile guajillo!',
   ancho: '¡Chile ancho!',
 };
-
-/** Todo lo que cambia mientras se juega la fase. */
-interface Partida {
-  readonly marco: Marco;
-  readonly cielo: Cielo;
-  readonly igu: HTMLElement;
-  readonly canasta: Canasta;
-  readonly contadores: Contadores;
-  cosas: CosaQueCae[];
-  segundosParaLaSiguienteCosa: number;
-  cosasSoltadas: number;
-  /** Chiles que hacían falta y se fueron al piso. Solo sirve para las estrellas del final. */
-  chilesCaidos: number;
-}
+/** Lo que dice Bobby la primera vez que cae en la canasta cada estorbo: una palabra en inglés. */
+const PALABRA_DE_CADA_ESTORBO: Readonly<Record<Estorbo, string>> = { jitomate: 'Tomato!', flor: 'Flower!', verde: 'Green!' };
+/** La clave de su voz grabada lleva la palabra que se dice, para que quien grabe sepa cuál es. */
+const CLAVE_DE_CADA_ESTORBO: Readonly<Record<Estorbo, string>> = { jitomate: 'vo_bobby_tomato', flor: 'vo_bobby_flower', verde: 'vo_bobby_green' };
 
 /**
- * Juega la fase hasta llenar los dos contadores. Devuelve cuántos chiles buenos se fueron al piso,
+ * Juega la fase hasta llenar los dos contadores y la festeja. Devuelve cuántos chiles buenos se fueron al piso,
  * o `null` si el minijuego se cerró antes.
  */
 export function atraparLosChiles(marco: Marco): Promise<number | null> {
   // Esta señal apaga lo que solo sirve durante la fase (dedo y teclado) cuando la fase termina o el juego se cierra.
   const fase = new AbortController();
   const partida = armarLaEscena(marco, fase.signal);
-  marco.sonar('sfx_achu');
   // Sin dibujos en la franja: su lugar lo ocupan los contadores, que ya enseñan qué chiles hay que atrapar.
-  marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.');
+  const indicacion = marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.', [], { clave: 'vo_igu_atrapalos' });
+  partida.voces.esperarA(indicacion);
+  void partida.igu.hablarMientras(indicacion);
+  void estornudar(partida, CHILES_DEL_PRIMER_ESTORNUDO, { sacudir: false });
 
   return new Promise((terminar) => {
-    let cuadroPedido = 0;
-    let momentoAnterior = performance.now();
+    // La lluvia va con el reloj del juego: con el juego en pausa (el teléfono de pie, por ejemplo) nada cae,
+    // nada se cuenta como caído y nadie comenta, porque nadie lo está viendo.
+    const lluvia = new AbortController();
 
     const alCerrarElJuego = (): void => {
-      cancelAnimationFrame(cuadroPedido);
+      lluvia.abort();
       fase.abort();
       terminar(null);
     };
     marco.senal.addEventListener('abort', alCerrarElJuego, { once: true });
 
-    const avanzarUnCuadro = (momento: number): void => {
-      const segundos = Math.min(SEGUNDOS_MAXIMOS_POR_CUADRO, (momento - momentoAnterior) / 1000);
-      momentoAnterior = momento;
-      avanzar(partida, segundos);
+    const avanzarUnCuadro = (segundos: number): void => {
+      avanzar(partida, Math.min(SEGUNDOS_MAXIMOS_POR_CUADRO, segundos));
+      if (!yaEstanTodos(partida.contadores)) return;
 
-      if (yaEstanTodos(partida.contadores)) {
+      // Se dejan de escuchar el dedo y el teclado, pero la escena sigue viva para el festejo.
+      lluvia.abort();
+      fase.abort();
+      despedirLoQueSigueCayendo(partida);
+      void festejarElFinal(partida).then(() => {
         marco.senal.removeEventListener('abort', alCerrarElJuego);
-        fase.abort();
-        despedirLoQueSigueCayendo(partida);
+        if (marco.senal.aborted) return;
         terminar(partida.chilesCaidos);
-        return;
-      }
-      cuadroPedido = requestAnimationFrame(avanzarUnCuadro);
+      });
     };
-    cuadroPedido = requestAnimationFrame(avanzarUnCuadro);
+    marco.enCadaCuadro(avanzarUnCuadro, lluvia.signal);
   });
 }
 
@@ -91,18 +95,28 @@ function armarLaEscena(marco: Marco, senalDeLaFase: AbortSignal): Partida {
   marco.area.replaceChildren();
   const escena = crear('div', 'chiles-escena', marco.area);
   crear('div', 'chiles-piso', escena);
-  const igu = crearImagen(marco.contexto, 'spr_igu', 'chiles-igu', escena);
-  const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco.senal);
+  const igu = crearPersonaje(marco.contexto, { reposo: 'spr_igu', gesto: 'igu_habla' }, 'chiles-igu', escena);
+  // Bobby mira desde la derecha, en su propia columna (chiles.css): la canasta nunca lo tapa.
+  const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'chiles-bobby', escena);
+  const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco);
   return {
     marco,
+    senalDeLaFase,
+    escena,
     cielo,
     igu,
+    bobby,
     contadores: crearContadores(marco, escena),
     canasta: crearCanasta(marco, cielo, senalDeLaFase),
+    voces: crearVoces(marco),
     cosas: [],
-    segundosParaLaSiguienteCosa: 0,
+    segundosParaLaSiguienteCosa: SEGUNDOS_ANTES_DE_LA_LLUVIA,
     cosasSoltadas: 0,
     chilesCaidos: 0,
+    racha: 0,
+    yaEstornudoOtraVez: false,
+    estorbosNombrados: new Set(),
+    yaSeRioIgu: false,
   };
 }
 
@@ -117,20 +131,25 @@ function avanzar(partida: Partida, segundos: number): void {
   }
 
   const boca = partida.canasta.boca();
-  const siguenCayendo: CosaQueCae[] = [];
-  for (const cosa of partida.cosas) {
+  // Se recorre una copia: atrapar un chile puede quitar de la lista los que ya no hacen falta.
+  for (const cosa of [...partida.cosas]) {
+    if (!partida.cosas.includes(cosa)) continue;
     moverCosa(partida.cielo, cosa, segundos);
     const estaSobreLaBoca = cosa.x >= boca.izquierda && cosa.x <= boca.derecha;
     if (!cosa.yaPasoLaCanasta && cosa.y >= boca.altura && estaSobreLaBoca) {
+      quitarDeLaLista(partida, cosa);
       recibirEnLaCanasta(partida, cosa);
-    } else if (cosa.y >= ALTURA_DEL_PISO) {
+    } else if (cosa.y >= ALTURA_A_LA_QUE_TOCA_EL_PISO) {
+      quitarDeLaLista(partida, cosa);
       dejarEnElPiso(partida, cosa);
     } else {
       cosa.yaPasoLaCanasta = cosa.y > boca.altura + TOLERANCIA_BAJO_LA_BOCA;
-      siguenCayendo.push(cosa);
     }
   }
-  partida.cosas = siguenCayendo;
+}
+
+function quitarDeLaLista(partida: Partida, cosa: CosaQueCae): void {
+  partida.cosas = partida.cosas.filter((otra) => otra !== cosa);
 }
 
 function soltarLaSiguienteCosa(partida: Partida): void {
@@ -140,54 +159,86 @@ function soltarLaSiguienteCosa(partida: Partida): void {
   partida.cosas.push(soltarCosa(partida.cielo, chile));
 }
 
-/** Solo caen chiles de los que todavía hacen falta: así el final nunca se alarga de más. */
-function elegirUnChileQueFalte(contadores: Contadores): TipoDeChile | null {
-  const queFaltan = TIPOS_DE_CHILE.filter((chile) => contadores.falta(chile));
-  if (queFaltan.length === 0) return null;
-  return queFaltan[enteroAlAzar(0, queFaltan.length - 1)]!; // el índice siempre está dentro de la lista
-}
-
 function recibirEnLaCanasta(partida: Partida, cosa: CosaQueCae): void {
   const { marco, canasta, contadores } = partida;
-  canasta.brincar();
+  void canasta.brincar();
   if (cosa.chile === null || !contadores.falta(cosa.chile)) {
-    // No hacía falta: rebota chistoso y se va. Sin regaño.
-    marco.sonar('sfx_toc');
+    // No hacía falta: rebota chistoso y se va. Sin regaño; si es la primera vez, Bobby dice cómo se llama.
+    marco.sonarVariado('sfx_toc');
     despedir(partida, cosa, 'rebota');
+    if (cosa.estorbo !== null) nombrarElEstorbo(partida, cosa.estorbo);
     return;
   }
 
-  contadores.sumar(cosa.chile);
-  marco.sonar('sfx_pop');
+  const chile = cosa.chile;
   despedir(partida, cosa, 'atrapada');
-  animar(partida.igu, 'chiles-igu-feliz');
-  decirLoQueSeAtrapo(partida, cosa.chile);
+  celebrarLaAtrapada(partida, chile);
+  decirLoQueSeAtrapo(partida, chile);
+  if (!contadores.falta(chile)) despedirLosQueYaNoHacenFalta(partida, chile);
+  if (!partida.yaEstornudoOtraVez && atrapadosEnTotal(contadores) >= ATRAPADOS_PARA_EL_SEGUNDO_ESTORNUDO) {
+    partida.yaEstornudoOtraVez = true;
+    void estornudar(partida, CHILES_DEL_SEGUNDO_ESTORNUDO, { sacudir: true });
+  }
 }
 
-/** La voz nombra cada chile la primera vez que se atrapa; Bobby dice su palabra en inglés un par de veces. */
+/** Doña Igu nombra cada chile la primera vez que se atrapa; Bobby dice su palabra en inglés un par de veces. */
 function decirLoQueSeAtrapo(partida: Partida, chile: TipoDeChile): void {
-  const { marco, contadores } = partida;
+  const { contadores, voces, igu, bobby } = partida;
   if (contadores.cuantos(chile) === 1) {
-    marco.decir(NOMBRE_DE_CADA_CHILE[chile]);
+    voces.decirEnSuTurno({ texto: NOMBRE_DE_CADA_CHILE[chile], idioma: 'es', clave: `vo_igu_${chile}`, quien: igu });
     return;
   }
-  const atrapadosEnTotal = contadores.cuantos('guajillo') + contadores.cuantos('ancho');
-  if (Object.hasOwn(ATRAPADOS_PARA_QUE_HABLE_BOBBY, atrapadosEnTotal)) {
-    marco.decir(ATRAPADOS_PARA_QUE_HABLE_BOBBY[atrapadosEnTotal]!, 'en'); // `hasOwn` acaba de comprobar que existe
+  const total = atrapadosEnTotal(contadores);
+  if (!Object.hasOwn(ATRAPADOS_PARA_QUE_HABLE_BOBBY, total)) return;
+  // `hasOwn` acaba de comprobar que existe.
+  voces.decirEnSuTurno({ texto: ATRAPADOS_PARA_QUE_HABLE_BOBBY[total]!, idioma: 'en', clave: CLAVES_DE_LO_QUE_DICE_BOBBY[total]!, quien: bobby });
+}
+
+/**
+ * La primera vez que cae en la canasta cada estorbo, Bobby lo nombra en inglés; antes del primero de todos,
+ * Doña Igu se ríe. Es comentario, no indicación: solo se dice si hay calma, y si no, queda para la siguiente.
+ */
+function nombrarElEstorbo(partida: Partida, estorbo: Estorbo): void {
+  const { voces, igu, bobby } = partida;
+  if (partida.estorbosNombrados.has(estorbo)) return;
+  const palabra = { texto: PALABRA_DE_CADA_ESTORBO[estorbo], idioma: 'en', clave: CLAVE_DE_CADA_ESTORBO[estorbo], quien: bobby } as const;
+  if (!partida.yaSeRioIgu) {
+    const risa = { texto: '¡Jaja, ese no va en el pozole!', idioma: 'es', clave: 'vo_igu_no_va_en_el_pozole', quien: igu } as const;
+    if (!voces.decirEnDosIdiomasSiHayCalma(risa, palabra)) return;
+    partida.yaSeRioIgu = true;
+    partida.estorbosNombrados.add(estorbo);
+    return;
   }
+  if (voces.decirSiHayCalma(palabra)) partida.estorbosNombrados.add(estorbo);
 }
 
 function dejarEnElPiso(partida: Partida, cosa: CosaQueCae): void {
   despedir(partida, cosa, 'se-va');
   if (cosa.chile === null || !partida.contadores.falta(cosa.chile)) return;
-  partida.chilesCaidos += 1;
+  // La racha de notas vuelve a empezar desde abajo, sin regaño.
+  partida.racha = 0;
   // Doña Igu se asusta un poquito, pero nadie regaña: ya viene otro chile.
-  animar(partida.igu, 'chiles-igu-susto');
+  animar(partida.igu.elemento, 'chiles-igu-susto');
+  // Lo que avienta un estornudo es un regalo de más: si se cae, no cuenta para las estrellas.
+  if (!cosa.delEstornudo) partida.chilesCaidos += 1;
+}
+
+/** Su contador se llenó: los chiles de ese tipo que siguen en el aire hacen «puf» y desaparecen. */
+function despedirLosQueYaNoHacenFalta(partida: Partida, chile: TipoDeChile): void {
+  const yaNoHacenFalta = partida.cosas.filter((cosa) => cosa.chile === chile);
+  partida.cosas = partida.cosas.filter((cosa) => cosa.chile !== chile);
+  for (const cosa of yaNoHacenFalta) {
+    despedir(partida, cosa, 'puf');
+  }
 }
 
 /** Quita una cosa con su movimiento de despedida, sin esperar a que termine: el juego sigue mientras tanto. */
 function despedir(partida: Partida, cosa: CosaQueCae, despedida: Despedida): void {
-  void despedirCosa(cosa, despedida, partida.marco.senal);
+  void despedirCosa(cosa, despedida, partida.marco);
+}
+
+function atrapadosEnTotal(contadores: Contadores): number {
+  return contadores.cuantos('guajillo') + contadores.cuantos('ancho');
 }
 
 function yaEstanTodos(contadores: Contadores): boolean {
@@ -196,8 +247,7 @@ function yaEstanTodos(contadores: Contadores): boolean {
 
 function despedirLoQueSigueCayendo(partida: Partida): void {
   for (const cosa of partida.cosas) {
-    despedir(partida, cosa, 'se-va');
+    despedir(partida, cosa, 'puf');
   }
   partida.cosas = [];
-  animar(partida.igu, 'chiles-igu-feliz');
 }

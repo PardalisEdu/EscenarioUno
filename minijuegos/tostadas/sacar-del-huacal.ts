@@ -30,7 +30,8 @@ const SEGUNDOS_MINIMOS_ENTRE_MOVIMIENTOS = 0.008;
 const LO_QUE_QUEDA_POR_SEGUNDO_EN_REPOSO = 0.02;
 /** Cuánto sube cada toque de tecla: poquito, así con el teclado nunca truena. */
 const SUBIDA_POR_TECLA = 0.09;
-const TECLAS_QUE_SUBEN = ['ArrowUp', ' '];
+/** Por su `code`: la flecha de arriba y W (como al caminar en el mercado), y la barra espaciadora. */
+const TECLAS_QUE_SUBEN = ['ArrowUp', 'KeyW', 'Space'];
 /** Lo más que se ladean las bolsas de junto (en radianes) cuando se jala al límite, y qué tan rápido tiemblan. */
 const TEMBLOR_MAXIMO = 0.14;
 const RAPIDEZ_DEL_TEMBLOR = 38;
@@ -41,10 +42,10 @@ const ESPACIO_SOBRE_LA_MESA = 0.08;
 
 /** Devuelve cuántas tostadas se cuartearon al sacarla. */
 export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto): Promise<number> {
-  const crujidos = crearCrujidos(marco, elegida.bolsa);
+  const crujidos = crearCrujidos(marco, elegida.bolsa, puesto.hablarConDonArmando);
   const vecinas = puesto.bolsas.filter((otra) => otra !== elegida && otra.lugar === 'huacal');
   const flecha = crearFlecha(puesto, elegida);
-  marco.indicar('Está apretada entre las otras. Jálala para arriba, despacito, para que no se rompan.', ['item_bolsa']);
+  marco.indicar('Está apretadita. ¡Jálala para arriba, despacito!', ['item_bolsa'], { clave: 'vo_armando_jalala' });
 
   const fin = new AbortController();
   const senal = AbortSignal.any([marco.senal, fin.signal]);
@@ -96,7 +97,9 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
   document.addEventListener(
     'keydown',
     (evento) => {
-      if (!TECLAS_QUE_SUBEN.includes(evento.key)) return;
+      if (!TECLAS_QUE_SUBEN.includes(evento.code)) return;
+      // Con el foco en otro botón (la ✕, «repetir»), la tecla es para ese botón: así se puede salir con teclado.
+      if (evento.target instanceof HTMLButtonElement && evento.target !== elegida.boton) return;
       evento.preventDefault(); // para que la barra espaciadora no vuelva a «tocar» el botón enfocado
       subirA(subida + SUBIDA_POR_TECLA, evento.timeStamp, false);
     },
@@ -144,15 +147,15 @@ function revisarRapidez(rapidez: number, crujidos: Crujidos): void {
 /** Ya libre, la bolsa brinca a la bolsa del mandado. */
 async function llevarALaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto): Promise<void> {
   marco.sonar('sfx_pop');
-  void marco.decir('¡Ya salió!');
+  void marco.decir('¡Ya salió!', 'es', 'vo_armando_ya_salio');
   const hasta = LUGAR_DE_LA_BOLSA_DEL_MANDADO.clone();
   hasta.y += ESPACIO_SOBRE_LA_MESA + ALTO_DE_LA_BOLSA;
   await brincarHasta(
     elegida.bolsa.figura,
     { hasta, altura: ALTURA_DEL_BRINCO_A_LA_BOLSA, vueltas: 0, tamanoAlLlegar: 1, duracionEnMilisegundos: DURACION_DEL_BRINCO_A_LA_BOLSA_EN_MILISEGUNDOS },
-    marco.senal,
+    marco,
   );
-  void brinquito(puesto.bolsaDelMandado, marco.senal);
+  void brinquito(puesto.bolsaDelMandado, marco);
   marco.sonar('sfx_bien');
 }
 
@@ -160,7 +163,7 @@ async function llevarALaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: B
 function crearFlecha(puesto: Puesto, elegida: BolsaEnElPuesto): HTMLElement {
   const flecha = crear('div', 'tostadas-flecha', puesto.capa);
   flecha.innerHTML = DIBUJO_DE_LA_FLECHA; // es un texto fijo de este archivo, no viene de afuera
-  puesto.escena3d.alCambiarDeTamano(() => {
+  puesto.escena3d.alMoverseLaCamara(() => {
     const lugar = new Vector3(elegida.aro.x, elegida.aro.y - CENTRO_DEL_CUERPO, elegida.aro.z);
     const enElLienzo = puesto.escena3d.puntoEnElLienzo(lugar);
     flecha.style.left = `${enElLienzo.x}px`;

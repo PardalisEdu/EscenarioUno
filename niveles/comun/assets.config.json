@@ -14,7 +14,11 @@
     "pardi_sorpresa": 3,
     "bobby_saluda": 5,
     "mama_lista": 2,
-    "mama_olla": 3
+    "mama_olla": 3,
+    "mama_muestra_lista": 2,
+    "mama_da_dinero": 2,
+    "pardi_flor": 3,
+    "mama_olla_flor": 3
   },
   "secuencia": {
     "spr_pardi": [1, 1, 1, 1, 2, 3, 3, 2, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 2, 3, 3, 2, 1, 1],
