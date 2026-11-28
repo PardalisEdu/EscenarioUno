@@ -6,6 +6,7 @@ import { conMayusculaInicial } from '../comun/mayuscula-inicial.ts';
 import { numeroEnEspanol, numeroEnIngles } from '../comun/numeros.ts';
 import type { Personaje } from '../comun/personaje.ts';
 import { esperar } from '../comun/piezas.ts';
+import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import type { Contador } from './contador.ts';
 import type { Juguete } from './juguete.ts';
 import { caerAlPalito, caerDeLado, regresarAlCentro } from './saltos.ts';
@@ -17,6 +18,7 @@ const PUNADOS_DE_CONFETI_DEL_FINAL = 3;
 const PAUSA_ENTRE_PUNADOS_EN_MILISEGUNDOS = 150;
 /** Cuánto dura la cara de Bobby cuando se le escapa el barrilito. */
 const DURACION_DE_LA_DUDA_DE_BOBBY_EN_MILISEGUNDOS = 1400;
+const VOLUMEN_DEL_TOC_AL_FALLAR = 0.6;
 
 const ANIMOS_DE_DON_GUAJO = ['¡Casi! ¡Otra vez!', '¡Glu, glu! ¡Tú puedes!', '¡Uy, por poquito!'];
 const CLAVES_DE_LOS_ANIMOS = ['vo_guajo_casi', 'vo_guajo_tu_puedes', 'vo_guajo_por_poquito'];
@@ -41,11 +43,12 @@ export async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: numb
   const { marco, juguete, bobby } = puesto;
   await caerAlPalito(juguete, xDondeCayo, marco.senal);
   if (marco.senal.aborted) return;
-  marco.sonar('sfx_toc');
-  marco.sonar('sfx_bien');
+  marco.sonarVariado('sfx_toc');
+  // Cada acierto suena una nota más arriba, igual que la cuenta de Bobby: se oye que ya falta menos.
+  // Sube con los aciertos que lleva (no con los seguidos), así que un fallo nunca le quita lo que subió.
+  marco.sonar('sfx_bien', { tono: tonoDeLaRacha(aciertos - 1) });
   juguete.festejar();
-  marco.decir(`${conMayusculaInicial(numeroEnIngles(aciertos))}!`, 'en', `vo_bobby_${numeroEnIngles(aciertos)}`);
-  void bobby.gesticular();
+  void bobby.hablarMientras(marco.decir(`${conMayusculaInicial(numeroEnIngles(aciertos))}!`, 'en', `vo_bobby_${numeroEnIngles(aciertos)}`));
   await regresarAlCentro(juguete, marco.senal);
   await esperar(PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS, marco.senal);
 }
@@ -58,8 +61,8 @@ export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: 
   const { marco, juguete, contador, guajo, bobby } = puesto;
   await caerAlPalito(juguete, xDondeCayo, marco.senal);
   if (marco.senal.aborted) return;
-  marco.sonar('sfx_toc');
-  marco.sonar('sfx_bien');
+  marco.sonarVariado('sfx_toc');
+  marco.sonar('sfx_bien', { tono: tonoDeLaRacha(meta - 1) });
   void sonarFanfarria(marco);
   contador.hacerLaOla();
   void bobby.gesticular();
@@ -82,7 +85,8 @@ export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: 
  */
 export async function fallar(puesto: Puesto, xDondeCayo: number, quienAnima: QuienAnima, fallos: number): Promise<number> {
   const { marco, juguete } = puesto;
-  marco.sonar('sfx_toc');
+  // El «toc» de cuando no se atrapa va bajito: la maroma que sigue es lo que se oye, y suena a juego.
+  marco.sonarVariado('sfx_toc', { volumen: VOLUMEN_DEL_TOC_AL_FALLAR });
   void sonarMaroma(marco);
   juguete.sacudirPalito();
   animar(puesto, quienAnima, fallos);

@@ -13,6 +13,7 @@ import { conMayusculaInicial } from './mayuscula-inicial.ts';
 import { numeroEnEspanol, numeroEnIngles } from './numeros.ts';
 import { crearPersonaje, type Personaje } from './personaje.ts';
 import { animar, crear, crearImagen, esperar } from './piezas.ts';
+import { tonoDeLaRacha } from './sonidos.ts';
 import { volarDandoVueltas } from './vuelo.ts';
 
 /** Las monedas que se ofrecen si el puesto no pide otras. Juntan cualquier precio de hasta 35 pesos. */
@@ -33,6 +34,8 @@ const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 5;
 const DURACION_DEL_VUELO_EN_MILISEGUNDOS = 420;
 const ALTURA_DEL_VUELO_EN_PIXELES = 70;
 const VUELTAS_DE_LA_MONEDA_EN_EL_AIRE = 2;
+/** Regresar una moneda al monedero suena más bajito que ponerla en la charola. */
+const VOLUMEN_AL_REGRESAR_UNA_MONEDA = 0.5;
 /** Lo que se dice cuando una moneda haría pasarse del precio; se van turnando para no sonar repetido. */
 const FRASES_DE_MONEDA_GRANDE = ['¡Uy, esa es muy grande! Prueba una más chiquita.', 'Esa se pasa. ¿Una más chica?'];
 
@@ -175,6 +178,8 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
             // Tocar una moneda de la charola la regresa a su hueco del monedero.
             total -= valor;
             mudarMoneda(hueco);
+            // Regresar una moneda suena bajito y un escalón abajo: deshacer no es un error.
+            marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(monedasEnLaCharola.childElementCount), volumen: VOLUMEN_AL_REGRESAR_UNA_MONEDA });
           } else if (total + valor > porCobrar.precio) {
             animar(moneda, 'mj-no-cabe');
             void marco.decir(FRASES_DE_MONEDA_GRANDE[fraseDeMonedaGrande] ?? '');
@@ -183,7 +188,8 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
           } else {
             total += valor;
             mudarMoneda(monedasEnLaCharola);
-            marco.sonar('sfx_moneda');
+            // Cada moneda que se suma suena una nota más arriba: se oye cómo se va juntando el precio.
+            marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(monedasEnLaCharola.childElementCount - 1) });
           }
           cuenta.textContent = `$${total}`;
           animar(cuenta, 'mj-brinco');

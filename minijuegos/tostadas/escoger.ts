@@ -12,6 +12,7 @@ import { brinquito } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
 import { crearBotonConDibujo, esperar } from '../comun/piezas.ts';
+import { tonoDeLaRacha, VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
 import { ALTO_DEL_CUERPO, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
 import { ENCUADRE_DEL_PUESTO } from './puesto.ts';
 import type { BolsaEnElPuesto, Puesto } from './puesto.ts';
@@ -67,7 +68,7 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       revisando = true;
       revisada = undefined;
       palomita.hidden = true;
-      marco.sonar('sfx_pop');
+      marco.sonarVariado('sfx_pop');
       puesto.capa.classList.add('tostadas-capa-escondida');
       const deCerca = encuadreDeCerca(enElPuesto);
       await moverLaCamara(puesto, ENCUADRE_DEL_PUESTO, deCerca, marco.senal);
@@ -92,7 +93,7 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       if (laQueSeQuiere.bolsa.rotas() > menosRotas) {
         tropiezos += 1;
         revisada = undefined;
-        marco.sonar('sfx_no');
+        marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
         const frase = `¡Uy, esa trae ${cuantasRotas(laQueSeQuiere.bolsa.rotas())}! Cronch, cronch. Busca una con menos.`;
         puesto.hablarConDonArmando(duracionAlDecir(frase));
         void marco.decir(frase);
@@ -141,7 +142,8 @@ async function contarEnVozAlta(marco: Marco, enElPuesto: BolsaEnElPuesto): Promi
     return;
   }
   await enElPuesto.bolsa.contarRotas(async (cuantas) => {
-    marco.sonar('sfx_crujido');
+    // Cada tostada rota que se cuenta cruje una nota más arriba, como la cuenta.
+    marco.sonar('sfx_crujido', { tono: tonoDeLaRacha(cuantas - 1) });
     const numero = numeroDeTostadas(cuantas);
     const conMayuscula = numero.charAt(0).toUpperCase() + numero.slice(1);
     await Promise.race([marco.decir(`${conMayuscula}…`), esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS, marco.senal)]);

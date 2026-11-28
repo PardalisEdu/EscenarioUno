@@ -12,6 +12,7 @@
 import type { CambiosDeEstado, ValorDeEstado } from '../../motor.ts';
 import type { Marco } from './marco.ts';
 import { animar, crear, crearImagen, esperar } from './piezas.ts';
+import { tonoDeLaRacha } from './sonidos.ts';
 
 /** Cuántas estrellas hay como máximo en una tarjeta. */
 export const ESTRELLAS_MAXIMAS = 3;
@@ -128,13 +129,14 @@ async function llenarEstrellas(
   // En una tarjeta con estrellas siempre se gana al menos una: terminar ya es lograrlo.
   const pedidasConSentido = Number.isFinite(pedidas) ? pedidas : 1;
   const ganadas = Math.min(ESTRELLAS_MAXIMAS, Math.max(1, Math.round(pedidasConSentido)));
-  for (const estrella of estrellas.slice(0, ganadas)) {
+  for (const [orden, estrella] of estrellas.slice(0, ganadas).entries()) {
     await esperar(PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS, marco.senal);
     if (!sigue()) return;
     estrella.src = marco.contexto.assets.url('item_estrella');
     estrella.classList.remove('mj-estrella-por-ganar');
     estrella.classList.add('mj-estrella-ganada');
-    marco.sonar('sfx_estrella');
+    // Cada estrella suena más arriba que la anterior (do, mi, sol): la tercera suena a «¡lo lograste!».
+    marco.sonar('sfx_estrella', { tono: tonoDeLaRacha(orden * 2) });
   }
 }
 
@@ -151,7 +153,7 @@ async function nombrarEnIngles(
     await esperar(PAUSA_ENTRE_PALABRAS_EN_MILISEGUNDOS, marco.senal);
     if (!sigue()) return;
     animar(cosa, 'mj-cosa-nombrada');
-    marco.sonar('sfx_pop');
+    marco.sonar('sfx_pop', { tono: tonoDeLaRacha(indice) });
     await marco.decir(palabra, 'en');
     if (!sigue()) return;
   }

@@ -8,6 +8,7 @@ import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
 import { brinquito, decirQueNo, irse, pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
 import { esperar, revolver } from '../comun/piezas.ts';
+import { VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
 import { crearAviso } from './aviso.ts';
 import type { Puesto } from './puesto.ts';
 import { ponerVerduraEnLaMesa } from './verdura-en-la-mesa.ts';
@@ -83,7 +84,7 @@ export async function jugarFaseDeLaLechuga(marco: Marco, puesto: Puesto): Promis
     }
     toquesEquivocados += 1;
     void decirQueNo(enLaMesa.figura, marco.senal);
-    marco.sonar('sfx_no');
+    marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
     void puesto.hablarConTepo(lechuga.porQueNo);
   }
 

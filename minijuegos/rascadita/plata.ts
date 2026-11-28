@@ -5,6 +5,7 @@
 
 import type { Marco } from '../comun/marco.ts';
 import { revolver } from '../comun/piezas.ts';
+import { VOLUMEN_DE_UN_SONIDO_MUY_SEGUIDO } from '../comun/sonidos.ts';
 
 /** El tamaño del dibujo de la plata, en sus propios pixeles (el CSS lo estira al tamaño de la ventana). */
 const ANCHO_DE_LA_PLATA = 600;
@@ -83,7 +84,8 @@ export function rascarLaPlata(marco: Marco, plata: HTMLCanvasElement, avisos: Av
       const ahora = performance.now();
       if (ahora - momentoDelUltimoSonido < PAUSA_ENTRE_SONIDOS_EN_MILISEGUNDOS) return;
       momentoDelUltimoSonido = ahora;
-      marco.sonar('sfx_rasca');
+      // Se rasca muchas veces seguidas: va bajito y cada raspón un poco distinto, como una moneda de verdad.
+      marco.sonarVariado('sfx_rasca', { volumen: VOLUMEN_DE_UN_SONIDO_MUY_SEGUIDO });
       const tono = TONO_INICIAL_DEL_RASCADO_EN_HERTZ + SUBIDA_DEL_TONO_POR_CUADRO_EN_HERTZ * cuadrosRascados.size;
       marco.contexto.audio.tocarTono(tono, DURACION_DEL_TONO_DEL_RASCADO_EN_SEGUNDOS);
     };

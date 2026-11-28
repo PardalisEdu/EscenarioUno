@@ -8,6 +8,7 @@
 
 import type { ContextoDeMinijuego, ResultadoDeMinijuego } from '../../motor.ts';
 import { animar, crear, crearImagen } from './piezas.ts';
+import { type OpcionesDeSonido, tonoAlAzar } from './sonidos.ts';
 
 /** Los colores de fondo disponibles; cada puesto usa el suyo. */
 export type Tema = 'verde' | 'naranja' | 'rojo' | 'guinda' | 'amarillo' | 'morado' | 'turquesa';
@@ -45,8 +46,13 @@ export interface Marco {
    * cuando acaba de decirlo (sirve, por ejemplo, para que un personaje hable mientras tanto).
    */
   indicar(frase: string, dibujos?: readonly string[]): Promise<void>;
-  /** Toca un sonido corto de los assets del nivel. */
-  sonar(clave: string): void;
+  /** Toca un sonido corto de los assets del nivel; `opciones` lo hace más agudo o más bajito. */
+  sonar(clave: string, opciones?: OpcionesDeSonido): void;
+  /**
+   * Toca un sonido que se repite mucho (un toque, un rascado) con el tono un poquito distinto cada vez,
+   * para que no suene a máquina.
+   */
+  sonarVariado(clave: string, opciones?: OpcionesDeSonido): void;
   /** Termina el minijuego con un resultado. Solo cuenta la primera vez que se llama. */
   terminar(resultado: ResultadoDeMinijuego): void;
 }
@@ -137,8 +143,12 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       franja.classList.toggle('mj-franja-vacia', dibujos.length === 0);
       return decir(frase);
     },
-    sonar(clave) {
-      contexto.audio.tocar(clave);
+    sonar(clave, opciones) {
+      contexto.audio.tocar(clave, opciones);
+    },
+    sonarVariado(clave, opciones = {}) {
+      const tono = (opciones.tono ?? 1) * tonoAlAzar(contexto.azar);
+      contexto.audio.tocar(clave, { ...opciones, tono });
     },
     terminar,
   };

@@ -38,7 +38,7 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDon
       cuantos += 1;
       momentoDelUltimoCrujido = ahora;
       momentoDelUltimoAviso = ahora;
-      marco.sonar('sfx_crujido');
+      marco.sonarVariado('sfx_crujido');
       void brinquito(bolsa.figura, marco.senal);
       hablarConDonArmando();
       if (cuantos === 1) {

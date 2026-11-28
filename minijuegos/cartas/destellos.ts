@@ -6,11 +6,13 @@ import type { Marco } from '../comun/marco.ts';
 import { crearImagen } from '../comun/piezas.ts';
 
 const DESTELLOS = 8;
+const VOLUMEN_DE_LOS_DESTELLOS = 0.7;
 const VUELTA_COMPLETA_EN_GRADOS = 360;
 
 /** Lanza los destellos desde el centro de `lugar`, dentro de `escena` (que no tiene giros 3D que los aplanen). */
 export function lanzarDestellos(marco: Marco, escena: HTMLElement, lugar: HTMLElement): void {
-  marco.sonar('sfx_estrella');
+  // Suena junto con la carta que se voltea: un poco más bajito para no taparla.
+  marco.sonarVariado('sfx_estrella', { volumen: VOLUMEN_DE_LOS_DESTELLOS });
   // Quien pidió menos movimiento se queda con el sonido: las estrellitas volando serían puro movimiento.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const orillasDeLaEscena = escena.getBoundingClientRect();

@@ -8,6 +8,7 @@
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
 import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import { crearAviso } from './aviso.ts';
 import { claveDelDibujoDeLaPieza, esBillete } from './piezas-del-cambio.ts';
 import type { VozEnDosIdiomas } from './voz-en-dos-idiomas.ts';
@@ -72,7 +73,9 @@ export function crearCharola(marco: Marco, voz: VozEnDosIdiomas, padre: HTMLElem
     totalContado += pieza.valor;
     letrero.textContent = `$${totalContado}`;
     animar(letrero, 'mj-brinco');
-    marco.sonar('sfx_moneda');
+    // Cada moneda contada suena una nota más arriba, como la cuenta que va subiendo.
+    const contadas = piezas.filter((otra) => otra.boton.classList.contains(CLASE_CONTADA)).length;
+    marco.sonar('sfx_moneda', { tono: tonoDeLaRacha(contadas - 1) });
     voz.decir(numeroEnEspanol(totalContado));
     revisarSiYaSeContaronTodas();
   }

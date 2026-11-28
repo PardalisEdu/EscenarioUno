@@ -170,7 +170,7 @@ function recibirEnLaCanasta(partida: Partida, cosa: CosaQueCae): void {
   void canasta.brincar();
   if (cosa.chile === null || !contadores.falta(cosa.chile)) {
     // No hacía falta: rebota chistoso y se va. Sin regaño; si es la primera vez, Bobby dice cómo se llama.
-    marco.sonar('sfx_toc');
+    marco.sonarVariado('sfx_toc');
     despedir(partida, cosa, 'rebota');
     if (cosa.estorbo !== null) nombrarElEstorbo(partida, cosa.estorbo);
     return;

@@ -86,7 +86,7 @@ async function voltearConSuspenso(mesa: Mesa, lugar: HTMLElement, carta: HTMLBut
   carta.setAttribute('aria-label', fortuna.enIngles);
   mesa.simbolosVistos.push(fortuna.dibujo);
   mesa.palabrasVistas.push(fortuna.enIngles);
-  marco.sonar('sfx_carta');
+  marco.sonarVariado('sfx_carta');
   lanzarDestellos(marco, mesa.escena, lugar);
   if (miTurno !== mesa.turnoDeVoz) {
     actualizarElLatido(mesa);

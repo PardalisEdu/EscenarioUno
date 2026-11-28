@@ -34,6 +34,7 @@ export interface PuestoParaCobrar {
 }
 
 const PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS = 600;
+const VOLUMEN_DE_LAS_MONEDAS_QUE_DEJA_TEPO = 0.6;
 /** Lo menos que se espera a que Doña Tepo termine de hablar antes de poner la moneda que faltaba. */
 const PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS = 1200;
 const PAUSA_TRAS_PONER_LO_QUE_FALTABA_EN_MILISEGUNDOS = 900;
@@ -78,7 +79,9 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
   for (const valor of piezasDelPrincipio) {
     await esperar(PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS, marco.senal);
     charola.ponerPieza(valor);
-    marco.sonar('sfx_moneda');
+    // Tepo deja las monedas: suenan más bajito y sin subir de nota, para que la escalera que sube se oiga
+    // cuando las cuenta quien juega.
+    marco.sonarVariado('sfx_moneda', { volumen: VOLUMEN_DE_LAS_MONEDAS_QUE_DEJA_TEPO });
   }
 
   const cuantoDeCambio = `Te deben dar ${numeroEnEspanol(cambio)} de cambio.`;

@@ -6,6 +6,7 @@
 
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
 import { animar, esperar } from '../comun/piezas.ts';
+import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import { volarDandoVueltas } from '../comun/vuelo.ts';
 import type { Marca } from './contadores.ts';
 import type { TipoDeChile } from './lluvia.ts';
@@ -36,7 +37,8 @@ const PAUSA_DESPUES_DE_LA_FIESTA_EN_MILISEGUNDOS = 500;
 export function celebrarLaAtrapada(partida: Partida, chile: TipoDeChile): void {
   const { marco, cielo, canasta, contadores, igu } = partida;
   const marca = contadores.sumar(chile);
-  marco.sonar('sfx_pop');
+  // El «pop» también sube con la racha, junto con su nota.
+  marco.sonar('sfx_pop', { tono: tonoDeLaRacha(partida.racha) });
   const escalon = Math.min(partida.racha, NOTAS_DE_LA_RACHA_EN_HERTZ.length - 1);
   marco.contexto.audio.tocarTono(NOTAS_DE_LA_RACHA_EN_HERTZ[escalon]!, DURACION_DE_UNA_NOTA_EN_SEGUNDOS); // `escalon` nunca pasa del último
   partida.racha += 1;
@@ -100,7 +102,7 @@ async function saltarDeGusto(partida: Partida): Promise<void> {
   for (let salto = 0; salto < SALTOS_DE_LA_CANASTA; salto++) {
     if (marco.senal.aborted) return;
     await canasta.saltar();
-    marco.sonar('sfx_pop');
+    marco.sonar('sfx_pop', { tono: tonoDeLaRacha(salto * 2) });
     lanzarConfeti(cielo.escena3d, canasta.centroDeLaBoca());
     await esperar(PAUSA_ENTRE_SALTOS_EN_MILISEGUNDOS, marco.senal);
   }

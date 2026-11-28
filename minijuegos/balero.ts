@@ -29,7 +29,7 @@ import { sonarCampanita } from './balero/sonidos.ts';
 import { crearTimon } from './balero/timon.ts';
 import { abrirMarco } from './comun/marco.ts';
 import { numeroEnEspanol } from './comun/numeros.ts';
-import { crearPersonaje } from './comun/personaje.ts';
+import { crearPersonaje, precargarCuadros } from './comun/personaje.ts';
 import { crear, esperar, leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
@@ -93,7 +93,9 @@ export const Balero: Minijuego = (contexto) => {
     const juguete = crearJuguete(lugarDelJuguete, DISTANCIA_PARA_ATRAPARLO, marco.senal);
     const pista = crearPista(marco, juguete, lugarDelJuguete);
     const timon = crearTimon(marco.area, marco.senal);
-    const bobby = crearPersonaje(contexto, { reposo: 'spr_bobby', gesto: 'bobby_feliz' }, 'balero-bobby', escena);
+    const bobby = crearPersonaje(contexto, { reposo: 'spr_bobby', gesto: 'bobby_feliz', habla: 'bobby_habla' }, 'balero-bobby', escena);
+    // Su cara de duda (reacciones.ts) se pide desde ya, para que no parpadee la primera vez.
+    precargarCuadros(contexto, ['bobby_duda']);
     const puesto: Puesto = { marco, juguete, contador, guajo, bobby };
 
     // La primera indicación es solo el primer paso; el segundo se dice cuando hace falta.
@@ -123,7 +125,7 @@ export const Balero: Minijuego = (contexto) => {
       });
       if (marco.senal.aborted) return;
       juguete.darElJalon();
-      marco.sonar('sfx_pop');
+      marco.sonarVariado('sfx_pop');
 
       const xDondeCae = dondeCae(angulo, ayuda);
       const hayQueMoverElPalito = xDondeCae !== 0;

@@ -13,6 +13,7 @@ import type { Marco } from '../comun/marco.ts';
 import { crear, crearImagen, esperar, revolver } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
 import { conMayusculaInicial } from '../comun/mayuscula-inicial.ts';
+import { tonoDeLaRacha, VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
 import type { Puesto, SobreLaMesa } from './puesto.ts';
 import { ponerVerduraEnLaMesa } from './verdura-en-la-mesa.ts';
 import type { VerduraEnLaMesa } from './verdura-en-la-mesa.ts';
@@ -108,7 +109,7 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
     if (enIngles === undefined) {
       toquesEquivocados += 1;
       void decirQueNo(enLaMesa.figura, marco.senal);
-      marco.sonar('sfx_no');
+      marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
       void puesto.hablarConTepo(`Eso es ${verdura.nombre}. No está en la lista.`);
       return;
     }
@@ -119,7 +120,8 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
     enLaMesa.boton.disabled = true;
     enLaMesa.soltar();
     faltanPorGuardar -= 1;
-    marco.sonar('sfx_pop');
+    // Cada verdura que se guarda suena una nota más arriba: se oye que la lista va avanzando.
+    marco.sonar('sfx_pop', { tono: tonoDeLaRacha(guardadas) });
     void voz.decirEnDosIdiomas(`¡${conMayusculaInicial(verdura.nombre)}!`, `${enIngles}!`);
 
     // Cada verdura tiene su lugar en la bolsa: se aparta ahora, antes del brinco, por si tocan otra mientras vuela.
