@@ -40,6 +40,9 @@
    inglés marcada con `lang="en"`, que un `aria-label` no puede llevar). */
 .mj-solo-para-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Bobby, el primo, mide lo mismo en los minijuegos donde acompaña al vendedor: es un niño junto a una persona
+   grande, no un muñequito en la esquina. Cada minijuego lo topa además por el ancho, si le falta espacio. */
+.mj { --mj-altura-del-primo: 36cqh; }
 
 /* --- La franja de arriba: qué hay que hacer, con dibujos --- */
 .mj-franja { display: flex; justify-content: center; padding: 12px 96px 0; min-height: 76px; }

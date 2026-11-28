@@ -11,26 +11,28 @@
 }
 
 /* Don Tlacua y Bobby respiran en su «lugar»; la imagen de adentro es la que brinca y se mece al hablar. */
-/* Don Tlacua con Bobby a su lado: el espacio de la izquierda es el de Bobby. */
-.rascadita-personajes { position: relative; align-self: flex-end; flex: none; padding-left: 9cqh; }
+/* Bobby y Don Tlacua, lado a lado sobre el mismo piso. Bobby va primero, a la izquierda, mirando hacia el boleto. */
+.rascadita-personajes { display: flex; align-items: flex-end; align-self: flex-end; flex: none; }
 .rascadita-tlacua-lugar { transform-origin: 50% 100%; animation: rascadita-respira 3.4s ease-in-out infinite; }
 .rascadita-tlacua { display: block; height: min(60cqh, 26cqw); width: auto; transform-origin: 50% 100%; }
 .rascadita-tlacua-festeja { animation: rascadita-festeja 0.6s 2; }
 .rascadita-tlacua-festeja-mucho { animation: rascadita-festeja 0.6s 4; }
 
-/* Bobby, de papel, abajo a la izquierda (delante de la cola de Don Tlacua): solo habla para decir el premio en inglés. */
+/* Bobby, de papel, del tamaño que tiene en los demás minijuegos (comun/minijuegos.css). Se acerca tantito a Don
+   Tlacua y queda delante de la punta de su cola, nunca de su cara ni de sus patas. Solo habla para decir el premio
+   en inglés. */
 .rascadita-bobby-lugar {
-  position: absolute; left: 0; bottom: 0; z-index: 2; pointer-events: none;
+  position: relative; z-index: 2; margin-right: -3cqw; pointer-events: none;
   transform-origin: 50% 100%; animation: rascadita-respira 3s 0.8s ease-in-out infinite;
 }
-.rascadita-bobby { display: block; height: 22cqh; width: auto; transform-origin: 50% 100%; }
+.rascadita-bobby { display: block; height: min(var(--mj-altura-del-primo), 15cqw); width: auto; transform-origin: 50% 100%; }
 .rascadita-bobby-brinca { animation: rascadita-bobby-brinca 0.42s ease-in-out infinite alternate; }
 
 /* --- El boleto --- */
 /* Se ladea hacia donde está el dedo: rascadita/inclinacion.ts pone las dos variables de giro. Sin dedo encima
    se queda en su postura de descanso (los valores de aquí). */
 .rascadita-boleto {
-  --rascadita-ancho: min(46cqw, 104cqh);
+  --rascadita-ancho: min(42cqw, 104cqh); /* deja lugar a Bobby junto a Don Tlacua */
   --rascadita-giro-a-los-lados: -7deg;
   --rascadita-giro-hacia-arriba: 6deg;
   position: relative;
