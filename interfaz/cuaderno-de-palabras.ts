@@ -68,7 +68,12 @@ export function crearCuadernoDePalabras(padre: HTMLElement): CuadernoDePalabras 
     cerrar();
   };
   const alOprimirTecla = (evento: KeyboardEvent): void => {
-    if (evento.key === 'Escape') cerrar();
+    if (evento.key !== 'Escape' || panel.hidden) return;
+    // Con el foco en una ficha, esconder el panel lo tiraría a la página entera y quien usa el teclado o un
+    // lector de pantalla perdería su lugar: vuelve al botón del cuaderno, que es de donde salió.
+    const elFocoEstabaAdentro = panel.contains(document.activeElement);
+    cerrar();
+    if (elFocoEstabaAdentro) boton.focus();
   };
   document.addEventListener('pointerdown', alTocarAfuera, true);
   document.addEventListener('keydown', alOprimirTecla);
