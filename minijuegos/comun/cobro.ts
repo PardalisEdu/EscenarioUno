@@ -2,17 +2,29 @@
 // Cada moneda que pone se cuenta en voz alta («cinco… diez… quince»). Lo usan varios puestos.
 //
 // Nunca castiga: si se pasa, la moneda regresa sola al monedero y una voz amable lo explica.
+// Las monedas del monedero siempre alcanzan para juntar el precio justo (ver `leerMonedas`).
 //
 // La pantalla se ve con profundidad (todo con CSS, en comun/minijuegos.css): la charola y el monedero están
 // acostados como sobre una mesa, las monedas tienen canto y vuelan dando vueltas de un lado al otro.
+// Cada moneda tiene su hueco en el monedero: al irse deja el hueco marcado y, si regresa, vuelve a ese mismo.
 
 import type { Marco } from './marco.ts';
+import { conMayusculaInicial } from './mayuscula-inicial.ts';
 import { numeroEnEspanol, numeroEnIngles } from './numeros.ts';
+import { crearPersonaje, type Personaje } from './personaje.ts';
 import { animar, crear, crearImagen, esperar } from './piezas.ts';
 import { volarDandoVueltas } from './vuelo.ts';
 
-/** Las monedas que se ofrecen para pagar. Alcanzan para cualquier precio de hasta 30 pesos. */
-const MONEDAS_DEL_MONEDERO = [10, 10, 5, 5, 2, 2, 1];
+/** Las monedas que se ofrecen si el puesto no pide otras. Juntan cualquier precio de hasta 35 pesos. */
+const MONEDAS_POR_DEFECTO: readonly number[] = [10, 10, 5, 5, 2, 2, 1];
+/** Las monedas que existen en el juego (hay un dibujo `item_moneda<valor>` para cada una). */
+const VALORES_DE_MONEDA: readonly number[] = [1, 2, 5, 10];
+/** Más monedas ya no caben bien en el monedero de un teléfono. */
+const MONEDAS_MAXIMAS_EN_EL_MONEDERO = 10;
+/** La moneda que se agrega si ni las de por defecto alcanzan para un precio muy alto. */
+const MONEDA_PARA_COMPLETAR = 10;
+/** Hasta cuántas monedas se completa el monedero para un precio que no se alcanza con las de por defecto. */
+const MONEDAS_MAXIMAS_PARA_COMPLETAR = 40;
 /** Un respiro después de las voces, para ver la charola pagada antes de seguir. */
 const PAUSA_AL_PAGAR_EN_MILISEGUNDOS = 600;
 /** Desde este valor las monedas son doradas por fuera; las más chicas, plateadas. De eso depende el color de su canto. */
@@ -21,12 +33,66 @@ const VALOR_MINIMO_DE_UNA_MONEDA_DORADA = 5;
 const DURACION_DEL_VUELO_EN_MILISEGUNDOS = 420;
 const ALTURA_DEL_VUELO_EN_PIXELES = 70;
 const VUELTAS_DE_LA_MONEDA_EN_EL_AIRE = 2;
+/** Cuánto habla el vendedor al principio, mientras se dice el precio. */
+const SALUDO_DEL_VENDEDOR_EN_MILISEGUNDOS = 2600;
+/** Lo que se dice cuando una moneda haría pasarse del precio; se van turnando para no sonar repetido. */
+const FRASES_DE_MONEDA_GRANDE = ['¡Uy, esa es muy grande! Prueba una más chiquita.', 'Esa se pasa. ¿Una más chica?'];
+
+/** El dibujo del vendedor que cobra: el normal y el de hablar (por ejemplo `spr_axo` y `axo_habla`). */
+export interface VendedorQueCobra {
+  readonly reposo: string;
+  readonly habla: string;
+}
 
 export interface PorCobrar {
   /** Cuántos pesos hay que juntar. */
   readonly precio: number;
   /** Clave del dibujo de lo que se compra, para que se vea qué se está pagando. */
   readonly compra: string;
+  /** Quien cobra, junto a la charola. Si no viene, solo se ven la compra, la charola y el monedero. */
+  readonly vendedor?: VendedorQueCobra;
+  /** Las monedas del monedero. Si no sirven para juntar el precio justo, se usan las de por defecto. */
+  readonly monedas?: readonly number[];
+}
+
+/**
+ * Revisa las monedas que pide un puesto: valores que existen, no demasiadas, y que con ellas se pueda juntar
+ * el precio exacto. Si algo no cumple, entrega las de por defecto, completadas si el precio es muy alto:
+ * el dinero nunca debe faltar para pagar.
+ */
+export function leerMonedas(pedidas: unknown, precio: number): number[] {
+  if (Array.isArray(pedidas)) {
+    const sonMonedas = pedidas.every((valor) => typeof valor === 'number' && VALORES_DE_MONEDA.includes(valor));
+    const caben = pedidas.length > 0 && pedidas.length <= MONEDAS_MAXIMAS_EN_EL_MONEDERO;
+    // `every` acaba de comprobar que cada valor es un número.
+    if (sonMonedas && caben && sePuedeJuntarJusto(pedidas as number[], precio)) return [...(pedidas as number[])];
+  }
+  const monedas = [...MONEDAS_POR_DEFECTO];
+  // El tope solo protege de un precio absurdo que mande un nivel; los del juego no pasan de 35 pesos.
+  while (!sePuedeJuntarJusto(monedas, precio) && monedas.length < MONEDAS_MAXIMAS_PARA_COMPLETAR) {
+    monedas.unshift(MONEDA_PARA_COMPLETAR);
+  }
+  return monedas;
+}
+
+/** Si con algunas de estas monedas se junta exactamente el precio (cada una se usa una vez a lo más). */
+function sePuedeJuntarJusto(monedas: readonly number[], precio: number): boolean {
+  if (!Number.isInteger(precio) || precio < 0) return false;
+  // Cuentas que ya se pueden juntar, empezando por no poner nada.
+  let alcanzables = new Set<number>([0]);
+  for (const moneda of monedas) {
+    const conEsta = new Set(alcanzables);
+    for (const cuenta of alcanzables) {
+      if (cuenta + moneda <= precio) conEsta.add(cuenta + moneda);
+    }
+    alcanzables = conEsta;
+  }
+  return alcanzables.has(precio);
+}
+
+/** La clave de la voz grabada de un vendedor: `spr_axo` → `vo_axo_<algo>`. */
+function claveDeVoz(vendedor: VendedorQueCobra, algo: string): string {
+  return `vo_${vendedor.reposo.replace(/^spr_/, '')}_${algo}`;
 }
 
 /**
@@ -36,7 +102,8 @@ export interface PorCobrar {
 export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolean> {
   const { contexto, area } = marco;
   area.replaceChildren();
-  const pantalla = crear('div', 'mj-cobro', area);
+  // Entra con un fundido corto, para que el paso del puesto al pago no sea un salto.
+  const pantalla = crear('div', 'mj-cobro mj-cobro-entra', area);
 
   // Arriba: lo que se compra y su precio.
   const etiqueta = crear('div', 'mj-cobro-etiqueta', pantalla);
@@ -46,23 +113,33 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
   const precio = crear('div', 'mj-precio', etiqueta);
   precio.textContent = `$${porCobrar.precio}`;
 
-  // En medio: la charola donde caen las monedas y la cuenta que se lleva.
-  const charola = crear('div', 'mj-charola', pantalla);
+  // En medio: quien cobra, la charola donde caen las monedas y la cuenta que se lleva.
+  const mostrador = crear('div', 'mj-cobro-mostrador', pantalla);
+  let vendedor: Personaje | undefined;
+  if (porCobrar.vendedor !== undefined) {
+    vendedor = crearPersonaje(contexto, { reposo: porCobrar.vendedor.reposo, gesto: porCobrar.vendedor.habla }, 'mj-cobro-vendedor', mostrador);
+  }
+  const charola = crear('div', 'mj-charola', mostrador);
   const monedasEnLaCharola = crear('div', 'mj-charola-monedas', charola);
   const cuenta = crear('div', 'mj-cuenta', charola);
   cuenta.textContent = '$0';
 
-  // Abajo: el monedero.
+  // Abajo: el monedero, con un hueco para cada moneda.
   const monedero = crear('div', 'mj-monedero', pantalla);
 
   let total = 0;
+  let yaSePago = false;
+  // Las frases de «te pasas» empiezan en una al azar y luego se turnan.
+  let fraseDeMonedaGrande = Math.floor(contexto.azar() * FRASES_DE_MONEDA_GRANDE.length);
   marco.indicar(`Son ${numeroEnEspanol(porCobrar.precio)} pesos. Toca tus monedas para pagar.`, [porCobrar.compra, 'item_moneda10']);
+  void vendedor?.gesticular(undefined, SALUDO_DEL_VENDEDOR_EN_MILISEGUNDOS);
 
   return new Promise<boolean>((terminar) => {
     marco.senal.addEventListener('abort', () => terminar(false), { once: true });
 
-    for (const valor of MONEDAS_DEL_MONEDERO) {
-      const moneda = crear('button', 'mj-moneda', monedero);
+    for (const valor of leerMonedas(porCobrar.monedas, porCobrar.precio)) {
+      const hueco = crear('div', 'mj-moneda-hueco', monedero);
+      const moneda = crear('button', 'mj-moneda', hueco);
       moneda.type = 'button';
       moneda.setAttribute('aria-label', `Moneda de ${numeroEnEspanol(valor)}`);
       moneda.classList.add(valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA ? 'mj-moneda-dorada' : 'mj-moneda-plateada');
@@ -89,14 +166,17 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       moneda.addEventListener(
         'click',
         () => {
+          // Ya pagado, ninguna moneda se mueve (con el teclado también se podría tocar una).
+          if (yaSePago) return;
           const estaEnLaCharola = moneda.parentElement === monedasEnLaCharola;
           if (estaEnLaCharola) {
-            // Tocar una moneda de la charola la regresa al monedero.
+            // Tocar una moneda de la charola la regresa a su hueco del monedero.
             total -= valor;
-            mudarMoneda(monedero);
+            mudarMoneda(hueco);
           } else if (total + valor > porCobrar.precio) {
             animar(moneda, 'mj-no-cabe');
-            marco.decir('Con esa moneda te pasas. Prueba con otra más chica.');
+            void marco.decir(FRASES_DE_MONEDA_GRANDE[fraseDeMonedaGrande] ?? '');
+            fraseDeMonedaGrande = (fraseDeMonedaGrande + 1) % FRASES_DE_MONEDA_GRANDE.length;
             return;
           } else {
             total += valor;
@@ -108,7 +188,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
           if (total === porCobrar.precio) {
             void celebrarElPago();
           } else if (total > 0) {
-            marco.decir(numeroEnEspanol(total));
+            void marco.decir(numeroEnEspanol(total));
           }
         },
         { signal: marco.senal },
@@ -116,10 +196,15 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
     }
 
     async function celebrarElPago(): Promise<void> {
+      yaSePago = true;
       pantalla.classList.add('mj-cobro-pagado');
       marco.sonar('sfx_bien');
+      if (vendedor !== undefined) animar(vendedor.elemento, 'mj-brinco');
       // El primo repite el total en inglés: así se oye el número en los dos idiomas.
-      await marco.decirEnDosIdiomas(`${numeroEnEspanol(total)} pesos. ¡Justo!`, `${numeroEnIngles(total)}!`);
+      await marco.decirEnDosIdiomas(conMayusculaInicial(`${numeroEnEspanol(total)} pesos. ¡Justo!`), `${numeroEnIngles(total)}!`);
+      if (vendedor !== undefined && porCobrar.vendedor !== undefined && !marco.senal.aborted) {
+        await vendedor.hablarMientras(marco.decir('¡Gracias!', 'es', claveDeVoz(porCobrar.vendedor, 'gracias')));
+      }
       await esperar(PAUSA_AL_PAGAR_EN_MILISEGUNDOS, marco.senal);
       terminar(!marco.senal.aborted);
     }
