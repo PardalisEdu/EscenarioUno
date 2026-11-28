@@ -152,9 +152,20 @@ que coincidan). `config` viene del nivel y no es confiable: se revisa antes de u
 
 ### Interfaz (`interfaz/`)
 
-Se ve solo en el mercado y se esconde en cinemáticas y minijuegos. Lee el estado con `juego.estado` y se entera de
-los cambios por los eventos `estado`, `minijuego`, `cinematica`, `nivel` y `palabra`. El evento `estado` no se emite
-al empezar un nivel, por eso también se pinta en `nivel` y al crearse.
+Se ve solo en el mercado y se esconde en cinemáticas y minijuegos; durante un diálogo (evento `dialogo`, salvo los
+comentarios de zona) se encoge y se desvanece para no tapar ningún globo. Lee el estado con `juego.estado` y se entera
+de los cambios por los eventos `estado`, `minijuego`, `dialogo`, `cinematica`, `nivel` y `palabra`. El evento
+`estado` no se emite al empezar un nivel, por eso también se pinta en `nivel` y al crearse. Lo que cambió mientras no
+se veía completa se festeja al volver, en fila (`festejos-del-tablero.ts`); el `fin` de `minijuego` trae `cambios`
+para saber qué fue obra del minijuego.
+
+- **Voz y sonido:** nada de `speechSynthesis` ni `new Audio` sueltos. Lo que dice un personaje va por `decir` /
+  `decirSeguido` de `interfaz/sonido.ts` (usa `juego.decir`, con la voz de `interfaz/voces.ts`, que debe coincidir con
+  `meta.personajes.<id>.voz` de los niveles) y lleva su clave `vo_<quien>_<algo>`; los sonidos, `tocarSonido`.
+  Así respetan la bocina (`boton-de-sonido.ts`, abajo a la izquierda) y nunca se enciman con las líneas del juego.
+- **Pausa:** con la pestaña escondida pausa el motor (`pausarAlOcultar`); el sitio solo pausa con el teléfono de pie
+  (`pausa-automatica.ts`).
+- **Sin trucos con el DOM del motor:** `#interfaz` va encima de `#juego`; nada de subir o bajar capas internas.
 
 ## Reglas de código
 
@@ -171,7 +182,7 @@ del motor (`node_modules/@pardalis/escenario-engine/AGENTS.md` §4); lo esencial
 
 ## Si algo falta en el motor
 
-No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los once que ya se pidieron y
+No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los diecisiete que ya se pidieron y
 resolvieron, y dónde los aprovecha el escenario, están en `docs/PENDIENTES-DEL-MOTOR.md`. Para actualizar el motor
 se cambia el commit fijado en `package.json`.
 
