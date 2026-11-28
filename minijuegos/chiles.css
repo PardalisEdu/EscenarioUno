@@ -2,7 +2,7 @@
    Las medidas usan `cqh` (centésimas del alto de la escena) para que todo se achique junto en un teléfono. */
 
 .chiles-escena {
-  position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr;
+  position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 100%;
   container-type: size; touch-action: none; /* el dedo arrastra la canasta, no la página */
 }
 
@@ -12,16 +12,17 @@
   background: #b9783f; border-top: 6px solid var(--mj-tinta); box-shadow: inset 0 8px 0 #d99a5b;
 }
 
-.chiles-igu { position: relative; align-self: end; height: 50cqh; width: auto; margin: 0 1cqw 3cqh 2cqw; transform-origin: 50% 100%; }
+.chiles-igu { grid-column: 1; grid-row: 1; position: relative; align-self: end; height: 50cqh; width: auto; margin: 0 1cqw 3cqh 2cqw; transform-origin: 50% 100%; }
 .chiles-igu-feliz { animation: chiles-igu-feliz 0.5s; }
 .chiles-igu-susto { animation: chiles-igu-susto 0.5s; }
 /* El estornudo: se echa para atrás tomando aire y se va para adelante con el «¡achú!». */
 .chiles-igu-achu { animation: chiles-igu-achu 0.65s ease-in-out; }
 
-/* Bobby mira desde el fondo, a la derecha, parado en el piso. Va detrás del cielo: lo que cae pasa por enfrente.
+/* Bobby mira desde la derecha, parado en el piso, en su propia columna: el cielo (y la canasta) terminan donde
+   empieza él, así que nunca lo tapan, ni cuando dice sus palabras en inglés.
    Los dibujos miran a la derecha: se voltea para ver a Doña Igu y la lluvia. */
 .chiles-bobby {
-  position: absolute; right: 1.5cqw; bottom: 6cqh; z-index: 0; height: 36cqh; width: auto;
+  grid-column: 3; grid-row: 1; position: relative; align-self: end; height: 36cqh; width: auto; margin: 0 1.5cqw 6cqh 0;
   transform: scaleX(-1); pointer-events: none;
   filter: drop-shadow(0 6px 0 rgb(87 45 9 / 0.22));
 }
@@ -31,7 +32,7 @@
 
 /* El cielo: donde vuelan las cosas y se mueve la canasta. */
 /* Se recorta para que las cosas entren cayendo por arriba sin tapar los contadores. */
-.chiles-cielo { position: relative; z-index: 1; min-width: 0; container-type: size; overflow: hidden; }
+.chiles-cielo { grid-column: 2; grid-row: 1; position: relative; z-index: 1; min-width: 0; container-type: size; overflow: hidden; }
 
 /* Los contadores ocupan el lugar de la franja de arriba (que este minijuego deja vacía): por eso suben
    fuera de la escena lo que mide la franja. Así el cielo queda completo para jugar. */
