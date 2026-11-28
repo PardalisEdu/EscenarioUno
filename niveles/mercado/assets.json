@@ -620,6 +620,22 @@
     "ancho": 520,
     "alto": 250
   },
+  "pinatas_baila": {
+    "tipo": "animacion",
+    "cuadros": [
+      "img/lugar/pinatas_baila_1.svg",
+      "img/lugar/pinatas_baila_3.svg",
+      "img/lugar/pinatas_baila_2.svg",
+      "img/lugar/pinatas_baila_3.svg",
+      "img/lugar/pinatas_baila_1.svg",
+      "img/lugar/pinatas_baila_3.svg",
+      "img/lugar/pinatas_baila_2.svg",
+      "img/lugar/pinatas_baila_3.svg"
+    ],
+    "fps": 6,
+    "ancho": 520,
+    "alto": 250
+  },
   "puesto_aguas": {
     "tipo": "imagen",
     "archivo": "img/puestos/puesto_aguas.svg",
