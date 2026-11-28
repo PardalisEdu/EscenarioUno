@@ -87,7 +87,7 @@ export async function festejarElFinal(partida: Partida): Promise<void> {
   animar(igu.elemento, 'chiles-igu-feliz');
   void bobby.gesticular('bobby_feliz');
 
-  const frase = voces.decirEnDosIdiomas(
+  const frase = voces.decirYaEnDosIdiomas(
     { texto: '¡Los atrapaste todos!', idioma: 'es', clave: 'vo_igu_todos', quien: igu },
     { texto: 'All of them!', idioma: 'en', clave: 'vo_bobby_all_of_them', quien: bobby },
   );

@@ -47,6 +47,8 @@ const NOMBRE_DE_CADA_CHILE: Readonly<Record<TipoDeChile, string>> = {
 };
 /** Lo que dice Bobby la primera vez que cae en la canasta cada estorbo: una palabra en inglés. */
 const PALABRA_DE_CADA_ESTORBO: Readonly<Record<Estorbo, string>> = { jitomate: 'Tomato!', flor: 'Flower!', verde: 'Green!' };
+/** La clave de su voz grabada lleva la palabra que se dice, para que quien grabe sepa cuál es. */
+const CLAVE_DE_CADA_ESTORBO: Readonly<Record<Estorbo, string>> = { jitomate: 'vo_bobby_tomato', flor: 'vo_bobby_flower', verde: 'vo_bobby_green' };
 
 /**
  * Juega la fase hasta llenar los dos contadores y la festeja. Devuelve cuántos chiles buenos se fueron al piso,
@@ -57,7 +59,9 @@ export function atraparLosChiles(marco: Marco): Promise<number | null> {
   const fase = new AbortController();
   const partida = armarLaEscena(marco, fase.signal);
   // Sin dibujos en la franja: su lugar lo ocupan los contadores, que ya enseñan qué chiles hay que atrapar.
-  void partida.igu.hablarMientras(marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.'));
+  const indicacion = marco.indicar('¡Los chiles salieron volando! Atrápalos con la canasta.');
+  partida.voces.esperarA(indicacion);
+  void partida.igu.hablarMientras(indicacion);
   void estornudar(partida, CHILES_DEL_PRIMER_ESTORNUDO, { sacudir: false });
 
   return new Promise((terminar) => {
@@ -187,13 +191,13 @@ function recibirEnLaCanasta(partida: Partida, cosa: CosaQueCae): void {
 function decirLoQueSeAtrapo(partida: Partida, chile: TipoDeChile): void {
   const { contadores, voces, igu, bobby } = partida;
   if (contadores.cuantos(chile) === 1) {
-    void voces.decir({ texto: NOMBRE_DE_CADA_CHILE[chile], idioma: 'es', clave: `vo_igu_${chile}`, quien: igu });
+    voces.decirEnSuTurno({ texto: NOMBRE_DE_CADA_CHILE[chile], idioma: 'es', clave: `vo_igu_${chile}`, quien: igu });
     return;
   }
   const total = atrapadosEnTotal(contadores);
   if (!Object.hasOwn(ATRAPADOS_PARA_QUE_HABLE_BOBBY, total)) return;
   // `hasOwn` acaba de comprobar que existe.
-  void voces.decir({ texto: ATRAPADOS_PARA_QUE_HABLE_BOBBY[total]!, idioma: 'en', clave: CLAVES_DE_LO_QUE_DICE_BOBBY[total]!, quien: bobby });
+  voces.decirEnSuTurno({ texto: ATRAPADOS_PARA_QUE_HABLE_BOBBY[total]!, idioma: 'en', clave: CLAVES_DE_LO_QUE_DICE_BOBBY[total]!, quien: bobby });
 }
 
 /**
@@ -203,7 +207,7 @@ function decirLoQueSeAtrapo(partida: Partida, chile: TipoDeChile): void {
 function nombrarElEstorbo(partida: Partida, estorbo: Estorbo): void {
   const { voces, igu, bobby } = partida;
   if (partida.estorbosNombrados.has(estorbo)) return;
-  const palabra = { texto: PALABRA_DE_CADA_ESTORBO[estorbo], idioma: 'en', clave: `vo_bobby_${estorbo}`, quien: bobby } as const;
+  const palabra = { texto: PALABRA_DE_CADA_ESTORBO[estorbo], idioma: 'en', clave: CLAVE_DE_CADA_ESTORBO[estorbo], quien: bobby } as const;
   if (!partida.yaSeRioIgu) {
     const risa = { texto: '¡Jaja, ese no va en el pozole!', idioma: 'es', clave: 'vo_igu_no_va_en_el_pozole', quien: igu } as const;
     if (!voces.decirEnDosIdiomasSiHayCalma(risa, palabra)) return;
