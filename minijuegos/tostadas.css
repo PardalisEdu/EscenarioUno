@@ -34,5 +34,5 @@
 
 /* Pantallas bajitas (un teléfono acostado): la palomita, más chica. */
 @media (max-height: 520px) {
-  .tostadas-palomita { width: 64px; height: 64px; }
+  .tostadas-palomita { width: 56px; height: 56px; }
 }

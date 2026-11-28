@@ -41,10 +41,10 @@ const ESPACIO_SOBRE_LA_MESA = 0.08;
 
 /** Devuelve cuántas tostadas se cuartearon al sacarla. */
 export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto): Promise<number> {
-  const crujidos = crearCrujidos(marco, elegida.bolsa);
+  const crujidos = crearCrujidos(marco, elegida.bolsa, puesto.hablarConDonArmando);
   const vecinas = puesto.bolsas.filter((otra) => otra !== elegida && otra.lugar === 'huacal');
   const flecha = crearFlecha(puesto, elegida);
-  marco.indicar('Está apretada entre las otras. Jálala para arriba, despacito, para que no se rompan.', ['item_bolsa']);
+  marco.indicar('Está apretadita. ¡Jálala para arriba, despacito!', ['item_bolsa']);
 
   const fin = new AbortController();
   const senal = AbortSignal.any([marco.senal, fin.signal]);
