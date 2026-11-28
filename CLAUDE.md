@@ -183,7 +183,7 @@ del motor (`node_modules/@pardalis/escenario-engine/AGENTS.md` §4); lo esencial
 
 ## Si algo falta en el motor
 
-No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los diecisiete que ya se pidieron y
+No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los veintidós que ya se pidieron y
 resolvieron, y dónde los aprovecha el escenario, están en `docs/PENDIENTES-DEL-MOTOR.md`. Para actualizar el motor
 se cambia el commit fijado en `package.json`.
 

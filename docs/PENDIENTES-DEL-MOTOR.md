@@ -1,9 +1,9 @@
 # Lo que se le pidió al motor (y cómo se usa aquí)
 
-Al construir este escenario salieron diecisiete cosas que el motor no hacía. Las once primeras fueron un issue o un
+Al construir este escenario salieron veintidós cosas que el motor no hacía. Las once primeras fueron un issue o un
 pull request en el repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue));
-las otras seis llegaron juntas en el commit `6f87d1b`, el que fija `package.json`. **Las diecisiete ya están
-resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
+seis más llegaron juntas en el commit `6f87d1b`, y las últimas cinco salieron de la revisión de calidad y llegaron
+hasta el commit `78522d5`, el que fija `package.json`. **Las veintidós ya están resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
 
 | Issue | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- | --- |
@@ -29,6 +29,16 @@ resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si s
 | `assets.cuadros` y `assets.animar` en el contexto de los minijuegos. | Los personajes de los minijuegos se mueven con los cuadros y el ritmo de `assets.config.json`. La mesa de pruebas (`interfaz/probar-minijuego.ts`) los imita. |
 | Escena 3D: distancia del acompañante, rodear obstáculos con el teclado, decorado `parado` que se desvanece si tapa al jugador, orden de dibujo de los `plano` y confeti en toda la vista. | Todo el mercado, sin configurar nada (y `jugador.distanciaDelAcompanante` si hace falta). |
 | Franjas de cine `delgadas` o `ninguna`, efecto `destello` con `sonido`, `senal` y `visibleCuando` para mostrar u ocultar, `anima` sobre un decorado y dibujo inicial (`anima`) en el mapa. | La flecha a casa aparece con `visibleCuando: "objetivosCompletos"`; el comedor termina con el `destello` de la foto, que la pantalla final continúa revelando la foto instantánea (`interfaz/pantalla-del-final.ts`). |
+
+### Lo que llegó después, hasta el commit `78522d5` (el que fija `package.json`)
+
+| Qué se agregó al motor | Dónde se usa en este escenario |
+| --- | --- |
+| `audio.decir(texto, idioma, clave, quien)` en los minijuegos, `quien` en `juego.decir` y `juego.callar()`. | `minijuegos/comun/marco.ts` saca quién habla de la clave (`vo_<quien>_…`; el inglés sin clave es de Bobby), así cada vendedor suena con su voz de `meta.personajes`. La interfaz se calla al cerrar el cuaderno y la pantalla del final (`callarLaInterfaz` en `interfaz/sonido.ts`). |
+| Se guarda (`guardar`) al terminar un minijuego que cambió el estado. | `juego.ts`: lo comprado o ganado en un antojo ya no se pierde si se cierra la página. |
+| Una línea no se cierra con un toque hasta que lleva medio segundo a la vista, ni con una tecla sostenida. | Todos los diálogos: un doble toque ya no salta lo que dice alguien. |
+| En pantallas más angostas que 16:9 la cámara conserva el ancho del plano. | Las cinemáticas de la casa y del comedor en tabletas 4:3. |
+| Enter y Espacio sobre un botón del sitio o de un minijuego son de ese botón (no hacen hablar a nadie), y las tarjetas de `elige` se escogen con el teclado. | La bocina, el cuaderno y los minijuegos funcionan con teclado; las opciones de Axo también. |
 
 ## Lo que todavía queda por aprovechar
 
