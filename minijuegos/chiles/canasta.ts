@@ -1,10 +1,11 @@
 // La canasta del minijuego «Chiles»: una figura con volumen que sigue al dedo o al ratón (arrastrando o solo
-// moviendo) y también se mueve con las flechas izquierda y derecha.
+// moviendo) y también se mueve con las flechas izquierda y derecha (o A y D, como al caminar).
 
 import type { Vector3 } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
 import { ALTO_DE_LA_CANASTA, ANCHO_DE_LA_BOCA_DE_LA_CANASTA, crearCanasta as crearFiguraDeCanasta } from '../comun/modelos/canasta.ts';
 import type { Marco } from '../comun/marco.ts';
+import { direccionDeLaTecla, evitarQueLaFlechaDesliceLaPagina } from '../comun/teclas-de-movimiento.ts';
 import { ALTO_DEL_CIELO } from './cielo.ts';
 import type { Cielo } from './cielo.ts';
 
@@ -84,12 +85,13 @@ export function crearCanasta(marco: Marco, cielo: Cielo, senalDeLaFase: AbortSig
   marco.area.addEventListener('pointerdown', seguirAlDedo, { signal: senalDeLaFase });
 
   const alCambiarUnaTecla = (evento: KeyboardEvent, apretada: boolean): void => {
-    if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
-    evento.preventDefault(); // para que la página no se deslice con las flechas
-    const direccionDeLaTecla = evento.key === 'ArrowLeft' ? -1 : 1;
+    // A y D, igual que las flechas: son las teclas con que Pardi camina en el mercado.
+    const direccion = direccionDeLaTecla(evento);
+    if (direccion === undefined || direccion.x === 0) return;
+    evitarQueLaFlechaDesliceLaPagina(evento);
     if (apretada) {
-      direccionDelTeclado = direccionDeLaTecla;
-    } else if (direccionDelTeclado === direccionDeLaTecla) {
+      direccionDelTeclado = direccion.x;
+    } else if (direccionDelTeclado === direccion.x) {
       direccionDelTeclado = 0;
     }
   };

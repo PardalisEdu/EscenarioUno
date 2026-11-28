@@ -4,10 +4,10 @@
 // Con el dedo o el ratón la puntería es directa: el palito va a donde está el dedo, como si se le jalara.
 // Así lo entiende quien tiene seis años: «toco la luz y el palito va ahí». Solo cuenta un toque nuevo o un
 // movimiento de verdad después de lanzar: el temblor del dedo que lanzó no debe llevarse el palito.
-// Con las flechas, el palito se desliza parejo mientras la flecha esté apretada.
+// Con las flechas (o A y D, como al caminar en el mercado), el palito se desliza parejo mientras la tecla esté apretada.
 
-const TECLA_A_LA_IZQUIERDA = 'ArrowLeft';
-const TECLA_A_LA_DERECHA = 'ArrowRight';
+import { direccionDeLaTecla, evitarQueLaFlechaDesliceLaPagina } from '../comun/teclas-de-movimiento.ts';
+
 /** Qué tanto se desliza el palito por cada segundo con una flecha apretada, en unidades del mundo. */
 const VELOCIDAD_CON_FLECHAS_POR_SEGUNDO = 1.6;
 /** Un dedo que se arrastra menos que esto después de lanzar está temblando, no apuntando. */
@@ -65,15 +65,14 @@ export function crearTimon(zonaDeToque: HTMLElement, senal: AbortSignal): Timon 
   );
 
   const alCambiarUnaTecla = (evento: KeyboardEvent, apretada: boolean): void => {
-    if (evento.key !== TECLA_A_LA_IZQUIERDA && evento.key !== TECLA_A_LA_DERECHA) return;
-    // Para que la página no se deslice con las flechas.
-    evento.preventDefault();
+    const direccion = direccionDeLaTecla(evento);
+    if (direccion === undefined || direccion.x === 0) return;
+    evitarQueLaFlechaDesliceLaPagina(evento);
     // La repetición de una tecla que se deja apretada no cambia nada: el deslizamiento ya va.
     if (evento.repeat) return;
-    const direccionDeLaTecla = evento.key === TECLA_A_LA_IZQUIERDA ? -1 : 1;
     if (apretada) {
-      direccionDelTeclado = direccionDeLaTecla;
-    } else if (direccionDelTeclado === direccionDeLaTecla) {
+      direccionDelTeclado = direccion.x;
+    } else if (direccionDelTeclado === direccion.x) {
       direccionDelTeclado = 0;
     }
   };

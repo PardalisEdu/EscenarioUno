@@ -30,7 +30,8 @@ const SEGUNDOS_MINIMOS_ENTRE_MOVIMIENTOS = 0.008;
 const LO_QUE_QUEDA_POR_SEGUNDO_EN_REPOSO = 0.02;
 /** Cuánto sube cada toque de tecla: poquito, así con el teclado nunca truena. */
 const SUBIDA_POR_TECLA = 0.09;
-const TECLAS_QUE_SUBEN = ['ArrowUp', ' '];
+/** Por su `code`: la flecha de arriba y W (como al caminar en el mercado), y la barra espaciadora. */
+const TECLAS_QUE_SUBEN = ['ArrowUp', 'KeyW', 'Space'];
 /** Lo más que se ladean las bolsas de junto (en radianes) cuando se jala al límite, y qué tan rápido tiemblan. */
 const TEMBLOR_MAXIMO = 0.14;
 const RAPIDEZ_DEL_TEMBLOR = 38;
@@ -96,7 +97,7 @@ export function sacarDelHuacal(marco: Marco, puesto: Puesto, elegida: BolsaEnElP
   document.addEventListener(
     'keydown',
     (evento) => {
-      if (!TECLAS_QUE_SUBEN.includes(evento.key)) return;
+      if (!TECLAS_QUE_SUBEN.includes(evento.code)) return;
       // Con el foco en otro botón (la ✕, «repetir»), la tecla es para ese botón: así se puede salir con teclado.
       if (evento.target instanceof HTMLButtonElement && evento.target !== elegida.boton) return;
       evento.preventDefault(); // para que la barra espaciadora no vuelva a «tocar» el botón enfocado

@@ -129,6 +129,8 @@ Todos se arman con las piezas de `minijuegos/comun/`:
 - `resultado.ts` — `mostrarResultado` (la tarjeta de «cuánto sacamos», 1–3 estrellas; una estrella también es
   felicitación) y `armarPremio`, que entrega `{ resta: precio }` y `{ suma: estrellas }` para que el motor haga la cuenta.
 - `cobro.ts` — `cobrar(marco, { precio, compra })`: pagar contando monedas.
+- `teclas-de-movimiento.ts` — `direccionDeLaTecla(evento)`: lo que se mueve con el teclado acepta W, A, S y D igual
+  que las flechas (por `evento.code`, como al caminar en el mercado).
 - `piezas.ts`, `numeros.ts`, `minijuegos.css` (clases `mj-…`).
 
 Figuras con volumen (el balero, las verduras, los chiles, las bolsas de tostadas): se dibujan con Three.js, la

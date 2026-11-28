@@ -1,6 +1,6 @@
 // Segunda parte de «Tostadas», si la bolsa elegida está colgada: bajarla con el gancho de Don Armando.
 //
-// El gancho sigue al dedo (o al ratón, o a las flechas). Al llegar al aro de la bolsa, la engancha solo; desde ahí
+// El gancho sigue al dedo (o al ratón, o a las flechas y W, A, S, D). Al llegar al aro de la bolsa, la engancha solo; desde ahí
 // la bolsa cuelga del gancho y se columpia como un péndulo: si el gancho se mueve rápido, se columpia más. Hay que
 // llevarla hasta la bolsa del mandado sin que choque con las otras bolsas colgadas. Si está en medio, conviene
 // bajarla primero y luego llevarla de lado.
@@ -14,6 +14,7 @@ import { COLORES, colorPlano, contornoDeTinta } from '../comun/escena3d/material
 import { aparecer, brinquito, irse } from '../comun/escena3d/movimientos.ts';
 import { formaDeTubo, pieza } from '../comun/escena3d/piezas3d.ts';
 import type { Marco } from '../comun/marco.ts';
+import { direccionDeLaTecla, evitarQueLaFlechaDesliceLaPagina } from '../comun/teclas-de-movimiento.ts';
 import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
 import { crearCrujidos } from './crujidos.ts';
 import {
@@ -221,20 +222,15 @@ function seguirAlDedo(puesto: Puesto, objetivo: Vector3, senal: AbortSignal): vo
   };
   puesto.capa.addEventListener('pointermove', alMoverElDedo, { signal: senal });
   puesto.capa.addEventListener('pointerdown', alMoverElDedo, { signal: senal });
-  const MOVIMIENTO_DE_CADA_FLECHA: Readonly<Record<string, readonly [number, number]>> = {
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowUp: [0, 1],
-    ArrowDown: [0, -1],
-  };
   document.addEventListener(
     'keydown',
     (evento) => {
-      if (!Object.hasOwn(MOVIMIENTO_DE_CADA_FLECHA, evento.key)) return;
-      evento.preventDefault(); // para que la página no se deslice con las flechas
-      const [x, y] = MOVIMIENTO_DE_CADA_FLECHA[evento.key]!; // `hasOwn` acaba de comprobar que existe
-      objetivo.x += x * PASO_DE_UNA_FLECHA;
-      objetivo.y += y * PASO_DE_UNA_FLECHA;
+      // W, A, S y D, igual que las flechas: son las teclas con que Pardi camina en el mercado.
+      const direccion = direccionDeLaTecla(evento);
+      if (direccion === undefined) return;
+      evitarQueLaFlechaDesliceLaPagina(evento);
+      objetivo.x += direccion.x * PASO_DE_UNA_FLECHA;
+      objetivo.y += direccion.y * PASO_DE_UNA_FLECHA;
     },
     { signal: senal },
   );
