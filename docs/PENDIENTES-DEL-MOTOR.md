@@ -1,9 +1,9 @@
 # Lo que se le pidió al motor (y cómo se usa aquí)
 
-Al construir este escenario salieron veintidós cosas que el motor no hacía. Las once primeras fueron un issue o un
+Al construir este escenario salieron veinticuatro cosas que el motor no hacía. Las once primeras fueron un issue o un
 pull request en el repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue));
-seis más llegaron juntas en el commit `6f87d1b`, y las últimas cinco salieron de la revisión de calidad y llegaron
-hasta el commit `78522d5`, el que fija `package.json`. **Las veintidós ya están resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
+seis más llegaron juntas en el commit `6f87d1b`, y las últimas siete salieron de la revisión de calidad y llegaron
+hasta el commit `862c68a`, el que fija `package.json`. **Las veinticuatro ya están resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
 
 | Issue | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ hasta el commit `78522d5`, el que fija `package.json`. **Las veintidós ya está
 | Escena 3D: distancia del acompañante, rodear obstáculos con el teclado, decorado `parado` que se desvanece si tapa al jugador, orden de dibujo de los `plano` y confeti en toda la vista. | Todo el mercado, sin configurar nada (y `jugador.distanciaDelAcompanante` si hace falta). |
 | Franjas de cine `delgadas` o `ninguna`, efecto `destello` con `sonido`, `senal` y `visibleCuando` para mostrar u ocultar, `anima` sobre un decorado y dibujo inicial (`anima`) en el mapa. | La flecha a casa aparece con `visibleCuando: "objetivosCompletos"`; el comedor termina con el `destello` de la foto, que la pantalla final continúa revelando la foto instantánea (`interfaz/pantalla-del-final.ts`). |
 
-### Lo que llegó después, hasta el commit `78522d5` (el que fija `package.json`)
+### Lo que llegó después, hasta el commit `862c68a` (el que fija `package.json`)
 
 | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- |
@@ -39,6 +39,8 @@ hasta el commit `78522d5`, el que fija `package.json`. **Las veintidós ya está
 | Una línea no se cierra con un toque hasta que lleva medio segundo a la vista, ni con una tecla sostenida. | Todos los diálogos: un doble toque ya no salta lo que dice alguien. |
 | En pantallas más angostas que 16:9 la cámara conserva el ancho del plano. | Las cinemáticas de la casa y del comedor en tabletas 4:3. |
 | Enter y Espacio sobre un botón del sitio o de un minijuego son de ese botón (no hacen hablar a nadie), y las tarjetas de `elige` se escogen con el teclado. | La bocina, el cuaderno y los minijuegos funcionan con teclado; las opciones de Axo también. |
+| En los minijuegos, `pausado`, `alPausarOReanudar` y `enCadaCuadro`, con el reloj del juego (no avanza en pausa ni con la página oculta). | `minijuegos/comun/marco.ts` los ofrece como `marco.enCadaCuadro`, `marco.esperar` y `marco.milisegundosDeJuego` (`minijuegos/comun/reloj.ts`), y por ahí van la lluvia de chiles, el péndulo del balero, las escenas 3D, las animaciones hechas a mano y los recordatorios: con el teléfono de pie, detrás del aviso de girarlo, nada cae, nada se pierde y nadie habla. La clase `mj-en-pausa` congela también las animaciones de CSS. La mesa de pruebas (`interfaz/probar-minijuego.ts`) arma un reloj igual. |
+| Cada texto de un globo lleva su idioma en `lang`. | Las líneas de Bobby en inglés (y su traducción) las lee un lector de pantalla con la voz y la pronunciación de su idioma, sin tocar los niveles. |
 
 ## Lo que todavía queda por aprovechar
 

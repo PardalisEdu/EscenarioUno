@@ -123,6 +123,9 @@ Todos se arman con las piezas de `minijuegos/comun/`:
 
 - `marco.ts` — `abrirMarco(contexto, tema)`: fondo, botón de salir, franja de indicaciones y la voz.
   `marco.decirEnDosIdiomas(es, en)` espera a que termine el español antes del inglés; una frase nueva corta la anterior.
+- **Lo que se mueve o cuenta el tiempo solo va con el reloj del juego del marco:** `marco.enCadaCuadro` (no
+  `requestAnimationFrame`), `marco.esperar` (no `setTimeout`) y `marco.milisegundosDeJuego()` (no `performance.now()`).
+  Así, con el juego en pausa (teléfono de pie, pestaña oculta), nada cae, nada se pierde y nadie habla.
 - `resultado.ts` — `mostrarResultado` (la tarjeta de «cuánto sacamos», 1–3 estrellas; una estrella también es
   felicitación) y `armarPremio`, que entrega `{ resta: precio }` y `{ suma: estrellas }` para que el motor haga la cuenta.
 - `cobro.ts` — `cobrar(marco, { precio, compra })`: pagar contando monedas.
@@ -131,9 +134,9 @@ Todos se arman con las piezas de `minijuegos/comun/`:
 Figuras con volumen (el balero, las verduras, los chiles, las bolsas de tostadas): se dibujan con Three.js, la
 librería del motor, que aquí es dependencia directa.
 
-- `comun/escena3d/` — `crearEscena3D(padre, encuadre, senal)` pone un lienzo transparente con su cámara y lo suelta
-  todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color plano y contorno de tinta;
-  `materiales.ts` tiene la paleta `COLORES`; `movimientos.ts`, `confeti.ts` y `texturas.ts`, lo que su nombre dice.
+- `comun/escena3d/` — `crearEscena3D(padre, encuadre, marco)` pone un lienzo transparente con su cámara, lo dibuja con
+  el reloj del juego y lo suelta todo al cerrarse. `pieza(forma, color)` (`piezas3d.ts`) hace una pieza con color
+  plano y contorno de tinta; `materiales.ts` tiene la paleta `COLORES`; `movimientos.ts`, `confeti.ts` y `texturas.ts`, lo que su nombre dice.
 - `comun/modelos/` — las figuras, una por archivo, armadas con esas piezas (sin archivos de modelos).
   `crearVerdura(clave)` entrega la figura de un `item_…`.
 - **Lo que se toca sigue siendo un botón de HTML**, invisible, puesto sobre la figura con `ponerEncima`
@@ -178,13 +181,13 @@ del motor (`node_modules/@pardalis/escenario-engine/AGENTS.md` §4); lo esencial
 - Nombres completos; constantes `MAYUSCULAS_CON_GUION_BAJO` con su unidad (`PAUSA_EN_MILISEGUNDOS`); sin números mágicos.
 - Cada archivo empieza con un comentario que dice qué hace. Los comentarios explican el **porqué**.
 - Funciones cortas, retornos tempranos, sin ternarios anidados, sin `any`; `as` y `!` solo tras comprobar y con comentario.
-- **Todo se limpia:** cada oyente lleva `{ signal: marco.senal }`; las pausas se hacen con `esperar(ms, senal)`.
+- **Todo se limpia:** cada oyente lleva `{ signal: marco.senal }`; las pausas se hacen con `marco.esperar(ms)`.
 - Sin dependencias nuevas sin acordarlo.
 - Commits en español con prefijo (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 
 ## Si algo falta en el motor
 
-No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los veintidós que ya se pidieron y
+No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los veinticuatro que ya se pidieron y
 resolvieron, y dónde los aprovecha el escenario, están en `docs/PENDIENTES-DEL-MOTOR.md`. Para actualizar el motor
 se cambia el commit fijado en `package.json`.
 
