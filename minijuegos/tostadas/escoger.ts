@@ -54,7 +54,7 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
   let revisada: BolsaEnElPuesto | undefined;
   let revisando = false;
   let tropiezos = 0;
-  puesto.escena3d.alCambiarDeTamano(() => colocarPalomita(puesto, palomita, revisada));
+  puesto.escena3d.alMoverseLaCamara(() => colocarPalomita(puesto, palomita, revisada));
   marco.indicar('Busca la bolsa con menos tostadas rotas. Toca una bolsa para revisarla.', ['item_tostadas', 'item_tostada_rota2'], {
     clave: 'vo_armando_busca_la_bolsa',
   });

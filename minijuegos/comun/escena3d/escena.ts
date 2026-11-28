@@ -56,8 +56,18 @@ export interface Escena3D {
    * Devuelve una función que, al llamarla, hace que ya no se le llame más.
    */
   enCadaCuadro(alAvanzar: (momento: Momento) => void): () => void;
-  /** Llama a `alCambiar` cada vez que el lienzo cambia de tamaño (y una vez al principio). */
+  /**
+   * Llama a `alCambiar` cada vez que el lienzo cambia de tamaño (y una vez al principio). Sirve para lo que depende
+   * de la forma de la pantalla, como escoger otro encuadre. Para poner algo del DOM encima de una figura se usa
+   * `alMoverseLaCamara`: el tamaño no es lo único que cambia dónde se ve una figura.
+   */
   alCambiarDeTamano(alCambiar: () => void): void;
+  /**
+   * Llama a `alMoverse` cada vez que cambia dónde se ve el mundo en el lienzo: al cambiar de tamaño el lienzo y al
+   * mover la cámara con `encuadrar` (y una vez al principio). Aquí se recoloca lo de HTML que va encima de las
+   * figuras, para que siga a su figura también mientras la cámara se acerca o se aleja.
+   */
+  alMoverseLaCamara(alMoverse: () => void): void;
   /** En qué punto del lienzo se ve un punto del mundo. Sirve para poner un botón del DOM encima de una figura. */
   puntoEnElLienzo(posicionEnElMundo: Vector3): PuntoDelLienzo;
   /** Cuántos píxeles mide en el lienzo algo de ese tamaño que esté en ese punto del mundo. */
@@ -70,8 +80,8 @@ export interface Escena3D {
   puntoDelMundoEn(fraccionX: number, fraccionY: number): Vector3;
   /**
    * Mueve la cámara a otro encuadre, de golpe (para un movimiento suave, se llama en cada cuadro con un encuadre
-   * un poco más cerca del final). La apertura se queda la del principio. Lo de HTML que se haya puesto encima de
-   * las figuras no se mueve con la cámara: conviene esconderlo mientras la cámara no esté en el encuadre de siempre.
+   * un poco más cerca del final). La apertura se queda la del principio. Lo de HTML que se puso encima de las
+   * figuras con `alMoverseLaCamara` se recoloca en ese momento.
    */
   encuadrar(nuevoEncuadre: Encuadre): void;
 }
@@ -113,6 +123,14 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, rel
 
   const loQueSeMueveSiempre: ((momento: Momento) => void)[] = [];
   const losQueSiguenElTamano: (() => void)[] = [];
+  const losQueSiguenALaCamara: (() => void)[] = [];
+
+  /** Vuelve a poner lo de HTML encima de sus figuras, con la cámara como está ahora. */
+  function seguirALaCamara(): void {
+    for (const alMoverse of losQueSiguenALaCamara) {
+      alMoverse();
+    }
+  }
 
   function acomodarAlTamano(): void {
     const ancho = padre.clientWidth;
@@ -125,6 +143,8 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, rel
     for (const alCambiar of losQueSiguenElTamano) {
       alCambiar();
     }
+    // Después de los del tamaño: alguno pudo escoger otro encuadre, y lo de encima debe quedar con la cámara final.
+    seguirALaCamara();
     // Se dibuja de una vez: al cambiar de tamaño el lienzo se borra, y sin esto parpadearía.
     dibujante.render(mundo, camara);
   }
@@ -172,6 +192,10 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, rel
       losQueSiguenElTamano.push(alCambiar);
       alCambiar();
     },
+    alMoverseLaCamara(alMoverse) {
+      losQueSiguenALaCamara.push(alMoverse);
+      alMoverse();
+    },
     puntoEnElLienzo(posicionEnElMundo) {
       // `project` convierte el punto a «de -1 a 1» en cada dirección de la pantalla, con el 1 de «y» hacia arriba.
       const proyectado = posicionEnElMundo.clone().project(camara);
@@ -196,6 +220,9 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, rel
     encuadrar(nuevoEncuadre) {
       encuadre = nuevoEncuadre;
       colocarCamara(camara, encuadre, tangenteDeMediaApertura);
+      // Sin esto, los botones invisibles se quedan donde se veían las figuras con la cámara anterior: si la
+      // pantalla cambió de tamaño con la cámara de cerca, ya no se podría tocar cada bolsa donde se ve.
+      seguirALaCamara();
     },
   };
 }

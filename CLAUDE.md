@@ -141,7 +141,8 @@ librería del motor, que aquí es dependencia directa.
   `crearVerdura(clave)` entrega la figura de un `item_…`.
 - **Lo que se toca sigue siendo un botón de HTML**, invisible, puesto sobre la figura con `ponerEncima`
   (`escena3d/encima.ts`): así funcionan el teclado y los lectores de pantalla. El ejemplo es
-  `verduleria/verdura-en-la-mesa.ts`.
+  `verduleria/verdura-en-la-mesa.ts`. Lo de HTML que va encima de una figura se recoloca con
+  `escena3d.alMoverseLaCamara` (al cambiar el tamaño y en cada `encuadrar`), no con `alCambiarDeTamano`.
 - `piezaTransparente` (`piezas3d.ts`) es para lo que deja ver su interior, como el celofán de las bolsas de tostadas.
   `escena3d.encuadrar(encuadre)` mueve la cámara (tostadas la acerca para revisar una bolsa).
 - Los personajes dentro de una escena van de papel: su dibujo en un rectángulo (ver `crearDonArmando` en

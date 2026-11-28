@@ -162,7 +162,7 @@ async function llevarALaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: B
 function crearFlecha(puesto: Puesto, elegida: BolsaEnElPuesto): HTMLElement {
   const flecha = crear('div', 'tostadas-flecha', puesto.capa);
   flecha.innerHTML = DIBUJO_DE_LA_FLECHA; // es un texto fijo de este archivo, no viene de afuera
-  puesto.escena3d.alCambiarDeTamano(() => {
+  puesto.escena3d.alMoverseLaCamara(() => {
     const lugar = new Vector3(elegida.aro.x, elegida.aro.y - CENTRO_DEL_CUERPO, elegida.aro.z);
     const enElLienzo = puesto.escena3d.puntoEnElLienzo(lugar);
     flecha.style.left = `${enElLienzo.x}px`;

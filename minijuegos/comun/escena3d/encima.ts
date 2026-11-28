@@ -16,10 +16,10 @@ export interface LugarEnElMundo {
 
 /**
  * Coloca `elemento` (que debe tener `position: absolute` y estar en la misma caja que el lienzo) sobre ese lugar
- * del mundo, y lo vuelve a colocar cada vez que la pantalla cambia de tamaño.
+ * del mundo, y lo vuelve a colocar cada vez que la pantalla cambia de tamaño o la cámara se mueve.
  */
 export function ponerEncima(escena3d: Escena3D, elemento: HTMLElement, lugar: LugarEnElMundo): void {
-  escena3d.alCambiarDeTamano(() => {
+  escena3d.alMoverseLaCamara(() => {
     const centro = escena3d.puntoEnElLienzo(lugar.centro);
     const ancho = escena3d.tamanoEnElLienzo(lugar.centro, lugar.ancho);
     const alto = escena3d.tamanoEnElLienzo(lugar.centro, lugar.alto);
