@@ -17,7 +17,7 @@
       "plano_entrada": { "mira": "mama_llega", "distancia": 9.5, "altura": 2.6, "giro": 10 },
       "plano_primos": { "mira": "centro_primos", "distancia": 12.5, "altura": 2.0, "giro": -6 },
       "plano_final": { "mira": "centro_comedor", "distancia": 13.5, "altura": 3.0, "giro": 0 },
-      "plano_foto": { "mira": "ver_foto", "distancia": 11.5, "altura": 2.4, "giro": 0 },
+      "plano_foto": { "mira": "ver_foto", "distancia": 13.5, "altura": 2.8, "giro": 0 },
       "plano_flor": { "mira": "frente_mama", "distancia": 10, "altura": 1.4, "giro": 12 }
     },
     "fondo": "#3a2410"
