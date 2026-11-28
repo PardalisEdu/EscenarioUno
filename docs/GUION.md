@@ -25,16 +25,22 @@ Todos son animales, la mayoría de México, dibujados con el estilo del logo de 
 
 ## 1. La casa (`niveles/casa`) — cinemática
 
-1. Pardi ve sus caricaturas sentado en su cojín.
+1. Pardi ve sus caricaturas sentado en su cojín; en la tele, un conejito brinca y sale una estrellita.
 2. Entra mamá y, detrás de ella, Bobby: «Es tu primo Bobby. Viene de Estados Unidos a conocer México.»
    Bobby saluda: *Hello! I'm Bobby!*
-3. Las cuatro dudas de Pardi (con cara de sorpresa y de duda):
-   - «¿Ahorita? ¡Si están pasando las caricaturas buenas!»
+3. Tres dudas de Pardi, pensadas en un globo de nube (con cara de sorpresa y de duda):
    - «¿Tengo un primo de Estados Unidos? ¡Nadie me había dicho!»
-   - «¿Me habrá traído algo?»
-   - «¿Y cómo le voy a hablar? ¡¿Yo sé inglés?!»
-4. Mamá los manda al mercado por el mandado para el pozole y lee la lista: maíz, cebolla, chiles, lechuga,
-   rábanos, orégano, limón y tostadas. «¡Esa lista es interminable!» — *Let's go!*
+   - «¿Me habrá traído algo?» (se contesta en el comedor)
+   - «¿Y cómo le hablo? ¡¿Yo sé inglés?!»
+4. Pardi le contesta a su manera: «Eh... ¡Jelou, Bobby!», y Bobby sonríe.
+5. Mamá: «Hoy vamos a hacer pozole. ¡Vayan los dos al mercado!». Pardi piensa: «¿Ahorita? ¡Si están pasando las
+   caricaturas buenas!».
+6. Bobby se acerca y mamá enseña **la lista con dibujos**, los mismos ocho de la lista del mercado y en el mismo
+   orden: lechuga, rábanos, cebolla, orégano, limón, tostadas, maíz y chiles. Pardi: «¡Uy! ¡Son un montononón de
+   cosas!».
+7. Mamá les enseña el billete de cien pesos (suena una moneda): «Aquí tienen cien pesos. ¡Alcanza para todo!». Los dos sonríen.
+8. *Let's go!* — «Bueno... ¡vamos!». Los primos salen por la puerta mientras mamá les dice «¡Con cuidado, mijos!
+   ¡Los quiero!», y la pantalla se oscurece cuando ya llegaron a la puerta.
 
 ## 2. El mercado (`niveles/mercado`) — se juega
 
@@ -76,31 +82,49 @@ la cámara enseña la salida.
 ## 3. El comedor (`niveles/comedor`) — cinemática final
 
 Horas después (ya es de noche en la ventana y el reloj avanzó), la familia grande está a la mesa: la abuela, papá,
-la hermanita y los tíos de USA. Mamá llega con la olla, Pardi y Bobby presumen que ellos trajeron todo (y, si Coli les regaló la flor, se la dan
-a mamá), y la familia entera dice «¡Provecho!». Termina con la pantalla del final: las estrellas ganadas y las palabras aprendidas.
+la hermanita y los tíos de USA.
+
+1. Mamá llega con la olla: «¡Ya está el pozole! ¡Vengan todos a la mesa!», y se hace a un lado para que pasen los
+   primos.
+2. Bobby: *Pozole! Yummy!* Pardi: «¡Y nosotros trajimos todo del mercado!». Mamá: «¡Bien hecho, mis niños! ¡Sin
+   ustedes no hay pozole!».
+3. Lo que pasó en el mercado se recuerda (son las variables compartidas `flor`, `premio` y `cancion`):
+   - Si Coli les regaló la flor, Pardi camina hasta mamá con la flor en la mano: «Mamá, ¡una flor para ti! Nos la
+     regaló Coli.». Mamá se la pone en la oreja («¡Ay, qué bonita! Me la pongo para cenar.») y la lleva puesta
+     hasta el final.
+   - Si ganaron un premio en las rascaditas: «¡Y me gané un premio en la rascadita!».
+   - Si oyeron la canción de don Xolo: «¡Y don Xolo nos cantó una canción!», y Bobby: *Music!*
+4. Bobby: *I love my family!* Pardi: «Bobby no me trajo regalo... ¡pero me enseñó un montón de palabras!». Bobby:
+   *Cousins!* y, a mamá, *Thank you, Aunt!*
+5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!*
+
+Termina con la pantalla del final: las estrellas ganadas y las palabras aprendidas.
 
 ## El inglés
 
 Ni Pardi ni quien juega saben inglés, así que el inglés **nunca es requisito para avanzar**. Entra por Bobby,
 que señala y nombra lo que ve con una o dos palabras; Pardi lo repite a su manera («¿Létus? ¡Ah, lechuga!») y así
-se entiende sin traducir como en un salón. Cada palabra nueva sale en una tarjeta de vocabulario (inglés y español)
+se entiende sin traducir como en un salón. Desde la casa lo hace: a *Hello!* contesta «¡Jelou, Bobby!». Cada palabra nueva sale en una tarjeta de vocabulario (inglés y español)
 y se guarda en el cuaderno «Abc» de la pantalla, donde se puede volver a oír.
 
 | Dónde | Palabras |
 | --- | --- |
 | Casa | hello · let's go |
-| Llegada al mercado | market |
+| Llegada al mercado | market · vegetables |
 | Verdulería | lettuce · thank you (y en el minijuego: radishes, onion, oregano, lime) |
 | Tostadas | crunchy |
 | Maíz | corn · five (y en el minijuego se cuenta: one, two, three, four, five) |
-| Chiles | hot |
+| Chiles | hot (y en el minijuego, lo que no va en el pozole: tomato, flower, green) |
 | Aguas frescas | water · ice cream · fruit · yummy |
-| Rascaditas | prize (y el premio: balloon, candy, marble, spinning top, blackboard) |
-| Vidente | luck (y el símbolo de la carta: sun, star, heart, clover, rainbow) |
+| Rascaditas | prize · lucky (y el premio: balloon, candy, marble, spinning top, blackboard) |
+| Vidente | luck (y el símbolo de la carta: sun, star, heart, clover, rainbow, soup) |
 | Flores, músico, piñatas | flower · music · star |
-| Parque | park · ball · bubbles · birds · water |
+| Paseo por el mercado | colors · smells good · music · yummy |
+| Parque | park · ball · bubbles · birds · water · balloons |
 | Al completar la lista | home |
-| Comedor | yummy · family |
+| Comedor | yummy · family · cousin · thank you (y, si oyeron a don Xolo, music) |
+
+*Lucky* (rascaditas) y *luck* (vidente) son dos tarjetas distintas: falta que el equipo decida si se deja solo una.
 
 Además, al pagar, el total se dice en español y Bobby lo repite en inglés (*fifteen!*).
 
