@@ -147,7 +147,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       const moneda = crear('button', 'mj-moneda', hueco);
       moneda.type = 'button';
       moneda.setAttribute('aria-label', `Moneda de ${numeroEnEspanol(valor)}`);
-      moneda.classList.add(valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA ? 'mj-moneda-dorada' : 'mj-moneda-plateada');
+      moneda.classList.add(claseDelCantoDeLaMoneda(valor));
       const dibujo = crearImagen(contexto, `item_moneda${valor}`, 'mj-moneda-dibujo', moneda);
 
       /** Pasa la moneda a otro lugar y la hace llegar volando desde donde estaba. */
@@ -220,4 +220,13 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       terminar(!marco.senal.aborted);
     }
   });
+}
+
+/**
+ * La clase que pinta el canto de una moneda (minijuegos.css): dorado si es dorada por fuera, plateado si no.
+ * También la usa la charola del cambio de la verdulería, para que las monedas se vean igual en todos lados.
+ */
+export function claseDelCantoDeLaMoneda(valor: number): string {
+  if (valor >= VALOR_MINIMO_DE_UNA_MONEDA_DORADA) return 'mj-moneda-dorada';
+  return 'mj-moneda-plateada';
 }
