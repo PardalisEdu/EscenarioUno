@@ -17,7 +17,7 @@
 import type { Minijuego } from '../motor.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
-import { esperar, leerNumero } from './comun/piezas.ts';
+import { leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 import { descolgar } from './tostadas/descolgar.ts';
 import { escogerLaBolsa } from './tostadas/escoger.ts';
@@ -49,7 +49,7 @@ export const Tostadas: Minijuego = (contexto) => {
     const sacar = elegida.lugar === 'colgada' ? descolgar : sacarDelHuacal;
     const tronadas = await sacar(marco, puesto, elegida);
     if (marco.senal.aborted) return;
-    await esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ANTES_DE_PAGAR_EN_MILISEGUNDOS);
     finDelPuesto.abort();
 
     const pago = await cobrar(marco, { precio, compra: 'item_tostadas', vendedor: VENDEDOR });

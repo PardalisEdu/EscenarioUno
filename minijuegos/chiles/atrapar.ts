@@ -26,7 +26,7 @@ const SEGUNDOS_ENTRE_COSAS = 1.1;
 const SEGUNDOS_ANTES_DE_LA_LLUVIA = 3;
 /** Una de cada tantas cosas que caen es un estorbo (jitomate, chile verde o flor). */
 const CADA_CUANTAS_COSAS_CAE_UN_ESTORBO = 4;
-/** Si el navegador se atora (o la pestaña se oculta), el juego no da un salto: avanza a lo más esto por cuadro. */
+/** Si el navegador se atora, el juego no da un salto: avanza a lo más esto por cuadro (la pausa ya no cuenta). */
 const SEGUNDOS_MAXIMOS_POR_CUADRO = 0.05;
 /** Cuánto más abajo de la boca de la canasta todavía se puede atrapar algo (fracción del alto del cielo). */
 const TOLERANCIA_BAJO_LA_BOCA = 0.08;
@@ -37,7 +37,6 @@ const ATRAPADOS_PARA_EL_SEGUNDO_ESTORNUDO = 5;
 /** Bobby dice su palabra en inglés cuando se han atrapado estos chiles en total. */
 const ATRAPADOS_PARA_QUE_HABLE_BOBBY: Readonly<Record<number, string>> = { 3: 'Chili!', 7: 'Hot!' };
 const CLAVES_DE_LO_QUE_DICE_BOBBY: Readonly<Record<number, string>> = { 3: 'vo_bobby_chili', 7: 'vo_bobby_hot' };
-const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 const NOMBRE_DE_CADA_CHILE: Readonly<Record<TipoDeChile, string>> = {
   guajillo: '¡Chile guajillo!',
@@ -63,26 +62,23 @@ export function atraparLosChiles(marco: Marco): Promise<number | null> {
   void estornudar(partida, CHILES_DEL_PRIMER_ESTORNUDO, { sacudir: false });
 
   return new Promise((terminar) => {
-    let cuadroPedido = 0;
-    let momentoAnterior = performance.now();
+    // La lluvia va con el reloj del juego: con el juego en pausa (el teléfono de pie, por ejemplo) nada cae,
+    // nada se cuenta como caído y nadie comenta, porque nadie lo está viendo.
+    const lluvia = new AbortController();
 
     const alCerrarElJuego = (): void => {
-      cancelAnimationFrame(cuadroPedido);
+      lluvia.abort();
       fase.abort();
       terminar(null);
     };
     marco.senal.addEventListener('abort', alCerrarElJuego, { once: true });
 
-    const avanzarUnCuadro = (momento: number): void => {
-      const segundos = Math.min(SEGUNDOS_MAXIMOS_POR_CUADRO, (momento - momentoAnterior) / MILISEGUNDOS_POR_SEGUNDO);
-      momentoAnterior = momento;
-      avanzar(partida, segundos);
+    const avanzarUnCuadro = (segundos: number): void => {
+      avanzar(partida, Math.min(SEGUNDOS_MAXIMOS_POR_CUADRO, segundos));
+      if (!yaEstanTodos(partida.contadores)) return;
 
-      if (!yaEstanTodos(partida.contadores)) {
-        cuadroPedido = requestAnimationFrame(avanzarUnCuadro);
-        return;
-      }
       // Se dejan de escuchar el dedo y el teclado, pero la escena sigue viva para el festejo.
+      lluvia.abort();
       fase.abort();
       despedirLoQueSigueCayendo(partida);
       void festejarElFinal(partida).then(() => {
@@ -91,7 +87,7 @@ export function atraparLosChiles(marco: Marco): Promise<number | null> {
         terminar(partida.chilesCaidos);
       });
     };
-    cuadroPedido = requestAnimationFrame(avanzarUnCuadro);
+    marco.enCadaCuadro(avanzarUnCuadro, lluvia.signal);
   });
 }
 
@@ -102,7 +98,7 @@ function armarLaEscena(marco: Marco, senalDeLaFase: AbortSignal): Partida {
   const igu = crearPersonaje(marco.contexto, { reposo: 'spr_igu', gesto: 'igu_habla' }, 'chiles-igu', escena);
   // Bobby mira desde la derecha, en su propia columna (chiles.css): la canasta nunca lo tapa.
   const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'chiles-bobby', escena);
-  const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco.senal);
+  const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco);
   return {
     marco,
     senalDeLaFase,
@@ -238,7 +234,7 @@ function despedirLosQueYaNoHacenFalta(partida: Partida, chile: TipoDeChile): voi
 
 /** Quita una cosa con su movimiento de despedida, sin esperar a que termine: el juego sigue mientras tanto. */
 function despedir(partida: Partida, cosa: CosaQueCae, despedida: Despedida): void {
-  void despedirCosa(cosa, despedida, partida.marco.senal);
+  void despedirCosa(cosa, despedida, partida.marco);
 }
 
 function atrapadosEnTotal(contadores: Contadores): number {

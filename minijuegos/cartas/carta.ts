@@ -9,7 +9,7 @@
 // boca arriba sin que se haya dicho su fortuna.
 // Cuando ya se tocó la palomita para seguir, la carta que se estuviera volteando se queda quieta y callada.
 
-import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { animar, crear, crearImagen } from '../comun/piezas.ts';
 import { lanzarDestellos } from './destellos.ts';
 import type { Fortuna } from './fortunas.ts';
 import { cancelarLaInvitacion, estaVolteada, marcarComoVolteada, programarLaInvitacion, actualizarElLatido, habilitarLaPalomita, type Mesa } from './mesa.ts';
@@ -85,7 +85,7 @@ async function voltearConSuspenso(mesa: Mesa, lugar: HTMLElement, carta: HTMLBut
   await mesa.vidente.verMientras(
     Promise.all([
       marco.decir(FRASE_DE_SUSPENSO, 'es', CLAVE_DE_LA_FRASE_DE_SUSPENSO),
-      esperar(SUSPENSO_MINIMO_EN_MILISEGUNDOS, marco.senal),
+      marco.esperar(SUSPENSO_MINIMO_EN_MILISEGUNDOS),
     ]),
   );
   lugar.classList.remove(CLASE_DEL_LUGAR_EN_SUSPENSO);
@@ -118,7 +118,7 @@ async function decirLaFortuna(mesa: Mesa, carta: HTMLButtonElement, fortuna: For
   await mesa.vidente.verMientras(
     Promise.all([
       marco.decir(fortuna.frase, 'es', fortuna.clave),
-      esperar(TIEMPO_MINIMO_DE_LA_FORTUNA_EN_MILISEGUNDOS, marco.senal),
+      marco.esperar(TIEMPO_MINIMO_DE_LA_FORTUNA_EN_MILISEGUNDOS),
     ]),
   );
   habilitarLaPalomita(mesa);

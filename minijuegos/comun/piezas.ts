@@ -35,8 +35,9 @@ export function crearBotonConDibujo(contexto: ContextoDeMinijuego, clave: string
 }
 
 /**
- * Una pausa. Termina sola al pasar el tiempo, o antes si el motor cierra el minijuego:
- * así ninguna pausa deja un temporizador vivo.
+ * Una pausa en tiempo de reloj. Termina sola al pasar el tiempo, o antes si el motor cierra el minijuego:
+ * así ninguna pausa deja un temporizador vivo. Sigue corriendo con el juego en pausa: solo sirve para esperar a que
+ * acabe una transición o un `animate()` (que tampoco se detienen). Las pausas del juego van con `marco.esperar`.
  */
 export function esperar(milisegundos: number, senal: AbortSignal): Promise<void> {
   return new Promise((terminar) => {

@@ -6,7 +6,8 @@
 // para que se note quién está hablando aunque su boca sea chiquita en la pantalla.
 
 import type { AnimacionDeImagen, ContextoDeMinijuego } from '../../motor.ts';
-import { crearImagen, esperar } from './piezas.ts';
+import { crearImagen } from './piezas.ts';
+import { esperarEnElJuego } from './reloj.ts';
 
 /** Cuánto dura un gesto si quien lo pide no dice otra cosa. */
 const DURACION_DEL_GESTO_EN_MILISEGUNDOS = 1500;
@@ -61,7 +62,7 @@ export function crearPersonaje(
     async gesticular(gesto = dibujos.gesto, milisegundos = DURACION_DEL_GESTO_EN_MILISEGUNDOS) {
       const miTurno = empezarGesto(gesto);
       imagen.classList.remove(CLASE_MIENTRAS_HABLA);
-      await esperar(milisegundos, contexto.senal);
+      await esperarEnElJuego(contexto, milisegundos);
       terminarGesto(miTurno);
     },
     async hablarMientras(promesa) {

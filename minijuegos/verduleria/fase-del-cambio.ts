@@ -12,7 +12,7 @@
 
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol, numeroEnIngles } from '../comun/numeros.ts';
-import { animar, crear, crearBotonConDibujo, crearImagen, esperar } from '../comun/piezas.ts';
+import { animar, crear, crearBotonConDibujo, crearImagen } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
 import type { Charola } from './charola-del-cambio.ts';
 import { crearCharola } from './charola-del-cambio.ts';
@@ -87,7 +87,7 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
   ticket.classList.add('verduleria-ticket-pagado');
   charola.mostrar();
   for (const valor of piezasDelPrincipio) {
-    await esperar(PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ENTRE_PIEZAS_AL_DAR_EL_CAMBIO_EN_MILISEGUNDOS);
     charola.ponerPieza(valor);
     // Tepo deja las monedas: suenan más bajito y sin subir de nota, para que la escalera que sube se oiga
     // cuando las cuenta quien juega.
@@ -101,7 +101,7 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
     await esperarRecordando(marco, charola, charola.alContarTodas(), () => puesto.hablarConTepo(pideContar, 'vo_tepo_toca_las_monedas'));
     if (marco.senal.aborted) return false;
     // Un respiro para que se oiga el último número antes de que Doña Tepo pregunte.
-    await esperar(PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_TRAS_CONTAR_EN_MILISEGUNDOS);
     if (marco.senal.aborted) return false;
   }
   const respuestas = ponerLasRespuestas(marco, acciones);
@@ -130,7 +130,7 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
     // Como en el cobro: «twenty-five» → `vo_bobby_twenty_five`, para que la misma palabra tenga una sola clave.
     claveEn: `vo_bobby_${numeroEnIngles(cambio).replace(/[^a-z]+/g, '_')}`,
   });
-  await esperar(PAUSA_AL_COMPLETAR_EL_CAMBIO_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_AL_COMPLETAR_EL_CAMBIO_EN_MILISEGUNDOS);
   return notoQueFaltaba;
 }
 
@@ -192,19 +192,19 @@ async function esperarRecordando<Valor>(
   const fin = new AbortController();
   const senal = AbortSignal.any([marco.senal, fin.signal]);
   let recordatoriosDichos = 0;
-  let momentoDelUltimoToque = performance.now();
+  let momentoDelUltimoToque = marco.milisegundosDeJuego();
   charola.alTocar(() => {
-    momentoDelUltimoToque = performance.now();
+    momentoDelUltimoToque = marco.milisegundosDeJuego();
   }, senal);
 
   const recordarDeVezEnCuando = async (): Promise<void> => {
     while (!senal.aborted && recordatoriosDichos < RECORDATORIOS_MAXIMOS) {
-      await esperar(ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS, senal);
+      await marco.esperar(ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS, senal);
       if (senal.aborted) return;
-      const sinTocarDesde = performance.now() - momentoDelUltimoToque;
+      const sinTocarDesde = marco.milisegundosDeJuego() - momentoDelUltimoToque;
       if (sinTocarDesde < ESPERA_ANTES_DE_RECORDAR_EN_MILISEGUNDOS) continue;
       recordatoriosDichos += 1;
-      momentoDelUltimoToque = performance.now();
+      momentoDelUltimoToque = marco.milisegundosDeJuego();
       void recordar();
     }
   };
@@ -265,7 +265,7 @@ function prepararLaPregunta(marco: Marco, puesto: Puesto, { estaCompleto, faltaD
       if (marco.senal.aborted || boton.disabled || estaVez !== vecesQueSePregunto) return;
       const voz = puesto.hablarConTepo(frase, clave);
       void resaltarRespuesta(marco, boton);
-      await Promise.all([voz, esperar(TIEMPO_MINIMO_DE_CADA_RESPUESTA_EN_MILISEGUNDOS, marco.senal)]);
+      await Promise.all([voz, marco.esperar(TIEMPO_MINIMO_DE_CADA_RESPUESTA_EN_MILISEGUNDOS)]);
       if (estaVez !== vecesQueSePregunto) return; // la vez nueva ya resalta lo suyo
       boton.classList.remove(CLASE_DE_LA_RESPUESTA_QUE_SE_NOMBRA);
     }
@@ -278,7 +278,7 @@ function prepararLaPregunta(marco: Marco, puesto: Puesto, { estaCompleto, faltaD
  */
 async function resaltarRespuesta(marco: Marco, boton: HTMLButtonElement): Promise<void> {
   if (boton.classList.contains('verduleria-llega')) {
-    await esperar(DURACION_DE_LA_LLEGADA_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(DURACION_DE_LA_LLEGADA_EN_MILISEGUNDOS);
     // Ya llegó: sin quitarle la clase, su animación de llegar le ganaría (o se repetiría) a la de brincar.
     boton.classList.remove('verduleria-llega');
   }
@@ -300,12 +300,12 @@ async function completarElCambio(
     clave = `vo_tepo_buen_ojo_${piezaQueFalta}`;
   }
   // Se espera a que termine de decirlo, pero sin quedarse colgado si la voz no avisa: lo que tarde más.
-  await Promise.all([puesto.hablarConTepo(frase, clave), esperar(PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS, marco.senal)]);
+  await Promise.all([puesto.hablarConTepo(frase, clave), marco.esperar(PAUSA_MIENTRAS_HABLA_TEPO_EN_MILISEGUNDOS)]);
   if (marco.senal.aborted) return;
 
   charola.ponerPieza(piezaQueFalta);
   marco.sonar('sfx_moneda');
-  await esperar(PAUSA_TRAS_PONER_LO_QUE_FALTABA_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_TRAS_PONER_LO_QUE_FALTABA_EN_MILISEGUNDOS);
   await charola.contarTodoEnVozAlta();
 }
 

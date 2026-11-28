@@ -67,7 +67,7 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
   const gancho = crearGancho();
   gancho.position.copy(LUGAR_INICIAL_DEL_GANCHO);
   puesto.escena3d.mundo.add(gancho);
-  void aparecer(gancho, marco.senal);
+  void aparecer(gancho, marco);
   const senalDelAro = crearSenalDelAro(elegida.aro);
   puesto.escena3d.mundo.add(senalDelAro);
   marco.indicar('Toma el gancho: engancha la bolsa y bájala despacito hasta tu bolsa del mandado.', ['item_bolsa'], { clave: 'vo_armando_toma_el_gancho' });
@@ -196,18 +196,18 @@ function estaSobreLaBolsaDelMandado(elegida: BolsaEnElPuesto, punta: Vector3): b
 
 /** La bolsa se endereza y se mete en la bolsa del mandado; el gancho se va. */
 async function guardarEnLaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto, gancho: Group): Promise<void> {
-  void irse(gancho, marco.senal);
+  void irse(gancho, marco);
   const figura = elegida.bolsa.figura;
   const desde = figura.position.clone();
   const giro = figura.rotation.z;
   const hasta = LUGAR_DE_LA_BOLSA_DEL_MANDADO.clone();
   hasta.y += ESPACIO_SOBRE_LA_MESA + ALTO_DE_LA_BOLSA;
   marco.sonar('sfx_pop');
-  await animarDurante(DURACION_AL_GUARDARLA_EN_MILISEGUNDOS, marco.senal, (avance) => {
+  await animarDurante(marco, DURACION_AL_GUARDARLA_EN_MILISEGUNDOS, (avance) => {
     figura.position.lerpVectors(desde, hasta, avance);
     figura.rotation.z = giro * (1 - avance);
   });
-  void brinquito(puesto.bolsaDelMandado, marco.senal);
+  void brinquito(puesto.bolsaDelMandado, marco);
   marco.sonar('sfx_bien');
 }
 

@@ -16,7 +16,7 @@
 
 import type { CambiosDeEstado, ValorDeEstado } from '../../motor.ts';
 import type { Marco } from './marco.ts';
-import { animar, crear, crearImagen, esperar } from './piezas.ts';
+import { animar, crear, crearImagen } from './piezas.ts';
 import { tonoDeLaRacha } from './sonidos.ts';
 
 /** Cuántas estrellas hay como máximo en una tarjeta. */
@@ -137,13 +137,13 @@ interface EsperaDeLaPalomita {
 /**
  * La palomita no acepta toques durante MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA. Cada Enter o Espacio que llega
  * en ese rato vuelve a empezar la espera y no llega al botón: una tecla machacada no la toca nunca, y un toque
- * con calma, sí. Mientras espera se ve tantito apagada, para que no parezca descompuesta.
+ * con calma, sí. Mientras espera se ve tantito apagada, para que no parezca descompuesta. La espera es en tiempo de juego.
  */
 function esperarAntesDeAceptar(marco: Marco, seguir: HTMLButtonElement): EsperaDeLaPalomita {
   const fin = new AbortController();
   const senal = AbortSignal.any([marco.senal, fin.signal]);
-  let aceptaDesde = performance.now() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
-  const yaAcepta = (): boolean => performance.now() >= aceptaDesde;
+  let aceptaDesde = marco.milisegundosDeJuego() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
+  const yaAcepta = (): boolean => marco.milisegundosDeJuego() >= aceptaDesde;
 
   // En la fase de captura, para que llegue antes que el botón y que los oyentes del minijuego.
   document.addEventListener(
@@ -151,7 +151,7 @@ function esperarAntesDeAceptar(marco: Marco, seguir: HTMLButtonElement): EsperaD
     (evento) => {
       if (!TECLAS_QUE_TOCAN_UN_BOTON.includes(evento.key) || yaAcepta()) return;
       evento.preventDefault();
-      aceptaDesde = performance.now() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
+      aceptaDesde = marco.milisegundosDeJuego() + MILISEGUNDOS_ANTES_DE_ACEPTAR_LA_PALOMITA;
     },
     { capture: true, signal: senal },
   );
@@ -159,7 +159,7 @@ function esperarAntesDeAceptar(marco: Marco, seguir: HTMLButtonElement): EsperaD
   seguir.classList.add('mj-tarjeta-seguir-esperando');
   void (async () => {
     while (!yaAcepta()) {
-      await esperar(aceptaDesde - performance.now(), senal);
+      await marco.esperar(aceptaDesde - marco.milisegundosDeJuego(), senal);
       if (senal.aborted) return;
     }
     seguir.classList.remove('mj-tarjeta-seguir-esperando');
@@ -216,7 +216,7 @@ async function llenarEstrellas(
   const pedidasConSentido = Number.isFinite(pedidas) ? pedidas : 1;
   const ganadas = Math.min(ESTRELLAS_MAXIMAS, Math.max(1, Math.round(pedidasConSentido)));
   for (const [orden, estrella] of estrellas.slice(0, ganadas).entries()) {
-    await esperar(PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ENTRE_ESTRELLAS_EN_MILISEGUNDOS);
     if (!sigue()) return;
     estrella.src = marco.contexto.assets.url('item_estrella');
     estrella.classList.remove('mj-estrella-por-ganar');
@@ -236,7 +236,7 @@ async function nombrarEnIngles(
   for (const [indice, cosa] of cosas.entries()) {
     const palabra = palabras[indice];
     if (palabra === undefined || palabra.trim() === '') continue;
-    await esperar(PAUSA_ENTRE_PALABRAS_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ENTRE_PALABRAS_EN_MILISEGUNDOS);
     if (!sigue()) return;
     animar(cosa, 'mj-cosa-nombrada');
     marco.sonar('sfx_pop', { tono: tonoDeLaRacha(indice) });

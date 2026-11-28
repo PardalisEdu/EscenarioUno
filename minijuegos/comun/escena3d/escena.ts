@@ -10,6 +10,7 @@
 import { AmbientLight, DirectionalLight, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Material, Object3D, Texture } from 'three';
 import { crear } from '../piezas.ts';
+import type { RelojDelJuego } from '../reloj.ts';
 import { ajustarContornoALaCamara } from './materiales.ts';
 
 /** Qué parte del mundo se ve y desde dónde. */
@@ -29,11 +30,14 @@ export interface Encuadre {
   readonly aperturaEnGrados?: number;
 }
 
-/** El momento de un cuadro, para las animaciones que nunca terminan (mecerse, girar despacito). */
+/**
+ * El momento de un cuadro, para las animaciones que nunca terminan (mecerse, girar despacito).
+ * Los segundos son del juego: no corren mientras está en pausa.
+ */
 export interface Momento {
-  /** Segundos desde que se creó la escena. */
+  /** Segundos de juego desde que se creó la escena. */
   readonly segundos: number;
-  /** Segundos desde el cuadro anterior. */
+  /** Segundos de juego desde el cuadro anterior. */
   readonly segundosDesdeElCuadroAnterior: number;
 }
 
@@ -84,13 +88,14 @@ const LUZ_DEL_SOL = 0.28 * Math.PI;
 /** La luz llega de arriba, de la izquierda y de enfrente: así la sombra queda abajo a la derecha, como en los dibujos. */
 const DE_DONDE_VIENE_EL_SOL = new Vector3(-0.5, 1, 0.8);
 const GRADOS_POR_RADIAN = 180 / Math.PI;
-const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 /**
- * Crea la escena dentro de `padre` (el lienzo lo llena por completo) y empieza a dibujarla.
- * Cuando `senal` se dispara, deja de dibujar y suelta la memoria de la tarjeta de video.
+ * Crea la escena dentro de `padre` (el lienzo lo llena por completo) y empieza a dibujarla en cada cuadro del
+ * reloj del juego (normalmente, el marco): mientras el juego está en pausa no se mueve nada, y el lienzo se queda
+ * con el último cuadro. Cuando la señal del reloj se dispara, deja de dibujar y suelta la memoria de la tarjeta de video.
  */
-export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, senal: AbortSignal): Escena3D {
+export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, reloj: RelojDelJuego): Escena3D {
+  const { senal } = reloj;
   let encuadre = encuadreInicial;
   const lienzo = crear('canvas', 'mj-lienzo-3d', padre);
   // `alpha` deja el lienzo transparente donde no hay figuras: se ve el fondo del minijuego.
@@ -127,28 +132,23 @@ export function crearEscena3D(padre: HTMLElement, encuadreInicial: Encuadre, sen
   vigilanteDelTamano.observe(padre);
   acomodarAlTamano();
 
-  const inicio = performance.now();
-  let cuadroAnterior = inicio;
-  let cuadroPedido = requestAnimationFrame(dibujarCuadro);
+  let segundosDesdeQueSeCreo = 0;
+  const dejarDeDibujar = reloj.enCadaCuadro(dibujarCuadro);
 
-  function dibujarCuadro(ahora: number): void {
-    const momento: Momento = {
-      segundos: (ahora - inicio) / MILISEGUNDOS_POR_SEGUNDO,
-      segundosDesdeElCuadroAnterior: (ahora - cuadroAnterior) / MILISEGUNDOS_POR_SEGUNDO,
-    };
-    cuadroAnterior = ahora;
+  function dibujarCuadro(segundosDesdeElCuadroAnterior: number): void {
+    segundosDesdeQueSeCreo += segundosDesdeElCuadroAnterior;
+    const momento: Momento = { segundos: segundosDesdeQueSeCreo, segundosDesdeElCuadroAnterior };
     // Se recorre una copia: lo que se mueve puede quitarse a sí mismo de la lista cuando termina.
     for (const alAvanzar of [...loQueSeMueveSiempre]) {
       alAvanzar(momento);
     }
     dibujante.render(mundo, camara);
-    cuadroPedido = requestAnimationFrame(dibujarCuadro);
   }
 
   senal.addEventListener(
     'abort',
     () => {
-      cancelAnimationFrame(cuadroPedido);
+      dejarDeDibujar();
       vigilanteDelTamano.disconnect();
       soltarFiguras(mundo);
       dibujante.dispose();

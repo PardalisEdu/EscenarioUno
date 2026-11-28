@@ -30,7 +30,7 @@ import { crearTimon } from './balero/timon.ts';
 import { abrirMarco } from './comun/marco.ts';
 import { numeroEnEspanol } from './comun/numeros.ts';
 import { crearPersonaje, precargarCuadros } from './comun/personaje.ts';
-import { crear, esperar, leerNumero } from './comun/piezas.ts';
+import { crear, leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 
 const ACIERTOS_POR_DEFECTO = 5;
@@ -90,7 +90,7 @@ export const Balero: Minijuego = (contexto) => {
     const contador = crearContador(marco, escena, meta);
     const guajo = crearPersonaje(contexto, { reposo: 'spr_guajo', gesto: 'guajo_habla' }, 'balero-guajo', escena);
     const lugarDelJuguete = crear('div', 'balero-juguete', escena);
-    const juguete = crearJuguete(lugarDelJuguete, DISTANCIA_PARA_ATRAPARLO, marco.senal);
+    const juguete = crearJuguete(lugarDelJuguete, DISTANCIA_PARA_ATRAPARLO, marco);
     const pista = crearPista(marco, juguete, lugarDelJuguete);
     const timon = crearTimon(marco.area, marco.senal);
     const bobby = crearPersonaje(contexto, { reposo: 'spr_bobby', gesto: 'bobby_feliz', habla: 'bobby_habla' }, 'balero-bobby', escena);
@@ -119,7 +119,7 @@ export const Balero: Minijuego = (contexto) => {
         lado,
         periodoEnMilisegundos: periodoDelVaiven(marcador),
         zonaDeToque: marco.area,
-        senal: marco.senal,
+        marco,
         // La campanita ayuda a encontrar el momento; ya que se entendió, deja de sonar para no cansar.
         alEntrarALaLuz: marcador.aciertos === 0 ? () => sonarCampanita(marco) : undefined,
       });
@@ -131,7 +131,7 @@ export const Balero: Minijuego = (contexto) => {
       const hayQueMoverElPalito = xDondeCae !== 0;
       const seDijoAlgoEnElVuelo = guiarElVuelo(puesto, marcador, hayQueMoverElPalito);
       if (hayQueMoverElPalito && marcador.ensenarLaManita) pista.mostrar(juguete.xDeLaMano(), xDondeCae);
-      const lanzamiento = await lanzar(juguete, timon, angulo, ayuda, marco.senal);
+      const lanzamiento = await lanzar(juguete, timon, angulo, ayuda, marco);
       pista.esconder();
       if (marco.senal.aborted) return;
 
@@ -153,11 +153,11 @@ export const Balero: Minijuego = (contexto) => {
       await acertar(puesto, lanzamiento.xDondeCayo, marcador.aciertos);
       // Se suelta hacia el otro lado cada vez, para que no siempre venga del mismo.
       lado = -lado;
-      await soltarDelPalito(juguete, lado, marco.senal);
+      await soltarDelPalito(juguete, lado, marco);
     }
     if (marco.senal.aborted) return;
 
-    await esperar(PAUSA_ANTES_DEL_FINAL_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ANTES_DEL_FINAL_EN_MILISEGUNDOS);
     const estrellas = contarEstrellas(marcador.fallos);
     await mostrarResultado(marco, { estrellas, cosas: ['item_maiz'], frase: '¡Me ganaste! El maíz es tuyo.', claveDeLaFrase: 'vo_guajo_me_ganaste', palabras: ['corn'] });
     // El maíz es regalo: por eso el precio es cero y no se descuenta dinero.

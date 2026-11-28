@@ -5,13 +5,18 @@
 // Le arma al minijuego lo mismo que le daría el motor (imágenes, voz, sonidos y estado), pero de mentiras:
 // el estado empieza con 100 pesos y, al terminar, el resultado se muestra en la pantalla
 // (las sumas y restas de `otorgar` se ven tal cual: aquí no hay motor que haga la cuenta).
+// También le da un reloj del juego como el del motor: avanza cuadro por cuadro y se pausa como el juego de verdad,
+// mientras la página no se ve o el teléfono está de pie (con el aviso de girarlo encima).
 
+import { CONSULTA_DE_TELEFONO_DE_PIE } from './pausa-automatica.ts';
 import type { AnimacionDeImagen, ContextoDeMinijuego, CuadrosDeAsset, ImagenAnimable, Minijuego, ValorDeEstado } from '../motor.ts';
 
 /** Las carpetas de assets que usa el mercado, en el orden de su `nivel.json`. */
 const CARPETAS_DE_ASSETS = ['/niveles/mercado/', '/niveles/comun/'];
 const DINERO_DE_PRUEBA = 100;
 const MILISEGUNDOS_POR_SEGUNDO = 1000;
+/** Como en el motor: si el dispositivo se traba, un cuadro cuenta a lo más esto, para que el juego no dé un salto. */
+const SEGUNDOS_MAXIMOS_POR_CUADRO = 0.1;
 
 /** Los cuadros de cada asset de la mesa de pruebas: un asset fijo tiene uno solo y 0 cuadros por segundo. */
 type CuadrosPorClave = Map<string, CuadrosDeAsset>;
@@ -21,6 +26,7 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
   const direcciones = new Map([...cuadrosPorClave].map(([clave, cuadros]) => [clave, cuadros.urls[0] ?? '']));
   const estado: Record<string, ValorDeEstado> = { dinero: DINERO_DE_PRUEBA };
   const cierre = new AbortController();
+  const reloj = crearRelojDeLaMesa(cierre.signal);
 
   const espacio = document.createElement('div');
   espacio.style.cssText = 'position:absolute; inset:0; display:grid;';
@@ -55,10 +61,13 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
       tocarTono(frecuenciaEnHertz, duracionEnSegundos) {
         console.log(`[prueba] tono de ${frecuenciaEnHertz} Hz por ${duracionEnSegundos} s`);
       },
-      decir(texto, idioma, _clave, quien) {
+      async decir(texto, idioma, _clave, quien) {
+        // Como en el motor, en pausa no se habla: la frase espera a que se reanude.
+        await esperarAQueSeReanude(reloj, cierre.signal);
+        if (cierre.signal.aborted) return;
         // La mesa de pruebas no tiene los personajes del nivel: solo anota quién hablaría.
         console.log(`[prueba] voz (${idioma}${quien === undefined ? '' : `, ${quien}`}): ${texto}`);
-        return decirConLaVozDelNavegador(texto, idioma);
+        await decirConLaVozDelNavegador(texto, idioma);
       },
     },
     // Aquí el azar no se fija: cada prueba sale distinta, como en el juego sin la opción `semilla`.
@@ -76,9 +85,14 @@ export async function probarMinijuego(elemento: HTMLElement, minijuego: Minijueg
         return cuadrosPorClave.get(clave) ?? { urls: [], cuadrosPorSegundo: 0 };
       },
       animar(imagen, clave, senal) {
-        return animarEnLaMesa(imagen, clave, { cuadrosPorClave, senales: [cierre.signal, senal] });
+        return animarEnLaMesa(imagen, clave, { cuadrosPorClave, reloj, senal });
       },
     },
+    get pausado() {
+      return reloj.pausado;
+    },
+    alPausarOReanudar: (funcion, senal) => reloj.alPausarOReanudar(funcion, senal),
+    enCadaCuadro: (funcion, senal) => reloj.enCadaCuadro(funcion, senal),
   };
 
   let resultado: unknown;
@@ -119,16 +133,111 @@ function decirConLaVozDelNavegador(texto: string, idioma: 'es' | 'en'): Promise<
   });
 }
 
+/** El reloj del juego de la mesa de pruebas: lo que el contexto del motor ofrece con `pausado`, `alPausarOReanudar` y `enCadaCuadro`. */
+type RelojDeLaMesa = Pick<ContextoDeMinijuego, 'pausado' | 'alPausarOReanudar' | 'enCadaCuadro'>;
+
 /**
- * Anima una imagen como lo hace el motor, pero con un reloj del navegador: pasa sus cuadros al ritmo de su `fps`
- * hasta que se cierra el minijuego, se dispara la señal propia o se llama a `detener()`.
+ * Un reloj como el del motor: llama a quien lo pida en cada cuadro con los segundos de juego desde el anterior.
+ * Se pausa mientras la página no se ve (como `pausarAlOcultar`) o el teléfono está de pie (como `pausa-automatica.ts`),
+ * y se apaga del todo con `cierre`.
+ */
+function crearRelojDeLaMesa(cierre: AbortSignal): RelojDeLaMesa {
+  // Cada registro es un objeto propio: así la misma función puede pedirse dos veces y quitarse cada una por su lado.
+  const enCadaCuadro: { readonly funcion: (segundos: number) => void }[] = [];
+  const alPausarOReanudar: { readonly funcion: (pausado: boolean) => void }[] = [];
+  const telefonoDePie = matchMedia(CONSULTA_DE_TELEFONO_DE_PIE);
+  const debeEstarEnPausa = (): boolean => document.hidden || telefonoDePie.matches;
+  let pausado = debeEstarEnPausa();
+  let momentoAnterior: number | undefined;
+  let cuadroPedido = requestAnimationFrame(avanzar);
+
+  function avanzar(momento: number): void {
+    const anterior = momentoAnterior ?? momento;
+    momentoAnterior = momento;
+    cuadroPedido = requestAnimationFrame(avanzar);
+    if (pausado) return;
+    const segundos = Math.min(SEGUNDOS_MAXIMOS_POR_CUADRO, (momento - anterior) / MILISEGUNDOS_POR_SEGUNDO);
+    // Se recorre una copia: quien se llama puede quitarse a sí mismo.
+    for (const registro of [...enCadaCuadro]) {
+      registro.funcion(segundos);
+    }
+  }
+
+  const revisarLaPausa = (): void => {
+    if (debeEstarEnPausa() === pausado) return;
+    pausado = !pausado;
+    // Al volver, el primer cuadro no cuenta el rato que estuvo en pausa.
+    momentoAnterior = undefined;
+    for (const registro of [...alPausarOReanudar]) {
+      registro.funcion(pausado);
+    }
+  };
+  document.addEventListener('visibilitychange', revisarLaPausa, { signal: cierre });
+  telefonoDePie.addEventListener('change', revisarLaPausa, { signal: cierre });
+  cierre.addEventListener(
+    'abort',
+    () => {
+      cancelAnimationFrame(cuadroPedido);
+      enCadaCuadro.length = 0;
+      alPausarOReanudar.length = 0;
+    },
+    { once: true },
+  );
+
+  return {
+    get pausado() {
+      return pausado;
+    },
+    alPausarOReanudar: (funcion, senal) => registrar(alPausarOReanudar, funcion, [cierre, senal]),
+    enCadaCuadro: (funcion, senal) => registrar(enCadaCuadro, funcion, [cierre, senal]),
+  };
+}
+
+/** Termina en cuanto el reloj no está en pausa (de inmediato, si no lo está) o se dispara `senal`. */
+function esperarAQueSeReanude(reloj: RelojDeLaMesa, senal: AbortSignal): Promise<void> {
+  if (!reloj.pausado || senal.aborted) return Promise.resolve();
+  return new Promise((terminar) => {
+    const fin = new AbortController();
+    const terminarYa = (): void => {
+      fin.abort();
+      terminar();
+    };
+    senal.addEventListener('abort', terminarYa, { once: true, signal: fin.signal });
+    reloj.alPausarOReanudar((pausado) => {
+      if (!pausado) terminarYa();
+    }, fin.signal);
+  });
+}
+
+/** Agrega `funcion` a la lista hasta que se llame a la función que devuelve o se dispare alguna de las señales. */
+function registrar<Funcion>(
+  lista: { readonly funcion: Funcion }[],
+  funcion: Funcion,
+  senales: readonly (AbortSignal | undefined)[],
+): () => void {
+  const registro = { funcion };
+  const quitar = (): void => {
+    const lugar = lista.indexOf(registro);
+    if (lugar >= 0) lista.splice(lugar, 1);
+  };
+  if (senales.some((senal) => senal?.aborted)) return quitar;
+  lista.push(registro);
+  for (const senal of senales) {
+    senal?.addEventListener('abort', quitar, { once: true });
+  }
+  return quitar;
+}
+
+/**
+ * Anima una imagen como lo hace el motor: pasa sus cuadros al ritmo de su `fps`, con el reloj de la mesa (en pausa
+ * se queda quieta), hasta que se cierra el minijuego, se dispara `senal` o se llama a `detener()`.
  */
 function animarEnLaMesa(
   imagen: ImagenAnimable,
   clave: string,
-  opciones: { readonly cuadrosPorClave: CuadrosPorClave; readonly senales: readonly (AbortSignal | undefined)[] },
+  opciones: { readonly cuadrosPorClave: CuadrosPorClave; readonly reloj: RelojDeLaMesa; readonly senal: AbortSignal | undefined },
 ): AnimacionDeImagen {
-  let reloj: ReturnType<typeof setInterval> | undefined;
+  let dejarDeContar: (() => void) | undefined;
   let estaDetenida = false;
 
   const empezar = (claveNueva: string): void => {
@@ -137,23 +246,26 @@ function animarEnLaMesa(
       console.warn(`[prueba] no existe la imagen "${claveNueva}"`);
       return;
     }
-    clearInterval(reloj);
-    let cuadroActual = 0;
+    dejarDeContar?.();
+    let segundosAndando = 0;
+    let cuadroPuesto = 0;
     imagen.src = cuadros.urls[0] ?? '';
     if (cuadros.cuadrosPorSegundo <= 0 || cuadros.urls.length < 2) return;
-    reloj = setInterval(() => {
-      cuadroActual = (cuadroActual + 1) % cuadros.urls.length;
+    dejarDeContar = opciones.reloj.enCadaCuadro((segundos) => {
+      segundosAndando += segundos;
+      const cuadroActual = Math.floor(segundosAndando * cuadros.cuadrosPorSegundo) % cuadros.urls.length;
+      // Solo se cambia la dirección cuando toca otro cuadro: ponerla igual en cada cuadro la volvería a cargar.
+      if (cuadroActual === cuadroPuesto) return;
+      cuadroPuesto = cuadroActual;
       imagen.src = cuadros.urls[cuadroActual] ?? '';
-    }, MILISEGUNDOS_POR_SEGUNDO / cuadros.cuadrosPorSegundo);
+    }, opciones.senal);
   };
   const detener = (): void => {
     estaDetenida = true;
-    clearInterval(reloj);
+    dejarDeContar?.();
   };
 
-  for (const senal of opciones.senales) {
-    senal?.addEventListener('abort', detener, { once: true });
-  }
+  opciones.senal?.addEventListener('abort', detener, { once: true });
   empezar(clave);
   return {
     cambiar: (claveNueva: string) => {

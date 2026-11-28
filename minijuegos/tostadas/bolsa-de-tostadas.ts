@@ -6,6 +6,7 @@
 
 import { CanvasTexture, Group, Mesh, SRGBColorSpace, TorusGeometry, Vector3 } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 import { COLORES, colorPlano, colorSinLuz, contornoDeTinta } from '../comun/escena3d/materiales.ts';
 import { formaDeBola, formaDeCaja, formaDeTubo, pieza, piezaTransparente } from '../comun/escena3d/piezas3d.ts';
 import { texturaDeFranjas } from '../comun/escena3d/texturas.ts';
@@ -65,7 +66,7 @@ export interface BolsaDeTostadas {
   /** Cuántas tostadas rotas trae ahorita. */
   rotas(): number;
   /** Hace brincar, una por una, las tostadas rotas mientras se cuentan: llama a `alContar` con cada número. */
-  contarRotas(alContar: (cuantas: number) => Promise<void>, senal: AbortSignal): Promise<void>;
+  contarRotas(alContar: (cuantas: number) => Promise<void>, reloj: RelojDelJuego): Promise<void>;
   /** Una tostada entera se cuartea (por un golpe o un jalón). Devuelve si había alguna entera que romper. */
   romperUna(): boolean;
   /** Le cuelga una etiqueta con un número (cuántas rotas trae), para que se pueda comparar con las demás. */
@@ -95,14 +96,14 @@ export function crearBolsaDeTostadas(rotas: number): BolsaDeTostadas {
   return {
     figura,
     rotas: () => tostadas.filter((tostada) => tostada.estado !== 'entera').length,
-    async contarRotas(alContar, senal) {
+    async contarRotas(alContar, reloj) {
       let cuantas = 0;
       for (const tostada of tostadas) {
         if (tostada.estado === 'entera') continue;
         cuantas += 1;
-        void brincarAlContar(tostada.figura, senal);
+        void brincarAlContar(tostada.figura, reloj);
         await alContar(cuantas);
-        if (senal.aborted) return;
+        if (reloj.senal.aborted) return;
       }
     },
     romperUna() {
@@ -158,9 +159,9 @@ function cambiarTostada(armada: Group, tostada: TostadaEnLaBolsa, estado: Estado
 }
 
 /** La tostada se adelanta y crece un momento, para que se vea cuál se está contando. */
-function brincarAlContar(figura: Mesh, senal: AbortSignal): Promise<void> {
+function brincarAlContar(figura: Mesh, reloj: RelojDelJuego): Promise<void> {
   const z = figura.position.z;
-  return animarDurante(DURACION_DEL_BRINCO_AL_CONTAR_EN_MILISEGUNDOS, senal, (avance) => {
+  return animarDurante(reloj, DURACION_DEL_BRINCO_AL_CONTAR_EN_MILISEGUNDOS, (avance) => {
     const cuanto = Math.sin(avance * Math.PI);
     figura.scale.setScalar(1 + CRECIDA_AL_CONTAR * cuanto);
     figura.position.z = z + AVANCE_AL_CONTAR * cuanto;

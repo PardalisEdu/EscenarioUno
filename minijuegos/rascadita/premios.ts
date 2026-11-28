@@ -5,7 +5,7 @@
 // hasta pararse en el que salió, como en las ruedas de la feria.
 
 import type { Marco } from '../comun/marco.ts';
-import { crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { crear, crearImagen } from '../comun/piezas.ts';
 
 export interface Premio {
   /** El valor que se le concede al nivel en la variable `premio`. */
@@ -168,7 +168,7 @@ export async function redobleEnLaTabla(marco: Marco, tabla: TablaDePremios, prem
     } else {
       marco.contexto.audio.tocarTono(TONO_DEL_REDOBLE_EN_HERTZ, TONO_DEL_REDOBLE_EN_SEGUNDOS);
     }
-    await esperar(duracionDelPaso(paso, pasos), marco.senal);
+    await marco.esperar(duracionDelPaso(paso, pasos));
   }
   anterior?.classList.remove(CLASE_DE_LA_FILA_ENCENDIDA);
   plata.classList.remove(CLASE_DE_LA_PLATA_QUE_TIEMBLA);

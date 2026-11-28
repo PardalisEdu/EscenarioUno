@@ -7,7 +7,7 @@ import { Vector3 } from 'three';
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
 import { brinquito, decirQueNo, irse, pideMenosMovimiento } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
-import { esperar, revolver } from '../comun/piezas.ts';
+import { revolver } from '../comun/piezas.ts';
 import { VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
 import { crearAviso } from './aviso.ts';
 import type { Puesto } from './puesto.ts';
@@ -83,7 +83,7 @@ export async function jugarFaseDeLaLechuga(marco: Marco, puesto: Puesto): Promis
       return;
     }
     toquesEquivocados += 1;
-    void decirQueNo(enLaMesa.figura, marco.senal);
+    void decirQueNo(enLaMesa.figura, marco);
     marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
     void puesto.hablarConTepo(lechuga.porQueNo, `vo_tepo_${lechuga.clave.replace(/^item_/, '')}`);
   }
@@ -95,17 +95,17 @@ export async function jugarFaseDeLaLechuga(marco: Marco, puesto: Puesto): Promis
   for (const enLaMesa of lechugasEnLaMesa) {
     enLaMesa.boton.disabled = true;
     if (enLaMesa !== laBuena) {
-      void irse(enLaMesa.figura, marco.senal);
+      void irse(enLaMesa.figura, marco);
     }
   }
-  void brinquito(laBuena.figura, marco.senal);
+  void brinquito(laBuena.figura, marco);
   lanzarConfeti(puesto.mesa3d, laBuena.figura.position.clone().setY(ALTURA_DEL_CONFETI));
   marco.sonar('sfx_bien');
   void puesto.hablarConTepoEnDosIdiomas('¡Esa sí! Grande y fresquecita.', 'fresh lettuce!', {
     claveEs: 'vo_tepo_esa_si',
     claveEn: 'vo_bobby_fresh_lettuce',
   });
-  await esperar(PAUSA_AL_ELEGIR_BIEN_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_AL_ELEGIR_BIEN_EN_MILISEGUNDOS);
   dejarDeGirar();
   return toquesEquivocados;
 }

@@ -11,7 +11,7 @@
 import type { Marco } from '../comun/marco.ts';
 import type { Personaje } from '../comun/personaje.ts';
 
-/** Lo menos que pasa entre el principio de una frase y un comentario nuevo. */
+/** Lo menos que pasa entre el principio de una frase y un comentario nuevo, en tiempo de juego (la pausa no cuenta). */
 const PAUSA_MINIMA_ENTRE_FRASES_EN_MILISEGUNDOS = 2000;
 /**
  * Cuántas frases pueden esperar turno a la vez. Más que esto ya llegarían tarde (el chile que nombran se
@@ -58,7 +58,7 @@ export function crearVoces(marco: Marco): Voces {
   /** Lleva la cuenta de lo que está sonando mientras dure `voz`. */
   const seguir = (voz: Promise<void>): Promise<void> => {
     frasesSonando += 1;
-    inicioDeLaUltimaFrase = performance.now();
+    inicioDeLaUltimaFrase = marco.milisegundosDeJuego();
     return voz.finally(() => {
       frasesSonando -= 1;
     });
@@ -66,7 +66,7 @@ export function crearVoces(marco: Marco): Voces {
   const hayCalma = (): boolean =>
     frasesSonando === 0 &&
     frasesEsperando === 0 &&
-    performance.now() - inicioDeLaUltimaFrase >= PAUSA_MINIMA_ENTRE_FRASES_EN_MILISEGUNDOS;
+    marco.milisegundosDeJuego() - inicioDeLaUltimaFrase >= PAUSA_MINIMA_ENTRE_FRASES_EN_MILISEGUNDOS;
 
   const decir = (frase: Frase): Promise<void> => {
     const voz = seguir(marco.decir(frase.texto, frase.idioma, frase.clave));

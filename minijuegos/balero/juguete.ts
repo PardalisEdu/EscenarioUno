@@ -8,6 +8,7 @@
 import { Mesh, QuadraticBezierCurve3, TubeGeometry, Vector3 } from 'three';
 import type { Group } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
 import { crearEscena3D } from '../comun/escena3d/escena.ts';
 import type { PuntoDelLienzo } from '../comun/escena3d/escena.ts';
@@ -120,8 +121,8 @@ export function posicionAlColgar(anguloEnGrados: number): Punto {
 }
 
 /** Arma el balero dentro de `padre`, con el barrilito colgando quieto en el centro. */
-export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, senal: AbortSignal): Juguete {
-  const escena3d = crearEscena3D(padre, ENCUADRE, senal);
+export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, reloj: RelojDelJuego): Juguete {
+  const escena3d = crearEscena3D(padre, ENCUADRE, reloj);
   const pantallaBajita = matchMedia(PANTALLA_BAJITA);
   escena3d.alCambiarDeTamano(() => {
     escena3d.encuadrar(pantallaBajita.matches ? ENCUADRE_DE_PANTALLA_BAJITA : ENCUADRE);
@@ -197,19 +198,19 @@ export function crearJuguete(padre: HTMLElement, radioDeLaLuzDondeCae: number, s
       return escena3d.puntoEnElLienzo(new Vector3(punto.x, punto.y, 0));
     },
     darElJalon() {
-      void animarDurante(DURACION_DEL_JALON_EN_MILISEGUNDOS, senal, (avance) => {
+      void animarDurante(reloj, DURACION_DEL_JALON_EN_MILISEGUNDOS, (avance) => {
         // Sube rápido y regresa: el seno va de 0 a 1 y de vuelta a 0 a lo largo del avance.
         palito.position.y = ALTURA_DEL_JALON * Math.sin(avance * Math.PI);
       });
     },
     festejar() {
       lanzarConfeti(escena3d, barrilito.position.clone());
-      void animarDurante(DURACION_DEL_BRINCO_DE_GUSTO_EN_MILISEGUNDOS, senal, (avance) => {
+      void animarDurante(reloj, DURACION_DEL_BRINCO_DE_GUSTO_EN_MILISEGUNDOS, (avance) => {
         aplastar(barrilito, avance);
       });
     },
     sacudirPalito() {
-      void animarDurante(DURACION_DE_LA_SACUDIDA_EN_MILISEGUNDOS, senal, (avance) => {
+      void animarDurante(reloj, DURACION_DE_LA_SACUDIDA_EN_MILISEGUNDOS, (avance) => {
         // Va y viene dos veces, cada vez con menos fuerza, hasta quedar quieto.
         sacudidaEnGrados = SACUDIDA_MAXIMA_EN_GRADOS * Math.sin(avance * 2 * Math.PI) * (1 - avance);
         inclinarPalito();

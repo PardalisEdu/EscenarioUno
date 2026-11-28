@@ -2,7 +2,7 @@
 // Con cada «¡achú!» se echa para atrás, se va para adelante y de su boca salen disparados unos chiles
 // que suben, frenan y bajan despacito, igual que los demás.
 
-import { animar, esperar } from '../comun/piezas.ts';
+import { animar } from '../comun/piezas.ts';
 import { soltarCosa } from './lluvia.ts';
 import { elegirUnChileQueFalte } from './partida.ts';
 import type { Partida } from './partida.ts';
@@ -37,7 +37,7 @@ export async function estornudar(partida: Partida, chiles: number, como: ComoEst
   marco.sonar('sfx_achu');
   animar(igu.elemento, 'chiles-igu-achu');
   if (como.sacudir) animar(escena, 'chiles-sacudida');
-  await esperar(RETRASO_HASTA_EL_ACHU_EN_MILISEGUNDOS, senalDeLaFase);
+  await marco.esperar(RETRASO_HASTA_EL_ACHU_EN_MILISEGUNDOS, senalDeLaFase);
 
   for (let numero = 0; numero < chiles; numero++) {
     if (senalDeLaFase.aborted) return;
@@ -47,7 +47,7 @@ export async function estornudar(partida: Partida, chiles: number, como: ComoEst
     // Cada chile llega a su pedazo del ancho, con un poco de azar dentro de él.
     const haciaX = PRIMER_LUGAR_DE_LLEGADA + (ANCHO_DONDE_LLEGAN * (numero + marco.contexto.azar())) / chiles;
     partida.cosas.push(soltarCosa(partida.cielo, chile, { ...boca, haciaX }));
-    await esperar(PAUSA_ENTRE_CHILES_EN_MILISEGUNDOS, senalDeLaFase);
+    await marco.esperar(PAUSA_ENTRE_CHILES_EN_MILISEGUNDOS, senalDeLaFase);
   }
 }
 

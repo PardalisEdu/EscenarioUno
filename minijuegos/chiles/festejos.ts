@@ -5,7 +5,7 @@
 // salta confeti de la canasta y una copia del chile vuela dando vueltas hasta su marca en el contador.
 
 import { lanzarConfeti } from '../comun/escena3d/confeti.ts';
-import { animar, esperar } from '../comun/piezas.ts';
+import { animar } from '../comun/piezas.ts';
 import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import { volarDandoVueltas } from '../comun/vuelo.ts';
 import type { Marca } from './contadores.ts';
@@ -82,7 +82,7 @@ async function volarAlContador(partida: Partida, chile: TipoDeChile, marca: Marc
  */
 export async function festejarElFinal(partida: Partida): Promise<void> {
   const { marco, voces, igu, bobby } = partida;
-  await esperar(PAUSA_PARA_QUE_LLEGUE_EL_ULTIMO_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_PARA_QUE_LLEGUE_EL_ULTIMO_EN_MILISEGUNDOS);
   if (marco.senal.aborted) return;
   marco.sonar('sfx_bien');
   partida.contadores.hacerLaOla();
@@ -94,7 +94,7 @@ export async function festejarElFinal(partida: Partida): Promise<void> {
     { texto: 'All of them!', idioma: 'en', clave: 'vo_bobby_all_of_them', quien: bobby },
   );
   await Promise.all([frase, saltarDeGusto(partida), brincarDosVeces(partida)]);
-  await esperar(PAUSA_DESPUES_DE_LA_FIESTA_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_DESPUES_DE_LA_FIESTA_EN_MILISEGUNDOS);
 }
 
 async function saltarDeGusto(partida: Partida): Promise<void> {
@@ -104,11 +104,11 @@ async function saltarDeGusto(partida: Partida): Promise<void> {
     await canasta.saltar();
     marco.sonar('sfx_pop', { tono: tonoDeLaRacha(salto * 2) });
     lanzarConfeti(cielo.escena3d, canasta.centroDeLaBoca());
-    await esperar(PAUSA_ENTRE_SALTOS_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ENTRE_SALTOS_EN_MILISEGUNDOS);
   }
 }
 
 async function brincarDosVeces(partida: Partida): Promise<void> {
-  await esperar(PAUSA_ENTRE_BRINCOS_DE_IGU_EN_MILISEGUNDOS, partida.marco.senal);
+  await partida.marco.esperar(PAUSA_ENTRE_BRINCOS_DE_IGU_EN_MILISEGUNDOS);
   animar(partida.igu.elemento, 'chiles-igu-feliz');
 }

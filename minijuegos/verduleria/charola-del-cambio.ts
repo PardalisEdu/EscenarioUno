@@ -8,7 +8,7 @@
 import { claseDelCantoDeLaMoneda } from '../comun/cobro.ts';
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
-import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { animar, crear, crearImagen } from '../comun/piezas.ts';
 import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import { crearAviso } from './aviso.ts';
 import { claveDelDibujoDeLaPieza, esBillete } from './piezas-del-cambio.ts';
@@ -137,7 +137,7 @@ export function crearCharola(marco: Marco, voz: VozEnDosIdiomas, padre: HTMLElem
       for (const pieza of piezas) {
         if (marco.senal.aborted) return;
         contar(pieza);
-        await esperar(PAUSA_ENTRE_PIEZAS_AL_CONTAR_EN_MILISEGUNDOS, marco.senal);
+        await marco.esperar(PAUSA_ENTRE_PIEZAS_AL_CONTAR_EN_MILISEGUNDOS);
       }
     },
     marcarComoCompleta() {

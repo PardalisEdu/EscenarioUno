@@ -7,11 +7,12 @@
 
 import { Vector3 } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 import type { Encuadre } from '../comun/escena3d/escena.ts';
 import { brinquito } from '../comun/escena3d/movimientos.ts';
 import type { Marco } from '../comun/marco.ts';
 import { numeroEnEspanol } from '../comun/numeros.ts';
-import { crearBotonConDibujo, esperar } from '../comun/piezas.ts';
+import { crearBotonConDibujo } from '../comun/piezas.ts';
 import { tonoDeLaRacha, VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
 import { ALTO_DEL_CUERPO, CENTRO_DEL_CUERPO } from './bolsa-de-tostadas.ts';
 import { ENCUADRE_DEL_PUESTO } from './puesto.ts';
@@ -73,16 +74,16 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       marco.sonarVariado('sfx_pop');
       puesto.capa.classList.add('tostadas-capa-escondida');
       const deCerca = encuadreDeCerca(enElPuesto);
-      await moverLaCamara(puesto, ENCUADRE_DEL_PUESTO, deCerca, marco.senal);
-      await esperar(PAUSA_DE_CERCA_EN_MILISEGUNDOS, marco.senal);
+      await moverLaCamara(puesto, ENCUADRE_DEL_PUESTO, deCerca, marco);
+      await marco.esperar(PAUSA_DE_CERCA_EN_MILISEGUNDOS);
       await contarEnVozAlta(marco, enElPuesto);
       if (marco.senal.aborted) return;
       enElPuesto.bolsa.ponerEtiqueta(enElPuesto.bolsa.rotas());
       // La etiqueta que se ve con el número también la oye un lector de pantalla.
       enElPuesto.boton.setAttribute('aria-label', `${enElPuesto.nombre}: ${loQueTrae(enElPuesto.bolsa.rotas())}`);
-      void brinquito(enElPuesto.bolsa.figura, marco.senal);
-      await esperar(PAUSA_DE_CERCA_EN_MILISEGUNDOS * 2, marco.senal);
-      await moverLaCamara(puesto, deCerca, ENCUADRE_DEL_PUESTO, marco.senal);
+      void brinquito(enElPuesto.bolsa.figura, marco);
+      await marco.esperar(PAUSA_DE_CERCA_EN_MILISEGUNDOS * 2);
+      await moverLaCamara(puesto, deCerca, ENCUADRE_DEL_PUESTO, marco);
       puesto.capa.classList.remove('tostadas-capa-escondida');
       revisada = enElPuesto;
       colocarPalomita(puesto, palomita, enElPuesto);
@@ -106,11 +107,11 @@ export function escogerLaBolsa(marco: Marco, puesto: Puesto): Promise<Eleccion> 
       revisando = true;
       palomita.remove();
       marco.sonar('sfx_bien');
-      void brinquito(laQueSeQuiere.bolsa.figura, marco.senal);
+      void brinquito(laQueSeQuiere.bolsa.figura, marco);
       const frase = '¡Esa! No trae ninguna rota.';
       puesto.hablarConDonArmando(duracionAlDecir(frase));
       void marco.decirEnDosIdiomas(frase, 'crunchy!', { claveEs: 'vo_armando_esa_no_trae_rotas', claveEn: 'vo_bobby_crunchy' });
-      await esperar(PAUSA_AL_ESCOGER_BIEN_EN_MILISEGUNDOS, marco.senal);
+      await marco.esperar(PAUSA_AL_ESCOGER_BIEN_EN_MILISEGUNDOS);
       terminar({ elegida: laQueSeQuiere, tropiezos });
     }
   });
@@ -125,8 +126,8 @@ function encuadreDeCerca(enElPuesto: BolsaEnElPuesto): Encuadre {
 }
 
 /** Mueve la cámara con suavidad de un encuadre a otro. */
-async function moverLaCamara(puesto: Puesto, desde: Encuadre, hasta: Encuadre, senal: AbortSignal): Promise<void> {
-  await animarDurante(DURACION_DEL_ACERCAMIENTO_EN_MILISEGUNDOS, senal, (avance) => {
+async function moverLaCamara(puesto: Puesto, desde: Encuadre, hasta: Encuadre, reloj: RelojDelJuego): Promise<void> {
+  await animarDurante(reloj, DURACION_DEL_ACERCAMIENTO_EN_MILISEGUNDOS, (avance) => {
     // Arranca y frena suave: el avance parejo se curva para que no se sienta un jalón.
     const suave = avance * avance * (3 - 2 * avance);
     puesto.escena3d.encuadrar({
@@ -153,8 +154,8 @@ async function contarEnVozAlta(marco: Marco, enElPuesto: BolsaEnElPuesto): Promi
     marco.sonar('sfx_crujido', { tono: tonoDeLaRacha(cuantas - 1) });
     const numero = numeroDeTostadas(cuantas);
     const conMayuscula = numero.charAt(0).toUpperCase() + numero.slice(1);
-    await Promise.race([marco.decir(`${conMayuscula}…`, 'es', `vo_pardi_rota_${cuantas}`), esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS, marco.senal)]);
-  }, marco.senal);
+    await Promise.race([marco.decir(`${conMayuscula}…`, 'es', `vo_pardi_rota_${cuantas}`), marco.esperar(ESPERA_MAXIMA_POR_NUMERO_EN_MILISEGUNDOS)]);
+  }, marco);
   void marco.decir(`Esta trae ${cuantasRotas(rotas)}.`, 'es', `vo_pardi_esta_trae_${rotas}`);
 }
 

@@ -3,7 +3,6 @@
 // no hace falta grabar nada y suenan alegres, nunca como un «error».
 
 import type { Marco } from '../comun/marco.ts';
-import { esperar } from '../comun/piezas.ts';
 
 /** Una nota: qué tan aguda (en hertz) y cuánto dura (en segundos). */
 interface Nota {
@@ -48,6 +47,6 @@ async function tocarNotas(marco: Marco, notas: readonly Nota[]): Promise<void> {
   for (const nota of notas) {
     if (marco.senal.aborted) return;
     marco.contexto.audio.tocarTono(nota.frecuenciaEnHertz, nota.duracionEnSegundos);
-    await esperar(nota.duracionEnSegundos * MILISEGUNDOS_POR_SEGUNDO, marco.senal);
+    await marco.esperar(nota.duracionEnSegundos * MILISEGUNDOS_POR_SEGUNDO);
   }
 }

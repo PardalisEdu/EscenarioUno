@@ -16,7 +16,7 @@ import { aparecer, irse } from '../comun/escena3d/movimientos.ts';
 import { texturaDeCuadritos } from '../comun/escena3d/texturas.ts';
 import type { Marco } from '../comun/marco.ts';
 import { crearPersonaje } from '../comun/personaje.ts';
-import { animar, crear, crearImagen, esperar } from '../comun/piezas.ts';
+import { animar, crear, crearImagen } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
 import type { ClavesEnDosIdiomas } from './voz-en-dos-idiomas.ts';
 
@@ -101,7 +101,7 @@ export function armarPuesto(marco: Marco): Puesto {
   const personajeDeTepo = crearPersonaje(marco.contexto, { reposo: 'spr_tepo', gesto: 'tepo_habla' }, 'verduleria-tepo-dibujo', tepo);
   const dibujoDeTepo = personajeDeTepo.elemento;
   const mesa = crear('div', 'verduleria-mesa', escena);
-  const mesa3d = crearEscena3D(crear('div', 'verduleria-mesa-3d', mesa), ENCUADRE_DE_LA_MESA, marco.senal);
+  const mesa3d = crearEscena3D(crear('div', 'verduleria-mesa-3d', mesa), ENCUADRE_DE_LA_MESA, marco);
   mesa3d.mundo.add(crearMantel());
 
   let ultimaIndicacion = '';
@@ -119,7 +119,7 @@ export function armarPuesto(marco: Marco): Puesto {
    */
   function moverLaBocaMientras(voz: Promise<void>, frase: string): void {
     const loQueTardaria = Math.min(frase.length * MILISEGUNDOS_POR_LETRA_AL_HABLAR, MAXIMO_DE_BOCA_SIN_VOZ_EN_MILISEGUNDOS);
-    void personajeDeTepo.hablarMientras(Promise.all([voz, esperar(loQueTardaria, marco.senal)]));
+    void personajeDeTepo.hablarMientras(Promise.all([voz, marco.esperar(loQueTardaria)]));
   }
 
   function hablarConTepo(frase: string, clave: string): Promise<void> {
@@ -174,15 +174,15 @@ export function armarPuesto(marco: Marco): Puesto {
     async cambiarLoDeLaMesa(claseDeLaFase) {
       if (sobreLaMesa !== undefined) {
         sobreLaMesa.elemento.classList.add('verduleria-se-va');
-        void irse(sobreLaMesa.figuras, marco.senal);
-        await esperar(DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS, marco.senal);
+        void irse(sobreLaMesa.figuras, marco);
+        await marco.esperar(DURACION_DE_LA_SALIDA_EN_MILISEGUNDOS);
         sobreLaMesa.elemento.remove();
       }
       const figuras = new Group();
       mesa3d.mundo.add(figuras);
       sobreLaMesa = { elemento: crear('div', `verduleria-sobre-la-mesa verduleria-llega ${claseDeLaFase}`, mesa), figuras };
       // Las figuras se agregan justo después de esta llamada, en el mismo instante: por eso ya aparecen creciendo.
-      void aparecer(figuras, marco.senal);
+      void aparecer(figuras, marco);
       brincarConTepo();
       return sobreLaMesa;
     },

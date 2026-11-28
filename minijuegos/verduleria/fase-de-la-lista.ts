@@ -10,7 +10,7 @@ import { brincarHasta, brinquito, decirQueNo } from '../comun/escena3d/movimient
 import { crearBolsa } from '../comun/modelos/bolsa.ts';
 import { ALTURA_DE_ADENTRO_DEL_HUACAL, ANCHO_DEL_HUACAL, crearHuacal } from '../comun/modelos/huacal.ts';
 import type { Marco } from '../comun/marco.ts';
-import { crear, crearImagen, esperar, revolver } from '../comun/piezas.ts';
+import { crear, crearImagen, revolver } from '../comun/piezas.ts';
 import { crearAviso } from './aviso.ts';
 import { conMayusculaInicial } from '../comun/mayuscula-inicial.ts';
 import { tonoDeLaRacha, VOLUMEN_DEL_SONIDO_DE_NO } from '../comun/sonidos.ts';
@@ -108,7 +108,7 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
     const enIngles = verdura.enIngles;
     if (enIngles === undefined) {
       toquesEquivocados += 1;
-      void decirQueNo(enLaMesa.figura, marco.senal);
+      void decirQueNo(enLaMesa.figura, marco);
       marco.sonarVariado('sfx_no', { volumen: VOLUMEN_DEL_SONIDO_DE_NO });
       void puesto.hablarConTepo(`Eso es ${verdura.nombre}. No está en la lista.`, `vo_tepo_no_esta_${nombreEnLaClave(verdura)}`);
       return;
@@ -142,24 +142,24 @@ export async function jugarFaseDeLaLista(marco: Marco, puesto: Puesto, voz: VozE
         tamanoAlLlegar: TAMANO_DENTRO_DE_LA_BOLSA * TAMANO_DE_LA_BOLSA,
         duracionEnMilisegundos: DURACION_DEL_BRINCO_A_LA_BOLSA_EN_MILISEGUNDOS,
       },
-      marco.senal,
+      marco,
     );
     if (marco.senal.aborted) return;
     meterEnLaBolsa(marco, enLaMesa, bolsa, lugarEnLaBolsa);
-    void brinquito(bolsa, marco.senal);
+    void brinquito(bolsa, marco);
     palomear(marco, casillasDeLaHojita.get(verdura.clave));
     if (faltanPorGuardar > 0) return;
 
-    await esperar(PAUSA_TRAS_LA_ULTIMA_VERDURA_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_TRAS_LA_ULTIMA_VERDURA_EN_MILISEGUNDOS);
     listaCompleta.avisar();
   }
 
   await listaCompleta.promesa;
   if (marco.senal.aborted) return toquesEquivocados;
   marco.sonar('sfx_bien');
-  void brinquito(bolsa, marco.senal);
+  void brinquito(bolsa, marco);
   void puesto.hablarConTepo('¡Muy bien! Ya está todo lo de la lista.', 'vo_tepo_ya_esta_todo');
-  await esperar(PAUSA_AL_COMPLETAR_LA_LISTA_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_AL_COMPLETAR_LA_LISTA_EN_MILISEGUNDOS);
   return toquesEquivocados;
 }
 

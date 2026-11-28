@@ -5,7 +5,7 @@ import type { Marco } from '../comun/marco.ts';
 import { conMayusculaInicial } from '../comun/mayuscula-inicial.ts';
 import { numeroEnEspanol, numeroEnIngles } from '../comun/numeros.ts';
 import type { Personaje } from '../comun/personaje.ts';
-import { esperar } from '../comun/piezas.ts';
+
 import { tonoDeLaRacha } from '../comun/sonidos.ts';
 import type { Contador } from './contador.ts';
 import type { Juguete } from './juguete.ts';
@@ -41,7 +41,7 @@ export type QuienAnima = 'guajo' | 'guajo-ayuda' | 'bobby' | 'nadie';
 /** El barrilito cae en el palito: suena, brinca de gusto con confeti y Bobby cuenta en inglés. */
 export async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: number): Promise<void> {
   const { marco, juguete, bobby } = puesto;
-  await caerAlPalito(juguete, xDondeCayo, marco.senal);
+  await caerAlPalito(juguete, xDondeCayo, marco);
   if (marco.senal.aborted) return;
   marco.sonarVariado('sfx_toc');
   // Cada acierto suena una nota más arriba, igual que la cuenta de Bobby: se oye que ya falta menos.
@@ -49,8 +49,8 @@ export async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: numb
   marco.sonar('sfx_bien', { tono: tonoDeLaRacha(aciertos - 1) });
   juguete.festejar();
   void bobby.hablarMientras(marco.decir(`${conMayusculaInicial(numeroEnIngles(aciertos))}!`, 'en', `vo_bobby_${numeroEnIngles(aciertos)}`));
-  await regresarAlCentro(juguete, marco.senal);
-  await esperar(PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS, marco.senal);
+  await regresarAlCentro(juguete, marco);
+  await marco.esperar(PAUSA_CON_EL_BALERO_ENSARTADO_EN_MILISEGUNDOS);
 }
 
 /**
@@ -59,7 +59,7 @@ export async function acertar(puesto: Puesto, xDondeCayo: number, aciertos: numb
  */
 export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: number): Promise<void> {
   const { marco, juguete, contador, bobby } = puesto;
-  await caerAlPalito(juguete, xDondeCayo, marco.senal);
+  await caerAlPalito(juguete, xDondeCayo, marco);
   if (marco.senal.aborted) return;
   marco.sonarVariado('sfx_toc');
   marco.sonar('sfx_bien', { tono: tonoDeLaRacha(meta - 1) });
@@ -68,9 +68,9 @@ export async function acertarElUltimo(puesto: Puesto, xDondeCayo: number, meta: 
   void bobby.gesticular();
   for (let punado = 0; punado < PUNADOS_DE_CONFETI_DEL_FINAL; punado++) {
     juguete.festejar();
-    await esperar(PAUSA_ENTRE_PUNADOS_EN_MILISEGUNDOS, marco.senal);
+    await marco.esperar(PAUSA_ENTRE_PUNADOS_EN_MILISEGUNDOS);
   }
-  await regresarAlCentro(juguete, marco.senal);
+  await regresarAlCentro(juguete, marco);
 
   const enEspanol = `¡${conMayusculaInicial(numeroEnEspanol(meta))}! ¡Eres campeón del balero!`;
   const enIngles = `${conMayusculaInicial(numeroEnIngles(meta))}! Champion!`;
@@ -91,7 +91,7 @@ export async function fallar(puesto: Puesto, xDondeCayo: number, quienAnima: Qui
   void sonarMaroma(marco);
   juguete.sacudirPalito();
   animar(puesto, quienAnima, fallos);
-  return caerDeLado(juguete, xDondeCayo, marco.senal);
+  return caerDeLado(juguete, xDondeCayo, marco);
 }
 
 function animar(puesto: Puesto, quienAnima: QuienAnima, fallos: number): void {

@@ -18,6 +18,7 @@ import { formaDeCaja, formaDeTubo, pieza } from '../comun/escena3d/piezas3d.ts';
 import { crearBolsa } from '../comun/modelos/bolsa.ts';
 import type { Marco } from '../comun/marco.ts';
 import { crear, revolver } from '../comun/piezas.ts';
+import { conOtraSenal } from '../comun/reloj.ts';
 import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, ANCHO_DE_LA_BOLSA, CENTRO_DEL_CUERPO, crearBolsaDeTostadas } from './bolsa-de-tostadas.ts';
 import type { BolsaDeTostadas } from './bolsa-de-tostadas.ts';
 import { cuerpoDeLaBolsa, cuerpoQueSeVe, seEnciman } from './choques.ts';
@@ -61,6 +62,7 @@ const REBOTE_EN_LA_ORILLA_DEL_COLUMPIO = 0.3;
 
 /** Lo que dura la boca de Don Armando moviéndose si no se pide otra cosa: más o menos una frase corta. */
 const DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS = 1500;
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
 /** Cuánto sube Don Armando al mecerse mientras habla (en unidades del mundo) y qué tan rápido. */
 const VAIVEN_AL_HABLAR = 0.05;
 const RAPIDEZ_DEL_VAIVEN_AL_HABLAR = 9;
@@ -102,7 +104,8 @@ export function armarPuesto(marco: Marco, senal: AbortSignal): Puesto {
   marco.area.replaceChildren();
   const pantalla = crear('div', 'tostadas-pantalla', marco.area);
   const lugarDeLaEscena = crear('div', 'tostadas-escena', pantalla);
-  const escena3d = crearEscena3D(lugarDeLaEscena, ENCUADRE_DEL_PUESTO, senal);
+  // La escena va con el reloj del juego, pero se apaga con la señal del puesto.
+  const escena3d = crearEscena3D(lugarDeLaEscena, ENCUADRE_DEL_PUESTO, conOtraSenal(marco, senal));
   const capa = crear('div', 'tostadas-capa', lugarDeLaEscena);
 
   const donArmando = crearDonArmando(
@@ -279,12 +282,15 @@ function crearDonArmando(escena3d: Escena3D, animaciones: AnimacionesDeDonArmand
 
   const alturaNormal = donArmando.position.y;
   const conVaiven = !pideMenosMovimiento();
+  /** Hasta qué segundo de la escena (tiempo de juego) mueve la boca. */
   let hablaHasta = 0;
+  let segundosDeLaEscena = 0;
   // Cada animación empieza desde su primer cuadro: se guarda cuándo empezó la que está puesta.
   let estabaHablando = false;
   let inicioDeLaAnimacion = 0;
   escena3d.enCadaCuadro((momento) => {
-    const estaHablando = performance.now() < hablaHasta;
+    segundosDeLaEscena = momento.segundos;
+    const estaHablando = segundosDeLaEscena < hablaHasta;
     if (estaHablando !== estabaHablando) {
       estabaHablando = estaHablando;
       inicioDeLaAnimacion = momento.segundos;
@@ -298,7 +304,7 @@ function crearDonArmando(escena3d: Escena3D, animaciones: AnimacionesDeDonArmand
   return {
     figura: donArmando,
     hablar(milisegundos = DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS) {
-      hablaHasta = Math.max(hablaHasta, performance.now() + milisegundos);
+      hablaHasta = Math.max(hablaHasta, segundosDeLaEscena + milisegundos / MILISEGUNDOS_POR_SEGUNDO);
     },
   };
 }

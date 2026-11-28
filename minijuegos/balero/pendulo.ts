@@ -1,11 +1,14 @@
 // El vaivén del barrilito: se mece como péndulo bajo el palito hasta que el jugador toca la pantalla
 // (o aprieta espacio o Enter, si no tiene un botón enfocado). En ese momento se detiene y avisa en qué ángulo iba.
+// Se mece con el reloj del juego: en pausa se queda quieto, y un toque en pausa no lo detiene.
 
+import type { Marco } from '../comun/marco.ts';
 import { AMPLITUD_EN_GRADOS, TOLERANCIA_EN_GRADOS } from './juguete.ts';
 import type { Juguete } from './juguete.ts';
 
 const TECLAS_QUE_LANZAN = [' ', 'Enter'];
 const VUELTA_COMPLETA_EN_RADIANES = 2 * Math.PI;
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
 
 export interface Vaiven {
   /** De qué lado empieza a mecerse: 1 = desde la derecha, -1 = desde la izquierda. */
@@ -14,8 +17,8 @@ export interface Vaiven {
   readonly periodoEnMilisegundos: number;
   /** Donde se escucha el toque del jugador. */
   readonly zonaDeToque: HTMLElement;
-  /** Se dispara si el minijuego se cierra. */
-  readonly senal: AbortSignal;
+  /** El marco del minijuego: da el reloj del juego, la pausa y la señal que se dispara al cerrarse. */
+  readonly marco: Marco;
   /** Se llama cada vez que el barrilito entra a la luz (por ejemplo, para que suene una campanita). */
   readonly alEntrarALaLuz?: () => void;
 }
@@ -26,16 +29,18 @@ export interface Vaiven {
  */
 export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<number> {
   return new Promise((terminar) => {
-    const inicio = performance.now();
+    let milisegundosMeciendose = 0;
     let anguloEnGrados = vaiven.lado * AMPLITUD_EN_GRADOS;
     let estabaEnLaLuz = false;
     // Los oyentes solo viven mientras el barrilito se mece: después, los toques no hacen nada.
     const finDelVaiven = new AbortController();
-    const senal = AbortSignal.any([vaiven.senal, finDelVaiven.signal]);
-    let cuadroPedido = requestAnimationFrame(dibujarCuadro);
+    const { marco } = vaiven;
+    const senal = AbortSignal.any([marco.senal, finDelVaiven.signal]);
+    marco.enCadaCuadro(dibujarCuadro, senal);
 
-    function dibujarCuadro(): void {
-      const vueltas = (performance.now() - inicio) / vaiven.periodoEnMilisegundos;
+    function dibujarCuadro(segundos: number): void {
+      milisegundosMeciendose += segundos * MILISEGUNDOS_POR_SEGUNDO;
+      const vueltas = milisegundosMeciendose / vaiven.periodoEnMilisegundos;
       // Empieza en un extremo (coseno de 0 = 1), como un columpio que se suelta desde arriba.
       anguloEnGrados = vaiven.lado * AMPLITUD_EN_GRADOS * Math.cos(vueltas * VUELTA_COMPLETA_EN_RADIANES);
       juguete.colgar(anguloEnGrados);
@@ -43,17 +48,19 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
       juguete.encenderLuz(estaEnLaLuz);
       if (estaEnLaLuz && !estabaEnLaLuz) vaiven.alEntrarALaLuz?.();
       estabaEnLaLuz = estaEnLaLuz;
-      cuadroPedido = requestAnimationFrame(dibujarCuadro);
     }
 
     function detener(): void {
-      cancelAnimationFrame(cuadroPedido);
       finDelVaiven.abort();
       juguete.encenderLuz(false);
       terminar(anguloEnGrados);
     }
 
-    vaiven.zonaDeToque.addEventListener('pointerdown', detener, { signal: senal });
+    // Con el juego en pausa nadie lo está viendo mecerse: ese toque no es un lanzamiento.
+    const detenerSiNoEstaEnPausa = (): void => {
+      if (!marco.pausado) detener();
+    };
+    vaiven.zonaDeToque.addEventListener('pointerdown', detenerSiNoEstaEnPausa, { signal: senal });
     document.addEventListener(
       'keydown',
       (evento) => {
@@ -63,10 +70,10 @@ export function mecerHastaElToque(juguete: Juguete, vaiven: Vaiven): Promise<num
         // quitara la tecla con `preventDefault`), con teclado no se podría salir del balero.
         if (evento.target instanceof HTMLButtonElement) return;
         evento.preventDefault();
-        detener();
+        detenerSiNoEstaEnPausa();
       },
       { signal: senal },
     );
-    vaiven.senal.addEventListener('abort', detener, { once: true, signal: finDelVaiven.signal });
+    marco.senal.addEventListener('abort', detener, { once: true, signal: finDelVaiven.signal });
   });
 }

@@ -32,14 +32,14 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDon
 
   return {
     crujir() {
-      const ahora = performance.now();
+      const ahora = marco.milisegundosDeJuego();
       if (cuantos >= CRUJIDOS_MAXIMOS || ahora - momentoDelUltimoCrujido < RESPIRO_ENTRE_CRUJIDOS_EN_MILISEGUNDOS) return;
       if (!bolsa.romperUna()) return;
       cuantos += 1;
       momentoDelUltimoCrujido = ahora;
       momentoDelUltimoAviso = ahora;
       marco.sonarVariado('sfx_crujido');
-      void brinquito(bolsa.figura, marco.senal);
+      void brinquito(bolsa.figura, marco);
       hablarConDonArmando();
       if (cuantos === 1) {
         void marco.decirEnDosIdiomas('¡Cronch! Se cuarteó una. Más despacito.', 'crunchy!', { claveEs: 'vo_armando_se_cuarteo', claveEn: 'vo_bobby_crunchy' });
@@ -48,7 +48,7 @@ export function crearCrujidos(marco: Marco, bolsa: BolsaDeTostadas, hablarConDon
       }
     },
     avisar() {
-      const ahora = performance.now();
+      const ahora = marco.milisegundosDeJuego();
       if (ahora - momentoDelUltimoAviso < RESPIRO_ENTRE_AVISOS_EN_MILISEGUNDOS) return;
       momentoDelUltimoAviso = ahora;
       hablarConDonArmando(DURACION_DE_DESPACITO_EN_MILISEGUNDOS);

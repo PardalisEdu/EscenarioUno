@@ -16,7 +16,7 @@ import type { Marco } from './marco.ts';
 import { conMayusculaInicial } from './mayuscula-inicial.ts';
 import { numeroEnEspanol, numeroEnIngles } from './numeros.ts';
 import { crearPersonaje, type Personaje } from './personaje.ts';
-import { animar, crear, crearImagen, esperar } from './piezas.ts';
+import { animar, crear, crearImagen } from './piezas.ts';
 import { tonoDeLaRacha } from './sonidos.ts';
 import { volarDandoVueltas } from './vuelo.ts';
 
@@ -254,7 +254,7 @@ export async function cobrar(marco: Marco, porCobrar: PorCobrar): Promise<boolea
       if (vendedor !== undefined && porCobrar.vendedor !== undefined && !marco.senal.aborted) {
         await vendedor.hablarMientras(marco.decir('¡Gracias!', 'es', claveDeVoz(porCobrar.vendedor, 'gracias')));
       }
-      await esperar(PAUSA_AL_PAGAR_EN_MILISEGUNDOS, marco.senal);
+      await marco.esperar(PAUSA_AL_PAGAR_EN_MILISEGUNDOS);
       terminar(!marco.senal.aborted);
     }
   });

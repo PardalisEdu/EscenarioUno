@@ -6,6 +6,7 @@
 // desde el nudo del palito cuando la mano está en el centro.
 
 import { animarDurante } from '../comun/animar-durante.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 import { AMPLITUD_EN_GRADOS, POSICION_ENSARTADO, posicionAlColgar, TOLERANCIA_EN_GRADOS } from './juguete.ts';
 import type { Juguete, Punto } from './juguete.ts';
 import type { Timon } from './timon.ts';
@@ -97,7 +98,7 @@ export async function lanzar(
   timon: Timon,
   anguloEnGrados: number,
   ayuda: Ayuda,
-  senal: AbortSignal,
+  reloj: RelojDelJuego,
 ): Promise<FinDelLanzamiento> {
   const desde = posicionAlColgar(anguloEnGrados);
   const xDondeCae = dondeCae(anguloEnGrados, ayuda);
@@ -105,12 +106,12 @@ export async function lanzar(
   juguete.senalarDondeCae(xDondeCae);
   timon.empezar();
   let loMasQueMovioElPalito = 0;
-  let momentoAnterior = performance.now();
+  let avanceAnterior = 0;
 
-  await animarDurante(DURACION_DEL_LANZAMIENTO_EN_MILISEGUNDOS, senal, (avance) => {
-    const ahora = performance.now();
-    const segundos = (ahora - momentoAnterior) / MILISEGUNDOS_POR_SEGUNDO;
-    momentoAnterior = ahora;
+  await animarDurante(reloj, DURACION_DEL_LANZAMIENTO_EN_MILISEGUNDOS, (avance) => {
+    // Los segundos de juego de este cuadro salen de lo que avanzó el vuelo: así el palito también se queda en la pausa.
+    const segundos = ((avance - avanceAnterior) * DURACION_DEL_LANZAMIENTO_EN_MILISEGUNDOS) / MILISEGUNDOS_POR_SEGUNDO;
+    avanceAnterior = avance;
     timon.avanzar(segundos);
     juguete.moverMano(siguienteLugarDeLaMano(juguete, timon, segundos));
     loMasQueMovioElPalito = Math.max(loMasQueMovioElPalito, Math.abs(juguete.xDeLaMano()));
@@ -149,9 +150,9 @@ function siguienteLugarDeLaMano(juguete: Juguete, timon: Timon, segundos: number
 }
 
 /** El barrilito, que quedó arriba de la punta del palito, cae y se ensarta. */
-export async function caerAlPalito(juguete: Juguete, xDondeCayo: number, senal: AbortSignal): Promise<void> {
+export async function caerAlPalito(juguete: Juguete, xDondeCayo: number, reloj: RelojDelJuego): Promise<void> {
   const xDelPalito = juguete.xDeLaMano();
-  await volar(juguete, senal, {
+  await volar(juguete, reloj, {
     desde: { x: xDondeCayo, y: ALTURA_SOBRE_EL_PALITO },
     jalandoHacia: { x: xDelPalito, y: ALTURA_SOBRE_EL_PALITO },
     hasta: { x: xDelPalito, y: POSICION_ENSARTADO.y },
@@ -166,13 +167,13 @@ export async function caerAlPalito(juguete: Juguete, xDondeCayo: number, senal: 
  * El barrilito no cayó sobre el palito: sigue de largo dando una maroma y queda colgando en el extremo
  * de ese lado, mientras la mano regresa al centro. Devuelve de qué lado quedó (1 = derecha, -1 = izquierda).
  */
-export async function caerDeLado(juguete: Juguete, xDondeCayo: number, senal: AbortSignal): Promise<number> {
+export async function caerDeLado(juguete: Juguete, xDondeCayo: number, reloj: RelojDelJuego): Promise<number> {
   const xDeLaManoAlEmpezar = juguete.xDeLaMano();
   const lado = xDondeCayo < xDeLaManoAlEmpezar ? -1 : 1;
   const hasta = posicionAlColgar(lado * AMPLITUD_EN_GRADOS);
   await volar(
     juguete,
-    senal,
+    reloj,
     {
       desde: { x: xDondeCayo, y: ALTURA_SOBRE_EL_PALITO },
       jalandoHacia: { x: xDondeCayo + lado * 0.5, y: hasta.y + 1 },
@@ -188,9 +189,9 @@ export async function caerDeLado(juguete: Juguete, xDondeCayo: number, senal: Ab
 }
 
 /** Con el barrilito ya ensartado, la mano regresa al centro llevándoselo. */
-export async function regresarAlCentro(juguete: Juguete, senal: AbortSignal): Promise<void> {
+export async function regresarAlCentro(juguete: Juguete, reloj: RelojDelJuego): Promise<void> {
   const xAlEmpezar = juguete.xDeLaMano();
-  await animarDurante(DURACION_DEL_REGRESO_AL_CENTRO_EN_MILISEGUNDOS, senal, (avance) => {
+  await animarDurante(reloj, DURACION_DEL_REGRESO_AL_CENTRO_EN_MILISEGUNDOS, (avance) => {
     const x = mezclar(xAlEmpezar, 0, avance);
     juguete.moverMano(x);
     juguete.colocar({ x, y: POSICION_ENSARTADO.y }, 0);
@@ -198,8 +199,8 @@ export async function regresarAlCentro(juguete: Juguete, senal: AbortSignal): Pr
 }
 
 /** El barrilito se suelta del palito y queda colgando en el extremo del lado que se pida, listo para mecerse. */
-export async function soltarDelPalito(juguete: Juguete, lado: number, senal: AbortSignal): Promise<void> {
-  await volar(juguete, senal, {
+export async function soltarDelPalito(juguete: Juguete, lado: number, reloj: RelojDelJuego): Promise<void> {
+  await volar(juguete, reloj, {
     desde: POSICION_ENSARTADO,
     jalandoHacia: { x: lado * APERTURA_AL_SOLTARSE, y: ALTURA_AL_SOLTARSE },
     hasta: posicionAlColgar(lado * AMPLITUD_EN_GRADOS),
@@ -228,8 +229,8 @@ interface Vuelo {
 }
 
 /** `antesDeCadaCuadro` sirve para mover algo más al mismo tiempo (por ejemplo, la mano). */
-async function volar(juguete: Juguete, senal: AbortSignal, vuelo: Vuelo, antesDeCadaCuadro?: (avance: number) => void): Promise<void> {
-  await animarDurante(vuelo.duracionEnMilisegundos, senal, (avance) => {
+async function volar(juguete: Juguete, reloj: RelojDelJuego, vuelo: Vuelo, antesDeCadaCuadro?: (avance: number) => void): Promise<void> {
+  await animarDurante(reloj, vuelo.duracionEnMilisegundos, (avance) => {
     antesDeCadaCuadro?.(avance);
     const giro = mezclar(vuelo.giroInicialEnGrados, vuelo.giroFinalEnGrados, avance);
     // El seno va de 0 a 1 y de vuelta a 0: el barrilito se acerca a media curva y regresa a su plano al llegar.

@@ -152,9 +152,9 @@ async function llevarALaBolsaDelMandado(marco: Marco, puesto: Puesto, elegida: B
   await brincarHasta(
     elegida.bolsa.figura,
     { hasta, altura: ALTURA_DEL_BRINCO_A_LA_BOLSA, vueltas: 0, tamanoAlLlegar: 1, duracionEnMilisegundos: DURACION_DEL_BRINCO_A_LA_BOLSA_EN_MILISEGUNDOS },
-    marco.senal,
+    marco,
   );
-  void brinquito(puesto.bolsaDelMandado, marco.senal);
+  void brinquito(puesto.bolsaDelMandado, marco);
   marco.sonar('sfx_bien');
 }
 

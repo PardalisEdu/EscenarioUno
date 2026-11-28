@@ -1,9 +1,11 @@
 // Movimientos que se repiten en varios minijuegos con figuras de volumen: aparecer creciendo, brincar de un
 // lugar a otro, decir que no con un temblor, dar un brinquito de gusto. Cada uno es una promesa que termina
-// cuando el movimiento acabó (o antes, si el minijuego se cierra).
+// cuando el movimiento acabó (o antes, si el minijuego se cierra). Van con el reloj del juego (normalmente, el marco):
+// en pausa se quedan quietos.
 
 import type { Object3D, Vector3 } from 'three';
 import { animarDurante } from '../animar-durante.ts';
+import type { RelojDelJuego } from '../reloj.ts';
 
 const DURACION_AL_APARECER_EN_MILISEGUNDOS = 380;
 const DURACION_AL_IRSE_EN_MILISEGUNDOS = 300;
@@ -25,17 +27,17 @@ export function pideMenosMovimiento(): boolean {
 }
 
 /** La figura aparece creciendo desde nada hasta su tamaño, con un rebotito. */
-export function aparecer(figura: Object3D, senal: AbortSignal): Promise<void> {
+export function aparecer(figura: Object3D, reloj: RelojDelJuego): Promise<void> {
   const tamanoFinal = figura.scale.x;
-  return animarDurante(DURACION_AL_APARECER_EN_MILISEGUNDOS, senal, (avance) => {
+  return animarDurante(reloj, DURACION_AL_APARECER_EN_MILISEGUNDOS, (avance) => {
     figura.scale.setScalar(tamanoFinal * conRebote(avance));
   });
 }
 
 /** La figura se achica hasta desaparecer y se quita de la escena. */
-export async function irse(figura: Object3D, senal: AbortSignal): Promise<void> {
+export async function irse(figura: Object3D, reloj: RelojDelJuego): Promise<void> {
   const tamanoInicial = figura.scale.x;
-  await animarDurante(DURACION_AL_IRSE_EN_MILISEGUNDOS, senal, (avance) => {
+  await animarDurante(reloj, DURACION_AL_IRSE_EN_MILISEGUNDOS, (avance) => {
     // Nunca llega a cero exacto: una figura de tamaño cero le da problemas a las cuentas de la tarjeta de video.
     figura.scale.setScalar(Math.max(0.001, tamanoInicial * (1 - avance)));
   });
@@ -43,18 +45,18 @@ export async function irse(figura: Object3D, senal: AbortSignal): Promise<void> 
 }
 
 /** La figura gira a un lado y al otro, como quien dice que no con la cabeza, y queda como estaba. */
-export function decirQueNo(figura: Object3D, senal: AbortSignal): Promise<void> {
+export function decirQueNo(figura: Object3D, reloj: RelojDelJuego): Promise<void> {
   const giroInicial = figura.rotation.y;
-  return animarDurante(DURACION_DEL_TEMBLOR_EN_MILISEGUNDOS, senal, (avance) => {
+  return animarDurante(reloj, DURACION_DEL_TEMBLOR_EN_MILISEGUNDOS, (avance) => {
     // Va y viene dos veces, cada vez con menos fuerza.
     figura.rotation.y = giroInicial + GIRO_DEL_TEMBLOR * Math.sin(avance * 4 * Math.PI) * (1 - avance);
   });
 }
 
 /** Un brinquito de gusto: la figura crece tantito y regresa a su tamaño. */
-export function brinquito(figura: Object3D, senal: AbortSignal): Promise<void> {
+export function brinquito(figura: Object3D, reloj: RelojDelJuego): Promise<void> {
   const tamano = figura.scale.x;
-  return animarDurante(DURACION_DEL_BRINQUITO_EN_MILISEGUNDOS, senal, (avance) => {
+  return animarDurante(reloj, DURACION_DEL_BRINQUITO_EN_MILISEGUNDOS, (avance) => {
     figura.scale.setScalar(tamano * (1 + CRECIDA_DEL_BRINQUITO * Math.sin(avance * Math.PI)));
   });
 }
@@ -73,11 +75,11 @@ export interface Brinco {
 }
 
 /** La figura brinca desde donde está hasta otro lugar, por un arco, dando vueltas. */
-export function brincarHasta(figura: Object3D, brinco: Brinco, senal: AbortSignal): Promise<void> {
+export function brincarHasta(figura: Object3D, brinco: Brinco, reloj: RelojDelJuego): Promise<void> {
   const desde = figura.position.clone();
   const tamanoInicial = figura.scale.x;
   const giroInicial = figura.rotation.x;
-  return animarDurante(brinco.duracionEnMilisegundos, senal, (avance) => {
+  return animarDurante(reloj, brinco.duracionEnMilisegundos, (avance) => {
     figura.position.lerpVectors(desde, brinco.hasta, avance);
     // `avance * (1 - avance)` vale 0 al salir y al llegar, y lo más a la mitad: eso dibuja el arco.
     figura.position.y += brinco.altura * 4 * avance * (1 - avance);

@@ -23,8 +23,8 @@ export interface Mesa {
   readonly palabrasVistas: string[];
   /** Cuenta las voces que empiezan: si cambió mientras se esperaba, otra carta ya tomó la palabra. */
   turnoDeVoz: number;
-  /** El aviso que hará brincar una carta boca abajo, si hay uno pendiente. */
-  invitacion: ReturnType<typeof setTimeout> | undefined;
+  /** Apaga la espera que hará brincar una carta boca abajo, si hay una pendiente. Cuenta tiempo de juego: en pausa no corre. */
+  invitacion: AbortController | undefined;
   /**
    * Hay una carta en el suspenso del «veo, veo». Mientras tanto las otras no se voltean: si se pudiera, la
    * primera se voltearía callada, sin que nadie oyera su fortuna ni su palabra en inglés.
@@ -36,7 +36,7 @@ export interface Mesa {
 
 /** Deja de esperar para invitar (alguien tocó algo, o ya se va a seguir). */
 export function cancelarLaInvitacion(mesa: Mesa): void {
-  clearTimeout(mesa.invitacion);
+  mesa.invitacion?.abort();
   mesa.invitacion = undefined;
 }
 
@@ -44,13 +44,16 @@ export function cancelarLaInvitacion(mesa: Mesa): void {
 export function programarLaInvitacion(mesa: Mesa): void {
   cancelarLaInvitacion(mesa);
   if (mesa.marco.senal.aborted || mesa.seTermino) return;
-  mesa.invitacion = setTimeout(() => {
+  const invitacion = new AbortController();
+  mesa.invitacion = invitacion;
+  void mesa.marco.esperar(TIEMPO_PARA_INVITAR_EN_MILISEGUNDOS, invitacion.signal).then(() => {
+    if (invitacion.signal.aborted || mesa.marco.senal.aborted) return;
     const bocaAbajo = mesa.cartas.filter((carta) => !carta.classList.contains(CLASE_DE_LA_CARTA_VOLTEADA));
     const elegida = bocaAbajo[Math.floor(mesa.marco.contexto.azar() * bocaAbajo.length)];
     if (elegida === undefined) return;
     animar(elegida, 'cartas-carta-invita');
     programarLaInvitacion(mesa);
-  }, TIEMPO_PARA_INVITAR_EN_MILISEGUNDOS);
+  });
 }
 
 /** Ya se oyó una fortuna completa: aparece la palomita para seguir. */

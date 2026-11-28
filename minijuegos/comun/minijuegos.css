@@ -51,6 +51,14 @@
    Cada minijuego multiplica por esto el alto de su vendedor (y les hace lugar a los dos sin encimarlos). */
 .mj { --mj-primo-junto-al-vendedor: 0.95; }
 
+/* Con el juego en pausa (marco.ts) se congelan también las animaciones de CSS: nada se mueve mientras nadie lo ve. */
+.mj-en-pausa,
+.mj-en-pausa *,
+.mj-en-pausa *::before,
+.mj-en-pausa *::after {
+  animation-play-state: paused !important;
+}
+
 /* --- La franja de arriba: qué hay que hacer, con dibujos --- */
 .mj-franja { display: flex; justify-content: center; padding: 12px 96px 0; min-height: 76px; }
 .mj-franja-dibujos {

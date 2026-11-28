@@ -10,6 +10,7 @@
 
 import type { Group, Mesh, Object3D } from 'three';
 import { animarDurante } from '../comun/animar-durante.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 import { centrar, sombraDePiso } from '../comun/escena3d/piezas3d.ts';
 import { crearChile } from '../comun/modelos/chile.ts';
 import { crearFlor } from '../comun/modelos/flor.ts';
@@ -209,8 +210,8 @@ export function moverCosa(cielo: Cielo, cosa: CosaQueCae, segundos: number): voi
   dibujarCosa(cielo, cosa);
 }
 
-/** Quita una cosa con un movimiento corto. `senal` se dispara si el minijuego se cierra antes de que termine. */
-export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal: AbortSignal): Promise<void> {
+/** Quita una cosa con un movimiento corto, en tiempo de juego (`reloj`, normalmente el marco). */
+export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, reloj: RelojDelJuego): Promise<void> {
   cosa.elemento.remove();
   cosa.sombra.removeFromParent();
   const { figura } = cosa;
@@ -219,7 +220,7 @@ export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal
   const giro = figura.rotation.z;
 
   if (despedida === 'atrapada') {
-    await animarDurante(DURACION_AL_SER_ATRAPADA_EN_MILISEGUNDOS, senal, (avance) => {
+    await animarDurante(reloj, DURACION_AL_SER_ATRAPADA_EN_MILISEGUNDOS, (avance) => {
       // Se hunde en la canasta haciéndose chiquita.
       figura.position.y = desde.y - 0.5 * avance;
       figura.scale.setScalar(tamano * (1 - 0.7 * avance));
@@ -227,7 +228,7 @@ export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal
   } else if (despedida === 'rebota') {
     // Brinca hacia el centro del cielo: hacia la orilla, el cielo la recortaría a medio brinco.
     const haciaElCentro = cosa.x > 0.5 ? -1 : 1;
-    await animarDurante(DURACION_DEL_REBOTE_EN_MILISEGUNDOS, senal, (avance) => {
+    await animarDurante(reloj, DURACION_DEL_REBOTE_EN_MILISEGUNDOS, (avance) => {
       // Sale brincando de lado por un arco, dando vueltas, y se achica hasta desaparecer.
       figura.position.x = desde.x + haciaElCentro * AVANCE_DEL_REBOTE * avance;
       figura.position.y = desde.y + ALTURA_DEL_REBOTE * 4 * avance * (1 - avance);
@@ -235,14 +236,14 @@ export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal
       figura.scale.setScalar(tamano * (1 - 0.8 * avance * avance));
     });
   } else if (despedida === 'puf') {
-    await animarDurante(DURACION_DEL_PUF_EN_MILISEGUNDOS, senal, (avance) => {
+    await animarDurante(reloj, DURACION_DEL_PUF_EN_MILISEGUNDOS, (avance) => {
       // Se infla y se desinfla hasta nada mientras sube tantito: el seno da la inflada a medio camino.
       const inflada = 1 + INFLADA_DEL_PUF * Math.sin(avance * Math.PI);
       figura.scale.setScalar(tamano * inflada * (1 - avance));
       figura.position.y = desde.y + SUBIDA_DEL_PUF * avance;
     });
   } else {
-    await animarDurante(DURACION_AL_IRSE_EN_MILISEGUNDOS, senal, (avance) => aplastarseEnElPiso(figura, desde.y, tamano, avance));
+    await animarDurante(reloj, DURACION_AL_IRSE_EN_MILISEGUNDOS, (avance) => aplastarseEnElPiso(figura, desde.y, tamano, avance));
   }
   figura.removeFromParent();
 }

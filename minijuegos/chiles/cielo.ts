@@ -8,6 +8,7 @@
 import { Vector3 } from 'three';
 import { crearEscena3D } from '../comun/escena3d/escena.ts';
 import type { Escena3D } from '../comun/escena3d/escena.ts';
+import type { RelojDelJuego } from '../comun/reloj.ts';
 
 /**
  * El cielo siempre mide esto de alto en unidades del mundo, sea cual sea la pantalla; el ancho cambia con ella.
@@ -30,8 +31,8 @@ export interface Cielo {
   ancho(): number;
 }
 
-export function crearCielo(elemento: HTMLElement, senal: AbortSignal): Cielo {
-  const escena3d = crearEscena3D(elemento, ENCUADRE, senal);
+export function crearCielo(elemento: HTMLElement, reloj: RelojDelJuego): Cielo {
+  const escena3d = crearEscena3D(elemento, ENCUADRE, reloj);
   return {
     elemento,
     escena3d,

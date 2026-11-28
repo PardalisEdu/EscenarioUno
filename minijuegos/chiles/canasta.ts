@@ -97,7 +97,7 @@ export function crearCanasta(marco: Marco, cielo: Cielo, senalDeLaFase: AbortSig
   document.addEventListener('keyup', (evento) => alCambiarUnaTecla(evento, false), { signal: senalDeLaFase });
 
   const brincar = (): Promise<void> =>
-    animarDurante(DURACION_DEL_BRINCO_EN_MILISEGUNDOS, marco.senal, (avance) => {
+    animarDurante(marco, DURACION_DEL_BRINCO_EN_MILISEGUNDOS, (avance) => {
       // Se aplasta y se recupera: el seno va de 0 a 1 y de vuelta a 0.
       const aplaston = APLASTON_DEL_BRINCO * Math.sin(avance * Math.PI);
       figura.scale.set(TAMANO_DE_LA_CANASTA * (1 + aplaston), TAMANO_DE_LA_CANASTA * (1 - aplaston), TAMANO_DE_LA_CANASTA);
@@ -117,7 +117,7 @@ export function crearCanasta(marco: Marco, cielo: Cielo, senalDeLaFase: AbortSig
     brincar,
     async saltar() {
       const piso = cielo.lugar(centro, ALTURA_DE_LA_BASE).y;
-      await animarDurante(DURACION_DEL_SALTO_EN_MILISEGUNDOS, marco.senal, (avance) => {
+      await animarDurante(marco, DURACION_DEL_SALTO_EN_MILISEGUNDOS, (avance) => {
         // Una parábola: `avance * (1 - avance)` vale 0 al despegar y al caer, y lo más a la mitad.
         figura.position.y = piso + ALTURA_DEL_SALTO * 4 * avance * (1 - avance);
       });

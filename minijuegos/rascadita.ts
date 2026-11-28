@@ -19,7 +19,7 @@ import type { Minijuego } from '../motor.ts';
 import { cobrar } from './comun/cobro.ts';
 import { abrirMarco } from './comun/marco.ts';
 import type { Marco } from './comun/marco.ts';
-import { animar, esperar, leerNumero } from './comun/piezas.ts';
+import { animar, leerNumero } from './comun/piezas.ts';
 import { armarPremio, mostrarResultado } from './comun/resultado.ts';
 import { lanzarConfeti } from './rascadita/confeti.ts';
 import { DIBUJO_DEL_GLOBO_INFLADO, inflarElGlobo } from './rascadita/globo.ts';
@@ -134,7 +134,7 @@ async function decirElPremio(marco: Marco, pantalla: PantallaDelBoleto, premio: 
   };
   await Promise.all([
     decirConBobby(marco, pantalla.tlacua, pantalla.bobby, frase),
-    esperar(TIEMPO_MINIMO_DEL_PREMIO_EN_MILISEGUNDOS, marco.senal),
+    marco.esperar(TIEMPO_MINIMO_DEL_PREMIO_EN_MILISEGUNDOS),
   ]);
 }
 
@@ -144,7 +144,7 @@ async function celebrarElPremioMayor(marco: Marco, pantalla: PantallaDelBoleto):
   pantalla.filaDelPremio.classList.add('rascadita-fila-mayor-festeja');
   animar(pantalla.tlacua.elemento, 'rascadita-tlacua-festeja-mucho');
   lanzarConfeti(marco, pantalla.escena, PAPELITOS_DEL_PREMIO_MAYOR);
-  await esperar(PAUSA_ENTRE_LLUVIAS_DEL_PREMIO_MAYOR_EN_MILISEGUNDOS, marco.senal);
+  await marco.esperar(PAUSA_ENTRE_LLUVIAS_DEL_PREMIO_MAYOR_EN_MILISEGUNDOS);
   if (marco.senal.aborted) return;
   lanzarConfeti(marco, pantalla.escena, PAPELITOS_DEL_PREMIO_MAYOR);
 }

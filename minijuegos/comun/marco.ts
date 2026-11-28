@@ -5,9 +5,13 @@
 // - Nada requiere leer: cada indicación se dice en voz alta y se acompaña con dibujos. Tocar la franja de los
 //   dibujos la repite, para quien no la oyó o se distrajo.
 // - Nunca castigar: salir con la X no es perder; el nivel responde con un diálogo amable.
+//
+// También da el reloj del juego (`enCadaCuadro`, `esperar`, `milisegundosDeJuego`): todo lo que se mueve o cuenta
+// el tiempo solo pasa por aquí, para que se quede quieto mientras el juego está en pausa.
 
 import type { ContextoDeMinijuego, ResultadoDeMinijuego } from '../../motor.ts';
 import { animar, crear, crearImagen } from './piezas.ts';
+import { esperarEnElJuego } from './reloj.ts';
 import { type OpcionesDeSonido, tonoAlAzar } from './sonidos.ts';
 
 /** Los colores de fondo disponibles; cada puesto usa el suyo. */
@@ -59,7 +63,28 @@ export interface Marco {
   sonarVariado(clave: string, opciones?: OpcionesDeSonido): void;
   /** Termina el minijuego con un resultado. Solo cuenta la primera vez que se llama. */
   terminar(resultado: ResultadoDeMinijuego): void;
+  /**
+   * `true` mientras el juego está en pausa (el teléfono de pie, la página oculta). Lo que se mueve con
+   * `enCadaCuadro` o espera con `esperar` ya se queda quieto; esto es para lo demás, como un toque que no debe contar.
+   */
+  readonly pausado: boolean;
+  /** Llama a `funcion` cada vez que el juego se pausa (`true`) o se reanuda (`false`), hasta `senal` o el cierre. */
+  alPausarOReanudar(funcion: (pausado: boolean) => void, senal?: AbortSignal): () => void;
+  /**
+   * Llama a `funcion` en cada cuadro con los segundos de juego desde el anterior: no avanza en pausa.
+   * Es lo que se usa en vez de `requestAnimationFrame` para todo lo que se mueve solo. Deja de llamarla al llamar
+   * a la función que devuelve, al dispararse `senal` o al cerrarse el minijuego.
+   */
+  enCadaCuadro(funcion: (segundos: number) => void, senal?: AbortSignal): () => void;
+  /** Una pausa en tiempo de juego: los ratos en pausa no cuentan. Termina antes si se dispara `senal` o se cierra el minijuego. */
+  esperar(milisegundos: number, senal?: AbortSignal): Promise<void>;
+  /** Cuántos milisegundos de juego han pasado desde que se abrió el minijuego. Es el `performance.now()` del juego. */
+  milisegundosDeJuego(): number;
 }
+
+const MILISEGUNDOS_POR_SEGUNDO = 1000;
+/** La clase que lleva el minijuego mientras el juego está en pausa (minijuegos.css). */
+const CLASE_EN_PAUSA = 'mj-en-pausa';
 
 /** Las claves de las voces grabadas se escriben `vo_<quien>_<algo>`: de ahí se sabe quién habla. */
 const PATRON_DE_LA_CLAVE_DE_VOZ = /^vo_([a-z]+)_/;
@@ -132,6 +157,14 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
   // Si el motor cierra el minijuego (por ejemplo, al destruir el juego), se termina sin premio.
   contexto.senal.addEventListener('abort', () => terminar({ exito: false }), { once: true });
 
+  // En pausa también se detienen las animaciones de CSS (minijuegos.css): así lo que brinca, cae o se mece con CSS
+  // espera igual que lo que se mueve con el reloj del juego.
+  const marcarLaPausa = (pausado: boolean): void => {
+    elemento.classList.toggle(CLASE_EN_PAUSA, pausado);
+  };
+  marcarLaPausa(contexto.pausado);
+  contexto.alPausarOReanudar(marcarLaPausa);
+
   // Cada frase toma un turno: sirve para saber si alguien más habló mientras se esperaba el final de una voz.
   let turnoDeVoz = 0;
   const decir = async (texto: string, idioma: 'es' | 'en' = 'es', clave?: string): Promise<void> => {
@@ -155,6 +188,13 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
     },
     { signal: contexto.senal },
   );
+
+  // El reloj propio del marco se pide antes que cualquier otro cuadro: así, en cada cuadro, quien pregunta la hora
+  // ya ve la de ese cuadro.
+  let milisegundosDeJuego = 0;
+  contexto.enCadaCuadro((segundos) => {
+    milisegundosDeJuego += segundos * MILISEGUNDOS_POR_SEGUNDO;
+  });
 
   const marco: Marco = {
     contexto,
@@ -190,6 +230,13 @@ export function abrirMarco(contexto: ContextoDeMinijuego, tema: Tema): { marco: 
       contexto.audio.tocar(clave, { ...opciones, tono });
     },
     terminar,
+    get pausado() {
+      return contexto.pausado;
+    },
+    alPausarOReanudar: (funcion, senal) => contexto.alPausarOReanudar(funcion, senal),
+    enCadaCuadro: (funcion, senal) => contexto.enCadaCuadro(funcion, senal),
+    esperar: (milisegundos, senal) => esperarEnElJuego(contexto, milisegundos, senal),
+    milisegundosDeJuego: () => milisegundosDeJuego,
   };
   return { marco, resultado };
 }

@@ -7,7 +7,7 @@
 // queda atorado sin entender qué hacer.
 
 import type { Marco } from '../comun/marco.ts';
-import { crear, esperar } from '../comun/piezas.ts';
+import { crear } from '../comun/piezas.ts';
 import type { PantallaDelBoleto } from './pantalla.ts';
 import type { Premio } from './premios.ts';
 
@@ -59,7 +59,7 @@ async function esperarUnSoplido(marco: Marco, boton: HTMLButtonElement, antesDeC
     boton.addEventListener('click', () => cumplir(true), { once: true, signal: senal });
   });
   const seTardo = antesDeContar
-    .then(() => esperar(TIEMPO_PARA_INFLARSE_SOLO_EN_MILISEGUNDOS, senal))
+    .then(() => marco.esperar(TIEMPO_PARA_INFLARSE_SOLO_EN_MILISEGUNDOS, senal))
     .then(() => false);
   const loTocaron = await Promise.race([toque, seTardo]);
   soplido.abort();

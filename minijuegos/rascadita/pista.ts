@@ -2,7 +2,7 @@
 // para que se entienda sin palabras qué hay que hacer. Se va en cuanto alguien empieza a rascar.
 //
 // Si pasan unos segundos sin rascar, la moneda regresa y Don Tlacua anima: «¡Ráscale, ráscale!».
-// Nunca apura ni regaña: solo recuerda, y se puede tardar lo que quiera.
+// Nunca apura ni regaña: solo recuerda, y se puede tardar lo que quiera. Los segundos son de juego: en pausa no cuentan.
 
 import type { Marco } from '../comun/marco.ts';
 import type { Personaje } from '../comun/personaje.ts';
@@ -24,7 +24,8 @@ export interface Pista {
 export function ponerLaPista(marco: Marco, ventana: HTMLElement, tlacua: Personaje): Pista {
   // `pointer-events: none` (rascadita.css): la moneda nunca estorba al dedo que rasca.
   const moneda = crearImagen(marco.contexto, 'item_moneda5', 'rascadita-pista', ventana);
-  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  /** Apaga la cuenta que está corriendo: cada rascón la vuelve a empezar. */
+  let cuenta = new AbortController();
   let quitada = false;
 
   const recordar = (): void => {
@@ -34,10 +35,13 @@ export function ponerLaPista(marco: Marco, ventana: HTMLElement, tlacua: Persona
     programar();
   };
   const programar = (): void => {
-    clearTimeout(temporizador);
-    temporizador = setTimeout(recordar, TIEMPO_SIN_RASCAR_PARA_RECORDAR_EN_MILISEGUNDOS);
+    cuenta.abort();
+    cuenta = new AbortController();
+    const estaCuenta = cuenta.signal;
+    void marco.esperar(TIEMPO_SIN_RASCAR_PARA_RECORDAR_EN_MILISEGUNDOS, estaCuenta).then(() => {
+      if (!estaCuenta.aborted) recordar();
+    });
   };
-  marco.senal.addEventListener('abort', () => clearTimeout(temporizador), { once: true });
   programar();
 
   return {
@@ -48,7 +52,7 @@ export function ponerLaPista(marco: Marco, ventana: HTMLElement, tlacua: Persona
     },
     quitar() {
       quitada = true;
-      clearTimeout(temporizador);
+      cuenta.abort();
       moneda.remove();
     },
   };
