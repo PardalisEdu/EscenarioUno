@@ -127,7 +127,8 @@ export async function jugarFaseDelCambio(marco: Marco, { puesto, voz, cuenta }: 
   const totalDicho = conMayusculaInicial(numeroEnEspanol(cambio));
   void voz.decirEnDosIdiomas(`${totalDicho} pesos de cambio. ¡Completo!`, `${numeroEnIngles(cambio)}!`, {
     claveEs: `vo_pardi_cambio_completo_${cambio}`,
-    claveEn: `vo_bobby_${numeroEnIngles(cambio)}`,
+    // Como en el cobro: «twenty-five» → `vo_bobby_twenty_five`, para que la misma palabra tenga una sola clave.
+    claveEn: `vo_bobby_${numeroEnIngles(cambio).replace(/[^a-z]+/g, '_')}`,
   });
   await esperar(PAUSA_AL_COMPLETAR_EL_CAMBIO_EN_MILISEGUNDOS, marco.senal);
   return notoQueFaltaba;
