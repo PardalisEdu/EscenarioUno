@@ -87,6 +87,9 @@ la hermanita y los tíos de USA.
 
 1. Mamá llega con la olla: «¡Ya está el pozole! ¡Vengan todos a la mesa!», y se hace a un lado para que pasen los
    primos.
+   Los primos se quedan frente a la mesa, Bobby a la izquierda y Pardi junto a mamá. La cámara los ve desde
+   arriba para que sus cabezas queden debajo de las caras de la familia sentada: así los primos no tapan a nadie,
+   y en ninguna pantalla (ancha, de teléfono acostado o 4:3) se asoma lo que hay fuera del comedor.
 2. Bobby: *Pozole! Yummy!* Pardi: «¡Y nosotros trajimos todo del mercado!». Mamá: «¡Bien hecho, mis niños! ¡Sin
    ustedes no hay pozole!».
 3. Lo que pasó en el mercado se recuerda (son las variables compartidas `estrellas`, `flor`, `premio` y `cancion`):
@@ -108,11 +111,11 @@ la hermanita y los tíos de USA.
      | `globo` | «¡Y en la rascadita me gané un globo! ¡Lo inflé yo solito!» | *Balloon!* | «¡Qué fuerte soplas, mijo!» |
    - Si oyeron la canción de don Xolo: «¡Y don Xolo nos cantó una canción!», y Bobby: *Music!*
 4. Bobby: *I love my family!* Pardi: «Bobby no me trajo regalo... ¡pero me enseñó un montón de palabras!». Bobby:
-   *Cousins!* y, a mamá, *Thank you, Aunt!*
-5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!*
-6. **La foto de la familia.** Mamá: «¡Antes de comer, una foto de la familia! ¡Todos juntos!». Pardi, Bobby y
-   mamá se juntan frente a la mesa (puntos `foto_pardi`, `foto_bobby`, `foto_mama`) y la cámara los encuadra con
-   toda la familia detrás (`plano_foto`). Bobby: *Smile!* (¡Sonrían!); Pardi, ya sonriendo: «¡Todos digan...
+   *Cousins!* y, a mamá, *Thank you, Auntie!*
+5. Todos van a su lugar, con confeti: mamá «¡Provecho, familia!», Pardi «¡Provechooo!», Bobby *Yummy!* (¡Qué rico!)
+6. **La foto de la familia.** Antes de que empiecen a comer, mamá los detiene: «¡Esperen tantito! ¡Primero una foto
+   de la familia! ¡Todos juntos!». Pardi, Bobby y mamá se juntan frente a la mesa (puntos `foto_pardi`,
+   `foto_bobby`, `foto_mama`) y la cámara los encuadra con toda la familia detrás (`plano_foto`). Bobby: *Smile!* (¡Sonrían!); Pardi, ya sonriendo: «¡Todos digan...
    pozoleee!». Destello de cámara con su obturador (`sfx_camara`), un momento quietos y se oscurece.
 
 Termina con la pantalla del final: la foto de la familia, las estrellas ganadas y las palabras aprendidas.
