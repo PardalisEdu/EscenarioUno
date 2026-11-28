@@ -38,7 +38,7 @@ Todos son animales, la mayoría de México, dibujados con el estilo del logo de 
 6. Bobby se acerca y mamá enseña **la lista con dibujos**, los mismos ocho de la lista del mercado y en el mismo
    orden: lechuga, rábanos, cebolla, orégano, limón, tostadas, maíz y chiles. Pardi: «¡Uy! ¡Son un montononón de
    cosas!».
-7. Mamá les da el dinero (suena una moneda): «Aquí tienen cien pesos. ¡Alcanza para todo!». Los dos sonríen.
+7. Mamá les enseña el billete de cien pesos (suena una moneda): «Aquí tienen cien pesos. ¡Alcanza para todo!». Los dos sonríen.
 8. *Let's go!* — «Bueno... ¡vamos!». Los primos salen por la puerta mientras mamá les dice «¡Con cuidado, mijos!
    ¡Los quiero!», y la pantalla se oscurece cuando ya llegaron a la puerta.
 
