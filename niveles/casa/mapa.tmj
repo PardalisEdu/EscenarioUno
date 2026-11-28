@@ -284,6 +284,11 @@
        "name": "mira",
        "type": "string",
        "value": "izquierda"
+      },
+      {
+       "name": "anima",
+       "type": "string",
+       "value": "pardi_tele"
       }
      ]
     }

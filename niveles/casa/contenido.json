@@ -3,13 +3,14 @@
     "id": "casa",
     "titulo": "La casa de Pardi",
     "personajes": {
-      "pardi": { "idioma": "es", "sprite": "spr_pardi" },
-      "mama": { "idioma": "es", "sprite": "spr_mama" },
-      "bobby": { "idioma": "en", "sprite": "spr_bobby" }
+      "pardi": { "idioma": "es", "sprite": "spr_pardi", "voz": { "tono": 1.35, "velocidad": 1 } },
+      "mama": { "idioma": "es", "sprite": "spr_mama", "voz": { "tono": 1.05, "velocidad": 0.95 } },
+      "bobby": { "idioma": "en", "sprite": "spr_bobby", "voz": { "tono": 1.25, "velocidad": 0.92 } }
     }
   },
   "mundo": {
     "camara": { "distancia": 10, "altura": 3.6, "giro": 0 },
+    "franjas": "delgadas",
     "planos": {
       "plano_tele": { "mira": "frente_tele", "distancia": 6, "altura": 2.4, "giro": 14 },
       "plano_sala": { "mira": "centro_sala", "distancia": 9.5, "altura": 3.4, "giro": 0 },
@@ -26,7 +27,6 @@
       "inicia": "alEntrar",
       "pasos": [
         { "camara": "plano_tele" },
-        { "anima": "pardi", "con": "pardi_tele", "repite": true },
         { "juntos": [{ "fundido": "abrir", "duracion": 1.2 }, { "sonido": "sfx_caricatura" }] },
         { "espera": 1.5 },
         { "dice": "pardi", "texto": "¡Ja, ja, ja! ¡Ya empezaron mis caricaturas!", "audio": "vo_pardi_caricaturas" },
