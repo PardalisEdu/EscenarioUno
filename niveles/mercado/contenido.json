@@ -247,7 +247,6 @@
             {
               "dice": "bobby",
               "texto": "Lettuce?",
-              "trad": "¿Lechuga?",
               "en": "lettuce",
               "es": "lechuga",
               "audio": "vo_bobby_lettuce",
@@ -328,7 +327,6 @@
             {
               "dice": "bobby",
               "texto": "Crunchy!",
-              "trad": "¡Crujientes!",
               "en": "crunchy",
               "es": "crujiente",
               "audio": "vo_bobby_crunchy",
@@ -396,7 +394,6 @@
             {
               "dice": "bobby",
               "texto": "Corn!",
-              "trad": "¡Maíz!",
               "en": "corn",
               "es": "maíz",
               "audio": "vo_bobby_corn",
@@ -417,7 +414,6 @@
             {
               "dice": "bobby",
               "texto": "Five!",
-              "trad": "¡Cinco!",
               "en": "five",
               "es": "cinco",
               "audio": "vo_bobby_five",
@@ -492,7 +488,6 @@
             {
               "dice": "bobby",
               "texto": "Hot?",
-              "trad": "¿Pican?",
               "en": "hot",
               "es": "picante",
               "audio": "vo_bobby_hot",
@@ -936,7 +931,6 @@
             {
               "dice": "bobby",
               "texto": "A ball!",
-              "trad": "¡Una pelota!",
               "en": "ball",
               "es": "pelota",
               "audio": "vo_bobby_ball",
@@ -961,7 +955,6 @@
             {
               "dice": "bobby",
               "texto": "Bubbles!",
-              "trad": "¡Burbujas!",
               "en": "bubbles",
               "es": "burbujas",
               "audio": "vo_bobby_bubbles",
@@ -986,7 +979,6 @@
             {
               "dice": "bobby",
               "texto": "Birds!",
-              "trad": "¡Pájaros!",
               "en": "birds",
               "es": "pájaros",
               "audio": "vo_bobby_birds",
@@ -1011,7 +1003,6 @@
             {
               "dice": "bobby",
               "texto": "Water!",
-              "trad": "¡Agua!",
               "en": "water",
               "es": "agua",
               "audio": "vo_bobby_water_fuente",
@@ -1115,7 +1106,6 @@
         {
           "dice": "bobby",
           "texto": "Wow! The market!",
-          "trad": "¡Guau! ¡El mercado!",
           "en": "market",
           "es": "mercado",
           "audio": "vo_bobby_market",
