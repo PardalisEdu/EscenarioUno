@@ -284,7 +284,11 @@
   .mj-monedero { padding: 12px 12px; gap: 8px; min-height: 0; }
 }
 
-/* Pantallas bajitas: Pardi se asoma un poco menos, para no salirse por arriba. */
+/* Pantallas bajitas: Pardi se asoma un poco menos, para no salirse por arriba, y la tarjeta se aprieta para
+   caber completa (con su sombra) en un teléfono acostado. */
 @media (max-height: 520px) {
   .mj-tarjeta-pardi { width: 68px; height: 68px; top: -16px; left: -26px; }
+  .mj-tarjeta { padding: 14px 32px 16px; gap: 8px; }
+  .mj-tarjeta .mj-boton-grande { width: 84px; height: 84px; }
+  .mj-tarjeta-premio .mj-cosas-una .mj-cosa { width: min(220px, 30vh); height: min(220px, 30vh); }
 }
