@@ -29,7 +29,7 @@ const ROTAS_DE_CADA_BOLSA = [0, 1, 2, 2, 3, 4];
 const ALTURA_DEL_PALO = 4.45;
 const X_DE_LAS_BOLSAS_COLGADAS = [-2.35, -1.1, 0.15];
 /** El aro de una bolsa colgada queda tantito abajo del palo, apretado por la pinza. */
-const ALTURA_DE_LOS_AROS_COLGADOS = ALTURA_DEL_PALO - 0.18;
+export const ALTURA_DE_LOS_AROS_COLGADOS = ALTURA_DEL_PALO - 0.18;
 const X_DEL_HUACAL = 4.6;
 const ANCHO_DEL_HUACAL = 2.75;
 const ALTO_DEL_HUACAL = 0.45;
@@ -49,6 +49,13 @@ const RAPIDEZ_DEL_VAIVEN_EN_REPOSO = 1.3;
 /** Cómo se mece una bolsa colgada al empujarla: qué tan fuerte la regresa al centro y qué tan pronto se calma. */
 export const GRAVEDAD = 9.8;
 const AMORTIGUAMIENTO_POR_SEGUNDO = 1.6;
+/**
+ * Lo más que se mece una bolsa colgada por un empujón, en radianes (unos 17°). Las tres cuelgan a la misma
+ * profundidad: si se mecieran más, se atravesarían una a la otra. Al llegar a la orilla rebota suavecito.
+ */
+const COLUMPIO_MAXIMO_DE_LAS_COLGADAS = 0.3;
+/** Qué parte de su rapidez conserva una bolsa al rebotar en la orilla de su columpio (y se regresa). */
+const REBOTE_EN_LA_ORILLA_DEL_COLUMPIO = 0.3;
 
 /** Lo que dura la boca de Don Armando moviéndose si no se pide otra cosa: más o menos una frase corta. */
 const DURACION_DE_UNA_FRASE_EN_MILISEGUNDOS = 1500;
@@ -167,10 +174,21 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
       const aceleracion = -(GRAVEDAD / largoDelPendulo) * Math.sin(enElPuesto.angulo) - AMORTIGUAMIENTO_POR_SEGUNDO * enElPuesto.velocidadAngular;
       enElPuesto.velocidadAngular += aceleracion * paso;
       enElPuesto.angulo += enElPuesto.velocidadAngular * paso;
+      detenerEnLaOrilla(enElPuesto, COLUMPIO_MAXIMO_DE_LAS_COLGADAS);
       const vaiven = conVaiven ? VAIVEN_EN_REPOSO * Math.sin(momento.segundos * RAPIDEZ_DEL_VAIVEN_EN_REPOSO + indice * 2) : 0;
       enElPuesto.bolsa.figura.rotation.z = enElPuesto.angulo + vaiven;
     });
   });
+}
+
+/**
+ * Si una bolsa se columpió más allá de `maximo` (en radianes), se queda en la orilla y rebota suavecito hacia
+ * el otro lado, como si topara con la mano de Don Armando.
+ */
+export function detenerEnLaOrilla(bolsa: BolsaEnElPuesto, maximo: number): void {
+  if (Math.abs(bolsa.angulo) <= maximo) return;
+  bolsa.angulo = Math.sign(bolsa.angulo) * maximo;
+  bolsa.velocidadAngular = -bolsa.velocidadAngular * REBOTE_EN_LA_ORILLA_DEL_COLUMPIO;
 }
 
 /** Don Armando dentro de la escena: su figura y cómo hacerlo hablar. */

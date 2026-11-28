@@ -80,3 +80,28 @@ export function texturaDeCuadritos(tonos: TonosDeCuadritos, repeticiones: number
   textura.repeat.set(repeticiones, repeticiones);
   return textura;
 }
+
+/**
+ * Rayas a lo largo de una forma de torno (del primer punto del perfil al último), repartidas alrededor de ella:
+ * `cuantas` rayas del color `raya` sobre el color `fondo`. Sirven de arrugas, como las del chile ancho seco.
+ */
+export function texturaDeRayasALoLargo(fondo: string, raya: string, cuantas: number): CanvasTexture {
+  /** Cada raya ocupa un cuarto del espacio entre una y otra: delgadita, como las del dibujo. */
+  const PIXELES_POR_RAYA = 4;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = cuantas * PIXELES_POR_RAYA;
+  lienzo.height = 1;
+  const pincel = lienzo.getContext('2d');
+  if (pincel === null) throw new Error('[escena3d] el navegador no dejó pintar una textura');
+  pincel.fillStyle = fondo;
+  pincel.fillRect(0, 0, lienzo.width, 1);
+  pincel.fillStyle = raya;
+  for (let i = 0; i < cuantas; i++) {
+    pincel.fillRect(i * PIXELES_POR_RAYA, 0, 1, 1);
+  }
+  const textura = new CanvasTexture(lienzo);
+  textura.colorSpace = SRGBColorSpace;
+  textura.magFilter = NearestFilter;
+  textura.minFilter = NearestFilter;
+  return textura;
+}

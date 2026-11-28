@@ -15,7 +15,7 @@ import { CHILES_POR_TIPO, crearContadores } from './contadores.ts';
 import type { Contadores } from './contadores.ts';
 import { estornudar } from './estornudos.ts';
 import { celebrarLaAtrapada, festejarElFinal } from './festejos.ts';
-import { despedirCosa, moverCosa, soltarCosa } from './lluvia.ts';
+import { ALTURA_A_LA_QUE_TOCA_EL_PISO, despedirCosa, moverCosa, soltarCosa } from './lluvia.ts';
 import type { CosaQueCae, Despedida, Estorbo, TipoDeChile } from './lluvia.ts';
 import { elegirUnChileQueFalte } from './partida.ts';
 import type { Partida } from './partida.ts';
@@ -30,8 +30,6 @@ const CADA_CUANTAS_COSAS_CAE_UN_ESTORBO = 4;
 const SEGUNDOS_MAXIMOS_POR_CUADRO = 0.05;
 /** Cuánto más abajo de la boca de la canasta todavía se puede atrapar algo (fracción del alto del cielo). */
 const TOLERANCIA_BAJO_LA_BOCA = 0.08;
-/** A esta altura las cosas tocan el piso y desaparecen. */
-const ALTURA_DEL_PISO = 0.94;
 /** El primer estornudo avienta tantos chiles; el segundo, que llega a la mitad del juego, tantos. */
 const CHILES_DEL_PRIMER_ESTORNUDO = 4;
 const CHILES_DEL_SEGUNDO_ESTORNUDO = 2;
@@ -102,7 +100,7 @@ function armarLaEscena(marco: Marco, senalDeLaFase: AbortSignal): Partida {
   const escena = crear('div', 'chiles-escena', marco.area);
   crear('div', 'chiles-piso', escena);
   const igu = crearPersonaje(marco.contexto, { reposo: 'spr_igu', gesto: 'igu_habla' }, 'chiles-igu', escena);
-  // Bobby mira desde el fondo, a la derecha: va antes que el cielo para que lo que cae pase por enfrente de él.
+  // Bobby mira desde la derecha, en su propia columna (chiles.css): la canasta nunca lo tapa.
   const bobby = crearPersonaje(marco.contexto, { reposo: 'spr_bobby', gesto: 'bobby_habla' }, 'chiles-bobby', escena);
   const cielo = crearCielo(crear('div', 'chiles-cielo', escena), marco.senal);
   return {
@@ -145,7 +143,7 @@ function avanzar(partida: Partida, segundos: number): void {
     if (!cosa.yaPasoLaCanasta && cosa.y >= boca.altura && estaSobreLaBoca) {
       quitarDeLaLista(partida, cosa);
       recibirEnLaCanasta(partida, cosa);
-    } else if (cosa.y >= ALTURA_DEL_PISO) {
+    } else if (cosa.y >= ALTURA_A_LA_QUE_TOCA_EL_PISO) {
       quitarDeLaLista(partida, cosa);
       dejarEnElPiso(partida, cosa);
     } else {

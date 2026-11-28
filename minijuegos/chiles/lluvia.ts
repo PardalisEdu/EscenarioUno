@@ -15,6 +15,7 @@ import { crearChile } from '../comun/modelos/chile.ts';
 import { crearFlor } from '../comun/modelos/flor.ts';
 import { crearJitomate } from '../comun/modelos/jitomate.ts';
 import { crear, enteroAlAzar } from '../comun/piezas.ts';
+import { ALTO_DEL_CIELO } from './cielo.ts';
 import type { Cielo } from './cielo.ts';
 
 export type TipoDeChile = 'guajillo' | 'ancho';
@@ -57,13 +58,36 @@ const ALTURA_AL_APARECER = -0.12;
 const ALTURA_DE_LAS_SOMBRAS = 0.95;
 /** Las cosas no aparecen pegadas a las orillas: ahí la canasta no alcanza a ponerse debajo. */
 const ORILLA_LIBRE_EN_CENTESIMAS = 10;
+/**
+ * Y nunca tan cerca que la orilla las recorte: media cosa de las más largas (el guajillo, acostado), con su
+ * contorno, en unidades del mundo. Importa en un cielo angosto, y a la derecha, donde el cielo termina junto a Bobby.
+ */
+const MEDIO_LARGO_DE_LA_COSA_MAS_LARGA = 0.7;
 /** Caída lenta, para 6 años: una cosa tarda entre 5 y 6 segundos en llegar al piso. */
 const CAIDA_MINIMA_EN_MILESIMAS_POR_SEGUNDO = 180;
 const CAIDA_MAXIMA_EN_MILESIMAS_POR_SEGUNDO = 220;
 /** Cada cosa gira como una rueda (el «giro») y además da maromas hacia el frente (el «vuelco»). */
 const GIRO_MAXIMO_EN_GRADOS_POR_SEGUNDO = 140;
 const VUELCO_MAXIMO_EN_GRADOS_POR_SEGUNDO = 110;
+/**
+ * La flor es plana: dando maromas, de canto se ve como una raya rosa y deja de parecer flor. Por eso no da
+ * maromas: solo gira como rueda, de frente, apenas inclinada hasta tantos grados.
+ */
+const INCLINACION_MAXIMA_DE_LA_FLOR_EN_GRADOS = 25;
 const TAMANO_DE_LAS_COSAS = 1.1;
+/**
+ * Lo que mide de alto una cosa antes de agrandarla, más o menos: un chile parado mide 1 y uno acostado mucho
+ * menos; como van dando vueltas, se toma algo en medio.
+ */
+const ALTO_COMUN_DE_UNA_COSA = 0.85;
+/** Media cosa de alto, en unidades del mundo y en fracción del alto del cielo. */
+const MEDIO_ALTO_EN_EL_MUNDO = (TAMANO_DE_LAS_COSAS * ALTO_COMUN_DE_UNA_COSA) / 2;
+const MEDIO_ALTO_EN_EL_CIELO = MEDIO_ALTO_EN_EL_MUNDO / ALTO_DEL_CIELO;
+/**
+ * Cuando el centro de una cosa llega a esta altura, su parte de abajo ya toca su sombra en el piso: ahí deja de
+ * caer y se despide. Si se esperara a que llegara su centro, se vería hundiéndose en el piso.
+ */
+export const ALTURA_A_LA_QUE_TOCA_EL_PISO = ALTURA_DE_LAS_SOMBRAS - MEDIO_ALTO_EN_EL_CIELO;
 const RADIO_DE_LA_SOMBRA = 0.5;
 /** La sombra se ve de canto, como una raya gorda: esto es lo que mide de alto comparada con su ancho. */
 const ALTO_DE_LA_SOMBRA = 0.22;
@@ -73,7 +97,13 @@ const GRADOS_POR_RADIAN = 180 / Math.PI;
 
 const DURACION_AL_SER_ATRAPADA_EN_MILISEGUNDOS = 250;
 const DURACION_DEL_REBOTE_EN_MILISEGUNDOS = 700;
-const DURACION_AL_IRSE_EN_MILISEGUNDOS = 300;
+const DURACION_AL_IRSE_EN_MILISEGUNDOS = 380;
+/** Al tocar el piso, la cosa se aplasta hasta quedar de este alto (comparada con el suyo) y se ensancha esto. */
+const ALTO_AL_APLASTARSE = 0.2;
+const ENSANCHE_AL_APLASTARSE = 0.4;
+/** Antes de aplastarse, da un saltito: tanto de alto en unidades del mundo, en esta parte de la despedida. */
+const ALTURA_DEL_SALTITO_EN_EL_PISO = 0.25;
+const PARTE_DEL_SALTITO = 0.45;
 const DURACION_DEL_PUF_EN_MILISEGUNDOS = 320;
 /** En el «puf» la cosa se infla tantito antes de desaparecer, como una burbuja que revienta. */
 const INFLADA_DEL_PUF = 0.35;
@@ -144,7 +174,7 @@ export function soltarCosa(cielo: Cielo, chile: TipoDeChile | null, estornudo?: 
     chile,
     estorbo,
     delEstornudo: estornudo !== undefined,
-    x: estornudo?.x ?? enteroAlAzar(ORILLA_LIBRE_EN_CENTESIMAS, 100 - ORILLA_LIBRE_EN_CENTESIMAS) / 100,
+    x: estornudo?.x ?? lugarAlAzarALoAncho(cielo),
     y: estornudo?.y ?? ALTURA_AL_APARECER,
     caidaPorSegundo,
     velocidadHaciaAbajo: estornudo === undefined ? caidaPorSegundo : -SUBIDA_DEL_ESTORNUDO_POR_SEGUNDO,
@@ -152,13 +182,19 @@ export function soltarCosa(cielo: Cielo, chile: TipoDeChile | null, estornudo?: 
     velocidadDeLado: estornudo === undefined ? 0 : (estornudo.haciaX - estornudo.x) * FRENADO_DE_LADO_POR_SEGUNDO,
     giroEnGrados: enteroAlAzar(0, 359),
     giroPorSegundo: enteroAlAzar(-GIRO_MAXIMO_EN_GRADOS_POR_SEGUNDO, GIRO_MAXIMO_EN_GRADOS_POR_SEGUNDO),
-    vuelcoEnGrados: enteroAlAzar(0, 359),
-    vuelcoPorSegundo: enteroAlAzar(-VUELCO_MAXIMO_EN_GRADOS_POR_SEGUNDO, VUELCO_MAXIMO_EN_GRADOS_POR_SEGUNDO),
+    ...vuelcoInicial(estorbo),
     yaPasoLaCanasta: false,
   };
   elemento.dataset.chile = chile ?? 'estorbo';
   dibujarCosa(cielo, cosa);
   return cosa;
+}
+
+/** Un lugar a lo ancho del cielo (de 0 a 1) donde una cosa puede aparecer sin que la orilla la recorte. */
+function lugarAlAzarALoAncho(cielo: Cielo): number {
+  const orillaParaNoRecortarla = Math.ceil((MEDIO_LARGO_DE_LA_COSA_MAS_LARGA / cielo.ancho()) * 100);
+  const orilla = Math.max(ORILLA_LIBRE_EN_CENTESIMAS, orillaParaNoRecortarla);
+  return enteroAlAzar(orilla, 100 - orilla) / 100;
 }
 
 /** Hace caer y girar una cosa durante `segundos`. */
@@ -189,11 +225,13 @@ export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal
       figura.scale.setScalar(tamano * (1 - 0.7 * avance));
     });
   } else if (despedida === 'rebota') {
+    // Brinca hacia el centro del cielo: hacia la orilla, el cielo la recortaría a medio brinco.
+    const haciaElCentro = cosa.x > 0.5 ? -1 : 1;
     await animarDurante(DURACION_DEL_REBOTE_EN_MILISEGUNDOS, senal, (avance) => {
       // Sale brincando de lado por un arco, dando vueltas, y se achica hasta desaparecer.
-      figura.position.x = desde.x + AVANCE_DEL_REBOTE * avance;
+      figura.position.x = desde.x + haciaElCentro * AVANCE_DEL_REBOTE * avance;
       figura.position.y = desde.y + ALTURA_DEL_REBOTE * 4 * avance * (1 - avance);
-      figura.rotation.z = giro + VUELTAS_DEL_REBOTE * 2 * Math.PI * avance;
+      figura.rotation.z = giro - haciaElCentro * VUELTAS_DEL_REBOTE * 2 * Math.PI * avance;
       figura.scale.setScalar(tamano * (1 - 0.8 * avance * avance));
     });
   } else if (despedida === 'puf') {
@@ -204,13 +242,26 @@ export async function despedirCosa(cosa: CosaQueCae, despedida: Despedida, senal
       figura.position.y = desde.y + SUBIDA_DEL_PUF * avance;
     });
   } else {
-    await animarDurante(DURACION_AL_IRSE_EN_MILISEGUNDOS, senal, (avance) => {
-      // Se aplasta contra el piso, como una gota.
-      figura.scale.set(tamano * (1 + 0.4 * avance), tamano * (1 - 0.8 * avance), tamano);
-      figura.position.y = desde.y - 0.3 * avance;
-    });
+    await animarDurante(DURACION_AL_IRSE_EN_MILISEGUNDOS, senal, (avance) => aplastarseEnElPiso(figura, desde.y, tamano, avance));
   }
   figura.removeFromParent();
+}
+
+/**
+ * Un saltito en el piso y luego se aplasta contra él, como una gota. Se aplasta desde abajo: su parte de abajo
+ * se queda sobre el piso y solo baja su parte de arriba, para que nunca se meta en el piso.
+ */
+function aplastarseEnElPiso(figura: Group, alturaEnElPiso: number, tamano: number, avance: number): void {
+  if (avance < PARTE_DEL_SALTITO) {
+    const parteDelSalto = avance / PARTE_DEL_SALTITO;
+    // Una parábola: vale 0 al despegar y al caer, y lo más a la mitad.
+    figura.position.y = alturaEnElPiso + ALTURA_DEL_SALTITO_EN_EL_PISO * 4 * parteDelSalto * (1 - parteDelSalto);
+    return;
+  }
+  const aplastado = (avance - PARTE_DEL_SALTITO) / (1 - PARTE_DEL_SALTITO);
+  const alto = 1 - (1 - ALTO_AL_APLASTARSE) * aplastado;
+  figura.scale.set(tamano * (1 + ENSANCHE_AL_APLASTARSE * aplastado), tamano * alto, tamano);
+  figura.position.y = alturaEnElPiso - MEDIO_ALTO_EN_EL_MUNDO * (1 - alto);
 }
 
 function dibujarCosa(cielo: Cielo, cosa: CosaQueCae): void {
@@ -225,6 +276,17 @@ function dibujarCosa(cielo: Cielo, cosa: CosaQueCae): void {
   const cercaniaAlPiso = Math.min(1, Math.max(0, cosa.y));
   const tamano = SOMBRA_MAS_CHICA + (1 - SOMBRA_MAS_CHICA) * cercaniaAlPiso;
   cosa.sombra.scale.set(tamano, tamano * ALTO_DE_LA_SOMBRA, 1);
+}
+
+/** Las maromas con que empieza a caer una cosa: cualquiera, menos la flor, que cae de frente (ver arriba). */
+function vuelcoInicial(estorbo: Estorbo | null): { vuelcoEnGrados: number; vuelcoPorSegundo: number } {
+  if (estorbo === 'flor') {
+    return { vuelcoEnGrados: enteroAlAzar(-INCLINACION_MAXIMA_DE_LA_FLOR_EN_GRADOS, INCLINACION_MAXIMA_DE_LA_FLOR_EN_GRADOS), vuelcoPorSegundo: 0 };
+  }
+  return {
+    vuelcoEnGrados: enteroAlAzar(0, 359),
+    vuelcoPorSegundo: enteroAlAzar(-VUELCO_MAXIMO_EN_GRADOS_POR_SEGUNDO, VUELCO_MAXIMO_EN_GRADOS_POR_SEGUNDO),
+  };
 }
 
 function figuraDe(chile: TipoDeChile | null, estorbo: Estorbo | null): Object3D {
