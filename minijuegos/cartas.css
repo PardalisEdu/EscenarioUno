@@ -116,9 +116,13 @@
 }
 
 /* La palomita para seguir: guarda su lugar desde el principio y aparece al voltear la primera carta.
-   Va a media altura de la tercera columna, encima de la cabeza de Bobby. */
-/* La palomita va arriba en la tercera columna, encima de la cabeza de Bobby y nunca sobre su cara. */
-.cartas-seguir { grid-column: 3; grid-row: 1; align-self: start; justify-self: center; z-index: 1; transition: opacity 0.3s, scale 0.3s; }
+   Va arriba en la tercera columna, encima de la cabeza de Bobby y nunca sobre su cara. El margen de arriba la
+   separa de la ✕ de salir, que queda justo encima en un teléfono acostado: un dedo que busca la palomita no debe
+   caer en la ✕. */
+.cartas-seguir {
+  grid-column: 3; grid-row: 1; align-self: start; justify-self: center; margin-top: 16px; z-index: 1;
+  transition: opacity 0.3s, scale 0.3s;
+}
 .cartas-seguir:disabled { opacity: 0; scale: 0.4; pointer-events: none; }
 
 @keyframes cartas-adivina { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(4deg); } }
