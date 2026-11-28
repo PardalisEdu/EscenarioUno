@@ -20,7 +20,7 @@ import type { Marco } from '../comun/marco.ts';
 import { crear, revolver } from '../comun/piezas.ts';
 import { ALTO_DE_LA_BOLSA, ALTO_DEL_CUERPO, ANCHO_DE_LA_BOLSA, CENTRO_DEL_CUERPO, crearBolsaDeTostadas } from './bolsa-de-tostadas.ts';
 import type { BolsaDeTostadas } from './bolsa-de-tostadas.ts';
-import { cuerpoDeLaBolsa, seEnciman } from './choques.ts';
+import { cuerpoDeLaBolsa, cuerpoQueSeVe, seEnciman } from './choques.ts';
 import type { CuerpoDeBolsa } from './choques.ts';
 
 export type LugarDeLaBolsa = 'colgada' | 'huacal';
@@ -175,7 +175,7 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
     bolsas.forEach((enElPuesto, indice) => {
       if (enElPuesto.lugar !== 'colgada' || enElPuesto.tomada) return;
       const anguloAntes = enElPuesto.angulo;
-      const yaSeEncimaba = seEncimaConOtra(enElPuesto, colgadas);
+      const yaSeEncimaba = seEncimaConOtra(escena3d, enElPuesto, colgadas);
       // La fórmula del péndulo: la gravedad lo regresa al centro y el aire lo va frenando.
       const aceleracion = -(GRAVEDAD / largoDelPendulo) * Math.sin(enElPuesto.angulo) - AMORTIGUAMIENTO_POR_SEGUNDO * enElPuesto.velocidadAngular;
       enElPuesto.velocidadAngular += aceleracion * paso;
@@ -183,7 +183,7 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
       detenerEnLaOrilla(enElPuesto, COLUMPIO_MAXIMO_DE_LAS_COLGADAS);
       // Una colgada empujada contra su vecina (o contra la enganchada) se topa con ella y rebota, en vez de atravesarla. (Si ya se
       // encimaban, se deja mover: regresarla la dejaría atorada ahí.)
-      if (!yaSeEncimaba && seEncimaConOtra(enElPuesto, colgadas)) {
+      if (!yaSeEncimaba && seEncimaConOtra(escena3d, enElPuesto, colgadas)) {
         enElPuesto.angulo = anguloAntes;
         enElPuesto.velocidadAngular = -enElPuesto.velocidadAngular * REBOTE_EN_LA_ORILLA_DEL_COLUMPIO;
       }
@@ -194,14 +194,17 @@ function mecerLasColgadas(escena3d: Escena3D, bolsas: readonly BolsaEnElPuesto[]
 }
 
 /** Verdadero si `bolsa` se encima con alguna de las `otras`. */
-function seEncimaConOtra(bolsa: BolsaEnElPuesto, otras: readonly BolsaEnElPuesto[]): boolean {
-  const cuerpo = dondeEsta(bolsa);
-  return otras.some((otra) => otra !== bolsa && seEnciman(cuerpo, dondeEsta(otra)));
+function seEncimaConOtra(escena3d: Escena3D, bolsa: BolsaEnElPuesto, otras: readonly BolsaEnElPuesto[]): boolean {
+  const cuerpo = dondeSeVe(escena3d, bolsa);
+  return otras.some((otra) => otra !== bolsa && seEnciman(cuerpo, dondeSeVe(escena3d, otra)));
 }
 
-/** Dónde está una colgada ahora: en su pinza o, si la tiene el gancho, donde la dibujó el gancho. */
-function dondeEsta(bolsa: BolsaEnElPuesto): CuerpoDeBolsa {
-  if (bolsa.tomada) return cuerpoDeLaBolsa(bolsa.bolsa.figura.position, bolsa.bolsa.figura.rotation.z);
+/**
+ * Dónde se ve una colgada ahora: en su pinza o, si la tiene el gancho, donde la dibujó el gancho (adelantada hacia
+ * la cámara, choques.ts).
+ */
+function dondeSeVe(escena3d: Escena3D, bolsa: BolsaEnElPuesto): CuerpoDeBolsa {
+  if (bolsa.tomada) return cuerpoQueSeVe(escena3d, bolsa.bolsa.figura.position, bolsa.bolsa.figura.rotation.z);
   return cuerpoDeLaBolsa(bolsa.aro, bolsa.angulo);
 }
 

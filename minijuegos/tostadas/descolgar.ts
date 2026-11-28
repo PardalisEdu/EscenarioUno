@@ -25,8 +25,9 @@ import {
   RADIO_DE_LA_BOCA_DEL_MANDADO,
 } from './puesto.ts';
 import type { BolsaEnElPuesto, Puesto } from './puesto.ts';
+import { cuerpoQueSeVe } from './choques.ts';
 import { apartarLaPunta, toparConLasVecinas } from './topar.ts';
-import type { Antes } from './topar.ts';
+import type { Antes, ComoSeVe } from './topar.ts';
 
 /** Dónde espera el gancho al principio: en el aire, entre el palo y el huacal. */
 const LUGAR_INICIAL_DEL_GANCHO = new Vector3(1.4, 3.4, 0);
@@ -84,6 +85,9 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
   /** Cuánto va adelantada la bolsa enganchada (de 0 a ADELANTO_DE_LA_BOLSA_ENGANCHADA). */
   let adelanto = 0;
   const vecinas = puesto.bolsas.filter((otra) => otra !== elegida && otra.lugar === 'colgada');
+  // La enganchada se compara con las vecinas donde se ve, adelantada hacia la cámara (choques.ts).
+  const comoSeVe: ComoSeVe = (puntaDelGancho, angulo) =>
+    cuerpoQueSeVe(puesto.escena3d, new Vector3(puntaDelGancho.x, puntaDelGancho.y, puntaDelGancho.z + adelanto), angulo);
 
   return new Promise((terminar) => {
     marco.senal.addEventListener('abort', () => terminar(crujidos.cuantos()), { once: true });
@@ -93,7 +97,7 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
       // Dónde iba antes de este cuadro: si al moverse se encima con una vecina, se regresa hacia ese lado.
       const antes: Antes = { punta: punta.clone(), angulo: elegida.angulo };
       const noEncimarse = (puntaNueva: Vector3): void => {
-        if (enganchada) apartarLaPunta(elegida, vecinas, { punta: puntaNueva, antes }, crujidos);
+        if (enganchada) apartarLaPunta(elegida, vecinas, { punta: puntaNueva, antes, comoSeVe }, crujidos);
       };
       const aceleracion = moverLaPunta(punta, velocidadDeLaPunta, { objetivo, paso, enganchada, noEncimarse });
       if (enganchada) adelanto += (ADELANTO_DE_LA_BOLSA_ENGANCHADA - adelanto) * (1 - Math.exp(-RAPIDEZ_DEL_ADELANTO * paso));
@@ -112,7 +116,7 @@ export function descolgar(marco: Marco, puesto: Puesto, elegida: BolsaEnElPuesto
       }
 
       columpiar(elegida, aceleracion, paso);
-      toparConLasVecinas(elegida, vecinas, { punta, velocidadDeLaPunta, antes }, crujidos);
+      toparConLasVecinas(elegida, vecinas, { punta, velocidadDeLaPunta, antes, comoSeVe }, crujidos);
       gancho.position.copy(punta);
       gancho.position.z += adelanto;
       elegida.bolsa.figura.position.copy(gancho.position);

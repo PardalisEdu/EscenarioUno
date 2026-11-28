@@ -5,31 +5,56 @@
 // Cada bolsa se mide como un rectángulo que va de su aro a su fondo (la etiqueta de arriba y el celofán), girado
 // igual que la bolsa. Se comparan con la prueba de los ejes que separan: dos rectángulos no se tocan si hay una
 // dirección en la que sus sombras no se enciman.
+//
+// La enganchada va adelantada hacia la cámara: con la perspectiva se ve más grande y corrida hacia afuera del centro
+// de la pantalla. Por eso se compara donde SE VE (`cuerpoQueSeVe`), pasada al plano de las colgadas, y no donde está.
 
 import { Vector2 } from 'three';
 import type { Vector3 } from 'three';
+import type { Escena3D } from '../comun/escena3d/escena.ts';
 import { ALTO_DE_LA_BOLSA, ANCHO_DE_LA_BOLSA } from './bolsa-de-tostadas.ts';
 
-/** Una bolsa entera, vista de frente: dónde está su centro y cuánto está girada (en radianes). */
+/**
+ * Una bolsa entera, vista de frente: dónde está su centro, cuánto está girada (en radianes) y qué tan grande se ve
+ * junto a las colgadas (1: igual que ellas).
+ */
 export interface CuerpoDeBolsa {
   readonly centro: Vector2;
   readonly angulo: number;
+  readonly escala: number;
 }
 
 /**
- * La bolsa se mide tantito más ancha y más alta de lo que es: así se topan justo antes de tocarse, y el
- * vaivén chiquito de las colgadas (que no cuenta en su ángulo) no alcanza a encimarlas.
+ * La bolsa se mide tantito más ancha y más alta de lo que es: así se topan justo antes de tocarse. Cubre lo que el
+ * rectángulo no ve: el contorno de tinta y la cara de enfrente del celofán, que está más cerca de la cámara que el
+ * centro de la bolsa y por eso se ve tantito más grande.
  */
-const HOLGURA = 1.06;
+const HOLGURA = 1.1;
 const MEDIO_ANCHO = (ANCHO_DE_LA_BOLSA / 2) * HOLGURA;
 const MEDIO_ALTO = (ALTO_DE_LA_BOLSA / 2) * HOLGURA;
 /** Del aro al centro de la bolsa: la bolsa va del aro hacia abajo. */
 const DEL_ARO_AL_CENTRO = ALTO_DE_LA_BOLSA / 2;
 
-/** La bolsa que cuelga de `aro` con ese ángulo (positivo: el fondo se va a la derecha). */
-export function cuerpoDeLaBolsa(aro: Vector3, angulo: number): CuerpoDeBolsa {
-  const centro = new Vector2(aro.x + DEL_ARO_AL_CENTRO * Math.sin(angulo), aro.y - DEL_ARO_AL_CENTRO * Math.cos(angulo));
-  return { centro, angulo };
+/** La bolsa que cuelga de `aro` con ese ángulo (positivo: el fondo se va a la derecha), y que se ve de ese tamaño. */
+export function cuerpoDeLaBolsa(aro: Vector3, angulo: number, escala = 1): CuerpoDeBolsa {
+  const delAroAlCentro = DEL_ARO_AL_CENTRO * escala;
+  const centro = new Vector2(aro.x + delAroAlCentro * Math.sin(angulo), aro.y - delAroAlCentro * Math.cos(angulo));
+  return { centro, angulo, escala };
+}
+
+/**
+ * La bolsa que cuelga de `aro` (que puede estar más cerca de la cámara que las colgadas) tal como se ve: su aro se
+ * pasa al plano de enfrente, donde cuelgan las colgadas, por la misma línea que va a la cámara, y su tamaño crece
+ * lo que la perspectiva la agranda.
+ */
+export function cuerpoQueSeVe(escena3d: Escena3D, aro: Vector3, angulo: number): CuerpoDeBolsa {
+  const enLaPantalla = escena3d.puntoEnElLienzo(aro);
+  const { clientWidth: ancho, clientHeight: alto } = escena3d.lienzo;
+  if (ancho === 0 || alto === 0) return cuerpoDeLaBolsa(aro, angulo);
+  const aroQueSeVe = escena3d.puntoDelMundoEn(enLaPantalla.x / ancho, enLaPantalla.y / alto);
+  // Los dos puntos están en la misma línea que sale de la cámara: lo que crece uno respecto al otro es la escala.
+  const escala = escena3d.tamanoEnElLienzo(aro, 1) / escena3d.tamanoEnElLienzo(aroQueSeVe, 1);
+  return cuerpoDeLaBolsa(aroQueSeVe, angulo, escala);
 }
 
 /** Verdadero si las dos bolsas se enciman en la pantalla. */
@@ -53,5 +78,5 @@ function ejesDe(cuerpo: CuerpoDeBolsa): [Vector2, Vector2] {
 /** La mitad de la sombra que hace una bolsa sobre `eje`. */
 function sombra(cuerpo: CuerpoDeBolsa, eje: Vector2): number {
   const [aLoAncho, aLoAlto] = ejesDe(cuerpo);
-  return MEDIO_ANCHO * Math.abs(aLoAncho.dot(eje)) + MEDIO_ALTO * Math.abs(aLoAlto.dot(eje));
+  return cuerpo.escala * (MEDIO_ANCHO * Math.abs(aLoAncho.dot(eje)) + MEDIO_ALTO * Math.abs(aLoAlto.dot(eje)));
 }

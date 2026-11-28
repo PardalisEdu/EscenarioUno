@@ -7,6 +7,7 @@
 
 import { Vector3 } from 'three';
 import { cuerpoDeLaBolsa, seEnciman } from './choques.ts';
+import type { CuerpoDeBolsa } from './choques.ts';
 import type { crearCrujidos } from './crujidos.ts';
 import type { BolsaEnElPuesto } from './puesto.ts';
 
@@ -30,14 +31,25 @@ export interface Antes {
 type Crujidos = ReturnType<typeof crearCrujidos>;
 
 /**
+ * Cómo se ve la enganchada si la punta del gancho está ahí y la bolsa con ese ángulo (choques.ts, `cuerpoQueSeVe`):
+ * va adelantada hacia la cámara, así que no basta con dónde está.
+ */
+export type ComoSeVe = (punta: Vector3, angulo: number) => CuerpoDeBolsa;
+
+/**
  * Antes de columpiar la bolsa: si el gancho la metió en una vecina, la punta se regresa hasta solo tocarla. Va
  * antes del columpio para que un gancho topado no columpie la bolsa como si se hubiera movido: el dedo puede seguir
  * jalando contra la vecina y la bolsa cuelga junto a ella.
  */
-export function apartarLaPunta(elegida: BolsaEnElPuesto, vecinas: readonly BolsaEnElPuesto[], gancho: { punta: Vector3; antes: Antes }, crujidos: Crujidos): void {
+export function apartarLaPunta(
+  elegida: BolsaEnElPuesto,
+  vecinas: readonly BolsaEnElPuesto[],
+  gancho: { punta: Vector3; antes: Antes; comoSeVe: ComoSeVe },
+  crujidos: Crujidos,
+): void {
   for (const vecina of vecinas) {
-    const cuerpoDeLaVecina = cuerpoDeLaBolsa(vecina.aro, vecina.angulo);
-    const choca = (punta: Vector3): boolean => seEnciman(cuerpoDeLaBolsa(punta, elegida.angulo), cuerpoDeLaVecina);
+    const cuerpoDeLaVecina = cuerpoDibujado(vecina);
+    const choca = (punta: Vector3): boolean => seEnciman(gancho.comoSeVe(punta, elegida.angulo), cuerpoDeLaVecina);
     if (!choca(gancho.punta)) continue;
     const lado = ladoDeLaEnganchada(gancho.antes, vecina);
     // Aquí solo se empuja a la vecina: la enganchada no se columpió, la trajo el gancho.
@@ -55,12 +67,12 @@ export function apartarLaPunta(elegida: BolsaEnElPuesto, vecinas: readonly Bolsa
 export function toparConLasVecinas(
   elegida: BolsaEnElPuesto,
   vecinas: readonly BolsaEnElPuesto[],
-  gancho: { punta: Vector3; velocidadDeLaPunta: Vector3; antes: Antes },
+  gancho: { punta: Vector3; velocidadDeLaPunta: Vector3; antes: Antes; comoSeVe: ComoSeVe },
   crujidos: Crujidos,
 ): void {
   for (const vecina of vecinas) {
-    const cuerpoDeLaVecina = cuerpoDeLaBolsa(vecina.aro, vecina.angulo);
-    const choca = (punta: Vector3, angulo: number): boolean => seEnciman(cuerpoDeLaBolsa(punta, angulo), cuerpoDeLaVecina);
+    const cuerpoDeLaVecina = cuerpoDibujado(vecina);
+    const choca = (punta: Vector3, angulo: number): boolean => seEnciman(gancho.comoSeVe(punta, angulo), cuerpoDeLaVecina);
     if (!choca(gancho.punta, elegida.angulo)) continue;
     const lado = ladoDeLaEnganchada(gancho.antes, vecina);
     empujarse(elegida, vecina, lado, crujidos);
@@ -76,6 +88,14 @@ export function toparConLasVecinas(
     if (direccion === 'de lado') gancho.velocidadDeLaPunta.x = 0;
     else gancho.velocidadDeLaPunta.y = 0;
   }
+}
+
+/**
+ * La vecina como está dibujada: con su vaivén chiquito de reposo (puesto.ts), que no cuenta en su ángulo pero sí se
+ * ve. Su giro ya se puso en este cuadro: las colgadas se mecen antes de que el gancho se mueva.
+ */
+function cuerpoDibujado(vecina: BolsaEnElPuesto): CuerpoDeBolsa {
+  return cuerpoDeLaBolsa(vecina.aro, vecina.bolsa.figura.rotation.z);
 }
 
 /**
