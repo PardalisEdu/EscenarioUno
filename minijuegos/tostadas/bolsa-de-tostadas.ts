@@ -43,6 +43,18 @@ const COLOR_DE_LAS_MORONAS = '#d9a24e';
 const GIRO_MAXIMO_DE_UNA_TOSTADA_EN_GRADOS = 12;
 const GRADOS_POR_RADIAN = 180 / Math.PI;
 
+/**
+ * La etiquetita con el número va al centro de la etiqueta de cartón, adentro del ancho de su bolsa: en la orilla
+ * caía entre dos bolsas del huacal y no se sabía de cuál era. Ahí tampoco tapa las tostadas, que es donde se
+ * cuentan las rotas. Medidas antes de encoger.
+ */
+const LADO_DE_LA_ETIQUETITA = 0.4;
+const ALTURA_DE_LA_ETIQUETITA = ARRIBA_DE_LA_ETIQUETA - ALTO_DE_LA_ETIQUETA / 2;
+/** Enfrente del cartón y de la pinza de las bolsas colgadas, para que ninguno la tape. */
+const ADELANTO_DE_LA_ETIQUETITA = 0.2;
+/** Tantito chueca, como un papelito pegado a mano (en radianes). */
+const GIRO_DE_LA_ETIQUETITA = -0.08;
+
 const DURACION_DEL_BRINCO_AL_CONTAR_EN_MILISEGUNDOS = 420;
 const CRECIDA_AL_CONTAR = 0.28;
 const AVANCE_AL_CONTAR = 0.35;
@@ -194,11 +206,12 @@ function agregarMoronas(moronas: Group): void {
   }
 }
 
-/** Una etiquetita de papel con un número, colgada de la esquina de la etiqueta de cartón. */
+/** Una etiquetita de papel con un número, pegada al centro de la etiqueta de cartón. */
 function crearEtiquetaConNumero(numero: number): Mesh {
-  const etiqueta = pieza(formaDeCaja(0.42, 0.42, 0.03, 0.04), colorPlano('#ffffff', texturaDelNumero(numero)));
-  etiqueta.position.set(0.5, -0.5, 0.12);
-  etiqueta.rotation.z = -0.15;
+  const forma = formaDeCaja(LADO_DE_LA_ETIQUETITA, LADO_DE_LA_ETIQUETITA, 0.03, 0.04);
+  const etiqueta = pieza(forma, colorPlano('#ffffff', texturaDelNumero(numero)));
+  etiqueta.position.set(0, ALTURA_DE_LA_ETIQUETITA, ADELANTO_DE_LA_ETIQUETITA);
+  etiqueta.rotation.z = GIRO_DE_LA_ETIQUETITA;
   return etiqueta;
 }
 
