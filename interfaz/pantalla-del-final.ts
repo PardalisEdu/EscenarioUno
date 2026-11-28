@@ -1,24 +1,28 @@
 // La pantalla del final: aparece cuando la familia ya está comiendo el pozole.
 // Una foto de familia (Pardi, mamá y Bobby con el pozole enfrente), las estrellas que se juntaron contadas
-// una por una, confeti, música de fiesta y una voz que felicita. Abajo, las palabras en inglés que se
-// aprendieron y el botón para jugar otra vez, que sale hasta que acaba la fiesta para que un toque
-// suelto no reinicie la aventura.
+// una por una, confeti y una voz que felicita. Abajo, las palabras en inglés que se aprendieron y el botón
+// para jugar otra vez, que sale hasta que acaba la fiesta para que un toque suelto no reinicie la aventura.
+//
+// El comedor termina con un destello de cámara justo antes de llegar aquí: por eso la pantalla entra desde
+// blanco y la foto es una foto instantánea que se va revelando, de clarita y sepia a todo color. Si no hubo
+// destello, el blanco del principio hace de flash y se ve igual de bien.
+//
+// La música de fiesta es la del comedor, que el motor sigue tocando debajo de esta pantalla (respeta el
+// volumen y la bocina). Aquí no se toca otra: antes sonaban dos copias encimadas.
 
 import { crearFichaDePalabra } from './cuaderno-de-palabras.ts';
 import type { Palabra } from './cuaderno-de-palabras.ts';
 import {
-  callarVoz,
   crear,
   crearBoton,
   crearDibujoDeCosa,
   crearDibujoDePersonaje,
-  decirConVoz,
   direccionDePersonaje,
   prefiereMenosMovimiento,
   reiniciarAnimacion,
-  tocarSonido,
 } from './elementos.ts';
 import { ICONO_OTRA_VEZ } from './iconos.ts';
+import { decir, decirSeguido, tocarSonido } from './sonido.ts';
 import { numeroEnEspanol } from '../minijuegos/comun/numeros.ts';
 
 export interface DatosDelFinal {
@@ -32,7 +36,7 @@ export interface DatosDelFinal {
 
 export interface PantallaDelFinal {
   readonly elemento: HTMLElement;
-  /** Calla la música y la voz y detiene los temporizadores. Se puede llamar más de una vez. */
+  /** Detiene los temporizadores y los toques. Se puede llamar más de una vez. */
   destruir(): void;
 }
 
@@ -70,7 +74,6 @@ const DESVIO_MAXIMO_DEL_PAPELITO_EN_PIXELES = 160;
 const PORCENTAJE_COMPLETO = 100;
 /** El confeti cae y se quita: así no queda trabajando por siempre. */
 const DURACION_DEL_CONFETI_EN_MILISEGUNDOS = 4000;
-const VOLUMEN_DE_LA_MUSICA = 0.5;
 const VOLUMEN_DE_CADA_ESTRELLA = 0.45;
 const COLORES_DEL_CONFETI = ['#e8338b', '#fed449', '#17b5b0', '#5db648', '#f58220', '#8e4fc1'];
 /** Mamá con la olla y la flor. Si ese dibujo no existe, sale como siempre. */
@@ -104,16 +107,6 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
   otraVez.hidden = true;
   otraVez.addEventListener('click', () => datos.alJugarOtraVez(), { once: true, signal: cierre.signal });
 
-  const musica = tocarSonido('mus_fiesta', VOLUMEN_DE_LA_MUSICA);
-  // Con la pestaña escondida la música se pausa, y sigue al volver.
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      if (document.hidden) musica.pause();
-      else if (!musica.ended) musica.play().catch(() => {});
-    },
-    { signal: cierre.signal },
-  );
   if (!prefiereMenosMovimiento()) {
     echarConfeti(pantalla);
     despues(DURACION_DEL_CONFETI_EN_MILISEGUNDOS, () => pantalla.querySelector('.final-confeti')?.remove());
@@ -141,15 +134,17 @@ export function mostrarPantallaDelFinal(padre: HTMLElement, datos: DatosDelFinal
       for (const temporizador of temporizadores) {
         clearTimeout(temporizador);
       }
-      musica.pause();
-      callarVoz();
     },
   };
 }
 
-/** Pardi, mamá y Bobby (volteado, mirando a los demás) con el pozole enfrente. Los primos se pueden tocar. */
+/**
+ * La foto instantánea: un marco de papel con Pardi, mamá y Bobby (volteado, mirando a los demás) y el pozole
+ * enfrente. Se revela sola con CSS (`final-revelar`). Los primos se pueden tocar.
+ */
 function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSignal): void {
-  const foto = crear('div', 'final-foto', tarjeta);
+  const marco = crear('div', 'final-polaroid', tarjeta);
+  const foto = crear('div', 'final-foto', marco);
 
   const pardi = crearBoton('final-primo', 'Pardi', foto);
   crearDibujoDePersonaje('pardi_feliz_1', 'final-personaje', pardi);
@@ -157,8 +152,7 @@ function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSig
     'click',
     () => {
       reiniciarAnimacion(pardi, 'final-primo-brinca');
-      callarVoz();
-      decirConVoz('¡Gracias por jugar!', 'es');
+      void decir({ quien: 'pardi', texto: '¡Gracias por jugar!', idioma: 'es', clave: 'vo_pardi_gracias_por_jugar' });
     },
     { signal: senal },
   );
@@ -173,8 +167,7 @@ function crearFotoDeFamilia(tarjeta: HTMLElement, flor: boolean, senal: AbortSig
     'click',
     () => {
       reiniciarAnimacion(bobby, 'final-primo-brinca');
-      callarVoz();
-      decirConVoz('Bye bye!', 'en');
+      void decir({ quien: 'bobby', texto: 'Bye bye!', idioma: 'en', clave: 'vo_bobby_bye_bye' });
     },
     { signal: senal },
   );
@@ -214,7 +207,10 @@ function contarEstrellas(fila: HTMLElement, total: number, despues: (ms: number,
   return duracion;
 }
 
-/** La voz felicita en español y luego, cortito, en inglés. Al terminar avisa con `alTerminar`. */
+/**
+ * Mamá felicita en español y luego Bobby, cortito, en inglés. Al terminar avisa con `alTerminar` (o al pasar
+ * el tiempo máximo, por si la voz nunca avisa o un toque en un primo cortó la felicitación).
+ */
 function felicitar(estrellas: number, alTerminar: () => void, despues: (ms: number, funcion: () => void) => void): void {
   let yaTermino = false;
   const terminar = (): void => {
@@ -222,11 +218,20 @@ function felicitar(estrellas: number, alTerminar: () => void, despues: (ms: numb
     yaTermino = true;
     alTerminar();
   };
-  callarVoz();
-  decirConVoz(fraseDeFelicitacion(estrellas), 'es');
-  const ingles = decirConVoz('Great job!', 'en');
-  ingles?.addEventListener('end', terminar, { once: true });
+  void decirSeguido([
+    { quien: 'mama', texto: fraseDeFelicitacion(estrellas), idioma: 'es', clave: claveDeLaFelicitacion(estrellas) },
+    { quien: 'bobby', texto: 'Great job!', idioma: 'en', clave: 'vo_bobby_great_job' },
+  ]).then(terminar);
   despues(ESPERA_MAXIMA_DE_LA_VOZ_EN_MILISEGUNDOS, terminar);
+}
+
+/**
+ * La voz grabada de la felicitación: cada cantidad de estrellas es una grabación distinta. El número va pegado
+ * (`estrellas7`) porque una clave que termina en `_7` se tomaría como cuadro de una animación.
+ */
+function claveDeLaFelicitacion(estrellas: number): string {
+  if (estrellas <= 0) return 'vo_mama_lo_lograron';
+  return `vo_mama_lo_lograron_estrellas${estrellas}`;
 }
 
 function fraseDeFelicitacion(estrellas: number): string {
