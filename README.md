@@ -1,7 +1,7 @@
 # Escenario Uno · El mandado para el pozole
 
 El primer escenario **real** del modo Aventura de Pardalis, hecho con el motor
-[`@pardalis/escenario-engine` 3.0](https://github.com/tuysh/engine-game-pardalis) (personajes de papel en un
+[`@pardalis/escenario-engine` 3.0](https://github.com/PardalisEdu/escenario-engine) (personajes de papel en un
 escenario 3D). Es para niñas y niños de 1.º a 3.º de primaria que empiezan a familiarizarse con el inglés.
 
 > Pardi está viendo sus caricaturas cuando mamá le presenta a Bobby, su primo de Estados Unidos, que no habla
@@ -114,7 +114,7 @@ cuesta a lo más 50: aunque las verduras se compren al último, el billete de 50
 
 ## El motor
 
-El motor es [`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis), instalado desde GitHub y
+El motor es [`PardalisEdu/escenario-engine`](https://github.com/PardalisEdu/escenario-engine), instalado desde GitHub y
 fijado a un commit en `package.json`. Se construye solo al hacer `bun install` (por eso está en
 `trustedDependencies`). Todo el escenario lo importa desde [`motor.ts`](motor.ts), así que cambiar de versión es
 tocar `package.json` y, si acaso, ese archivo.
