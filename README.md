@@ -1,5 +1,8 @@
 # Escenario Uno · El mandado para el pozole
 
+[![Revisar](https://github.com/PardalisEdu/escenario-uno/actions/workflows/revisar.yml/badge.svg)](https://github.com/PardalisEdu/escenario-uno/actions/workflows/revisar.yml)
+[![Licencia: MPL 2.0](https://img.shields.io/badge/licencia-MPL%202.0-brightgreen.svg)](LICENSE)
+
 El primer escenario **real** del modo Aventura de Pardalis, hecho con el motor
 [`@pardalis/escenario-engine` 3.0](https://github.com/PardalisEdu/escenario-engine) (personajes de papel en un
 escenario 3D). Es para niñas y niños de 1.º a 3.º de primaria que empiezan a familiarizarse con el inglés.
