@@ -9,7 +9,7 @@ El **Escenario Uno** del modo Aventura de Pardalis: un juego educativo para niñ
 primo Bobby (un lince de USA que solo habla inglés) van al mercado por el mandado para el pozole.
 
 Este repositorio es el **contenido y el sitio** del escenario. El motor es otro repositorio
-(`tuysh/engine-game-pardalis`, paquete `@pardalis/escenario-engine` 3.0, Three.js) y aquí solo se usa.
+(`PardalisEdu/escenario-engine`, paquete `@pardalis/escenario-engine` 3.0, Three.js) y aquí solo se usa.
 
 ## Comandos
 
@@ -190,7 +190,7 @@ del motor (`node_modules/@pardalis/escenario-engine/AGENTS.md` §4); lo esencial
 
 ## Si algo falta en el motor
 
-No se arregla aquí con trucos: se abre un issue en `tuysh/engine-game-pardalis`. Los veinticinco que ya se pidieron y
+No se arregla aquí con trucos: se abre un issue en `PardalisEdu/escenario-engine`. Los veinticinco que ya se pidieron y
 resolvieron, y dónde los aprovecha el escenario, están en `docs/PENDIENTES-DEL-MOTOR.md`. Para actualizar el motor
 se cambia el commit fijado en `package.json`.
 

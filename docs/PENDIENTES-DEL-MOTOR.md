@@ -1,23 +1,23 @@
 # Lo que se le pidió al motor (y cómo se usa aquí)
 
 Al construir este escenario salieron veinticinco cosas que el motor no hacía. Las once primeras fueron un issue o un
-pull request en el repositorio del motor ([`tuysh/engine-game-pardalis`](https://github.com/tuysh/engine-game-pardalis/issues?q=is%3Aissue));
+pull request en el repositorio del motor ([`PardalisEdu/escenario-engine`](https://github.com/PardalisEdu/escenario-engine/issues?q=is%3Aissue));
 seis más llegaron juntas en el commit `6f87d1b`, y las últimas ocho salieron de la revisión de calidad y llegaron
 hasta el commit `dfa0ca8`, el que fija `package.json`. **Las veinticinco ya están resueltas.** Estas tablas dicen dónde aprovecha el escenario cada una, por si sirve de ejemplo.
 
 | Issue | Qué se agregó al motor | Dónde se usa en este escenario |
 | --- | --- | --- |
-| [#1](https://github.com/tuysh/engine-game-pardalis/issues/1) | El paquete se construye solo al instalarlo desde GitHub. | `package.json` (`trustedDependencies`) y `motor.ts`, que importa `@pardalis/escenario-engine` como cualquier paquete. |
-| [#2](https://github.com/tuysh/engine-game-pardalis/issues/2) | `assets` lista las animaciones que forma y avisa si la numeración no va seguida. | `bun run assets`. Los nombres siguen sin terminar en `_número` cuando no son cuadros (ver `docs/ARTE.md`). |
-| [#3](https://github.com/tuysh/engine-game-pardalis/issues/3) | Acompañante que sigue al jugador. | `"acompanante": "bobby"` en `niveles/mercado/contenido.json`; Bobby también dice comentarios de las zonas. |
-| [#4](https://github.com/tuysh/engine-game-pardalis/issues/4) | Sumar, restar y comparar números en el contenido y en `otorgar`. | `armarPremio` (`minijuegos/comun/resultado.ts`) entrega `{ resta: precio }` y `{ suma: estrellas }`. |
-| [#5](https://github.com/tuysh/engine-game-pardalis/issues/5) | Eventos `estado` y `minijuego`, y `juego.estado` para leer. | `interfaz/interfaz.ts` y `interfaz/estado-del-mercado.ts`. |
-| [#6](https://github.com/tuysh/engine-game-pardalis/issues/6) | Variables que pasan de un nivel a otro (`estado.compartidas`). | `flor` y `estrellas`: la flor de Coli llega a mamá en el comedor, y la pantalla final lee las estrellas. |
-| [#7](https://github.com/tuysh/engine-game-pardalis/issues/7) | Color de fondo por nivel (`mundo.fondo`). | La sala y el comedor usan un café oscuro, para que no se asome cielo dentro de la casa. |
-| [#8](https://github.com/tuysh/engine-game-pardalis/issues/8) | Caras que duran una línea (`con`, `reacciona`), globo de pensamiento (`piensa`) y `secuencia` de cuadros. | Las cuatro dudas de Pardi en la casa; las caras de los diálogos del mercado; el parpadeo en `niveles/comun/assets.config.json`. |
-| [#9](https://github.com/tuysh/engine-game-pardalis/issues/9) | El jugador y los pasos `camina` rodean el decorado. | Todo el mercado: ya no hace falta cuidar que entre dos puntos no haya un puesto. |
-| [#10](https://github.com/tuysh/engine-game-pardalis/issues/10) | En un minijuego, `audio.decir` avisa cuándo termina; hay `azar` y `tocarTono`. | `marco.decirEnDosIdiomas` (`minijuegos/comun/marco.ts`) y el sorteo de la rascadita. |
-| [#11](https://github.com/tuysh/engine-game-pardalis/pull/11) | El acompañante cede el paso: si se le toca y detrás hay un personaje u objeto, el toque es para ese; y solo cuenta como «a la mano» si no hay nada más cerca. | Todo el mercado: Bobby ya no le gana el toque a los vendedores cuando queda delante de ellos. |
+| [#1](https://github.com/PardalisEdu/escenario-engine/issues/1) | El paquete se construye solo al instalarlo desde GitHub. | `package.json` (`trustedDependencies`) y `motor.ts`, que importa `@pardalis/escenario-engine` como cualquier paquete. |
+| [#2](https://github.com/PardalisEdu/escenario-engine/issues/2) | `assets` lista las animaciones que forma y avisa si la numeración no va seguida. | `bun run assets`. Los nombres siguen sin terminar en `_número` cuando no son cuadros (ver `docs/ARTE.md`). |
+| [#3](https://github.com/PardalisEdu/escenario-engine/issues/3) | Acompañante que sigue al jugador. | `"acompanante": "bobby"` en `niveles/mercado/contenido.json`; Bobby también dice comentarios de las zonas. |
+| [#4](https://github.com/PardalisEdu/escenario-engine/issues/4) | Sumar, restar y comparar números en el contenido y en `otorgar`. | `armarPremio` (`minijuegos/comun/resultado.ts`) entrega `{ resta: precio }` y `{ suma: estrellas }`. |
+| [#5](https://github.com/PardalisEdu/escenario-engine/issues/5) | Eventos `estado` y `minijuego`, y `juego.estado` para leer. | `interfaz/interfaz.ts` y `interfaz/estado-del-mercado.ts`. |
+| [#6](https://github.com/PardalisEdu/escenario-engine/issues/6) | Variables que pasan de un nivel a otro (`estado.compartidas`). | `flor` y `estrellas`: la flor de Coli llega a mamá en el comedor, y la pantalla final lee las estrellas. |
+| [#7](https://github.com/PardalisEdu/escenario-engine/issues/7) | Color de fondo por nivel (`mundo.fondo`). | La sala y el comedor usan un café oscuro, para que no se asome cielo dentro de la casa. |
+| [#8](https://github.com/PardalisEdu/escenario-engine/issues/8) | Caras que duran una línea (`con`, `reacciona`), globo de pensamiento (`piensa`) y `secuencia` de cuadros. | Las cuatro dudas de Pardi en la casa; las caras de los diálogos del mercado; el parpadeo en `niveles/comun/assets.config.json`. |
+| [#9](https://github.com/PardalisEdu/escenario-engine/issues/9) | El jugador y los pasos `camina` rodean el decorado. | Todo el mercado: ya no hace falta cuidar que entre dos puntos no haya un puesto. |
+| [#10](https://github.com/PardalisEdu/escenario-engine/issues/10) | En un minijuego, `audio.decir` avisa cuándo termina; hay `azar` y `tocarTono`. | `marco.decirEnDosIdiomas` (`minijuegos/comun/marco.ts`) y el sorteo de la rascadita. |
+| [#11](https://github.com/PardalisEdu/escenario-engine/pull/11) | El acompañante cede el paso: si se le toca y detrás hay un personaje u objeto, el toque es para ese; y solo cuenta como «a la mano» si no hay nada más cerca. | Todo el mercado: Bobby ya no le gana el toque a los vendedores cuando queda delante de ellos. |
 
 ### Lo que llegó en el commit `6f87d1b`
 
